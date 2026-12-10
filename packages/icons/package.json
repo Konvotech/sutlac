@@ -1,6 +1,6 @@
 {
   "name": "@konvotech/sutlac-icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Typed React icon components generated from the Stratis UI Icons set.",
   "license": "CC-BY-4.0",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "@konvotech/sutlac",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Konvotech shared UI components: shadcn (base-vega) on Base UI and Tailwind CSS v4.",
   "license": "UNLICENSED",
   "repository": {
@@ -50,7 +50,7 @@
     "shadcn:vendor-css": "node scripts/vendor-shadcn-css.mjs"
   },
   "dependencies": {
-    "@konvotech/sutlac-icons": "0.1.0",
+    "@konvotech/sutlac-icons": "0.2.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "tailwind-merge": "3.6.0"
