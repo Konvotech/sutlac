@@ -36,7 +36,8 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty false",
-    "generate": "node scripts/generate.mjs"
+    "generate": "node scripts/generate.mjs",
+    "generate:extras": "node scripts/generate-extras.mjs"
   },
   "devDependencies": {
     "fast-xml-parser": "^5.2.5",

@@ -1,8 +1,15 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { assignCanonicalNames, normalizeSvg, toKebabCase, toPascalCase } from "./generation.mjs";
+import { describe, expect, it, vi } from "vitest";
+import {
+  assignCanonicalNames,
+  mergeExtras,
+  normalizeSvg,
+  readExtras,
+  toKebabCase,
+  toPascalCase,
+} from "./generation.mjs";
 import {
   batches,
   discoverIcons,
@@ -115,7 +122,7 @@ describe("icon generation", () => {
   });
 
   it("resumes from cached SVG downloads without another render request", async () => {
-    const cacheRoot = await mkdtemp(path.join(os.tmpdir(), "imece-icons-test-"));
+    const cacheRoot = await mkdtemp(path.join(os.tmpdir(), "sutlac-icons-test-"));
     const urls = [];
     const request = async (url) => {
       urls.push(url);
@@ -130,6 +137,7 @@ describe("icon generation", () => {
     try {
       const first = await runGenerator({
         token: "fixture",
+        fileKey: "fixture-file",
         cacheRoot,
         request,
         minimumInventory: 1,
@@ -138,10 +146,12 @@ describe("icon generation", () => {
       });
       expect(first).toHaveLength(1);
       expect(urls).toHaveLength(3);
+      expect(urls[0]).toMatch(/^https:\/\/api\.figma\.com\/v1\/files\/fixture-file\/nodes\?/u);
 
       urls.length = 0;
       await runGenerator({
         token: "fixture",
+        fileKey: "fixture-file",
         cacheRoot,
         request,
         minimumInventory: 1,
@@ -154,8 +164,21 @@ describe("icon generation", () => {
     }
   });
 
+  it("requires FIGMA_FILE_KEY instead of a built-in file key", async () => {
+    vi.stubEnv("FIGMA_FILE_KEY", undefined);
+    try {
+      const request = vi.fn();
+      await expect(runGenerator({ token: "fixture", request })).rejects.toThrow(
+        /FIGMA_FILE_KEY is required/u,
+      );
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("rejects failed Figma exports", async () => {
-    const cacheRoot = await mkdtemp(path.join(os.tmpdir(), "imece-icons-test-"));
+    const cacheRoot = await mkdtemp(path.join(os.tmpdir(), "sutlac-icons-test-"));
     const request = async (url) =>
       url.includes("/nodes?")
         ? { version: "fixture-v2", nodes: { "0:1": { document: fixturePage } } }
@@ -165,6 +188,7 @@ describe("icon generation", () => {
       await expect(
         runGenerator({
           token: "fixture",
+          fileKey: "fixture-file",
           cacheRoot,
           request,
           minimumInventory: 1,
@@ -175,5 +199,84 @@ describe("icon generation", () => {
     } finally {
       await rm(cacheRoot, { recursive: true, force: true });
     }
+  });
+
+  describe("extra icons", () => {
+    const stratis = [
+      {
+        canonicalName: "DotHorizontal",
+        sourceName: "dot-horizontal",
+        nodes: [["path", { d: "M1 1h1" }]],
+        viewBox: "0 0 24 24",
+        hash: "a",
+      },
+    ];
+    const arrow = {
+      canonicalName: "ArrowDown",
+      sourceName: "arrow-down",
+      svg: '<svg viewBox="0 0 24 24"><path d="M12 5v14" stroke="black" stroke-width="2"/></svg>',
+    };
+
+    it("reads SVGs and aliases from the extras directory", async () => {
+      const directory = await mkdtemp(path.join(os.tmpdir(), "sutlac-icons-extras-"));
+      try {
+        await writeFile(path.join(directory, "arrow-down.svg"), arrow.svg);
+        await writeFile(
+          path.join(directory, "aliases.json"),
+          JSON.stringify({ DotsHorizontal: "DotHorizontal" }),
+        );
+        const extras = await readExtras(directory);
+        expect(extras).toEqual({
+          icons: [
+            expect.objectContaining({ canonicalName: "ArrowDown", sourceName: "arrow-down" }),
+          ],
+          aliases: { DotsHorizontal: "DotHorizontal" },
+        });
+        expect(await readExtras(path.join(directory, "missing"))).toEqual({
+          icons: [],
+          aliases: {},
+        });
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    });
+
+    it("adds the extra icons and aliases to the Stratis icons", () => {
+      const { icons, aliases } = mergeExtras(stratis, {
+        icons: [arrow],
+        aliases: { DotsHorizontal: "DotHorizontal" },
+      });
+      expect(icons.map((icon) => [icon.canonicalName, icon.origin, icon.slug])).toEqual([
+        ["ArrowDown", "extra", "arrow-down"],
+        ["DotHorizontal", "stratis", "dot-horizontal"],
+      ]);
+      expect(icons[0]).toMatchObject({
+        nodeId: null,
+        category: "navigation",
+        nodes: [["path", { d: "M12 5v14", stroke: "currentColor" }]],
+        hash: expect.stringMatching(/^[0-9a-f]{64}$/u),
+      });
+      expect(aliases).toEqual([
+        {
+          name: "DotsHorizontal",
+          target: "DotHorizontal",
+          slug: "dots-horizontal",
+          targetSlug: "dot-horizontal",
+        },
+      ]);
+    });
+
+    it("refuses extra icons and aliases that shadow an icon or point nowhere", () => {
+      const shadowing = { ...arrow, canonicalName: "DotHorizontal", sourceName: "dot-horizontal" };
+      expect(() => mergeExtras(stratis, { icons: [shadowing], aliases: {} })).toThrow(
+        /same name as a Stratis icon/u,
+      );
+      expect(() =>
+        mergeExtras(stratis, { icons: [arrow], aliases: { ArrowDown: "DotHorizontal" } }),
+      ).toThrow(/same name as an icon/u);
+      expect(() => mergeExtras(stratis, { icons: [], aliases: { Dots: "Missing" } })).toThrow(
+        /not an icon/u,
+      );
+    });
   });
 });
