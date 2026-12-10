@@ -137,7 +137,6 @@ writeFileSync(
           "@base-ui/react",
           "react",
           "react-dom",
-          "shadcn",
           "sonner",
           "tailwindcss",
           "tw-animate-css",
@@ -244,14 +243,19 @@ const optionalPeers = [
 ];
 const pnpmStore = path.join(app, "node_modules", ".pnpm");
 const pnpmEntries = options.pm === "pnpm" ? readdirSync(pnpmStore) : [];
+const isInstalled = (name) =>
+  existsSync(path.join(app, "node_modules", name)) ||
+  existsSync(path.join(app, "node_modules", "@konvotech", "sutlac", "node_modules", name)) ||
+  pnpmEntries.some((entry) => entry.startsWith(`${name.replace("/", "+")}@`));
 for (const name of optionalPeers) {
-  const installed =
-    existsSync(path.join(app, "node_modules", name)) ||
-    existsSync(path.join(app, "node_modules", "@konvotech", "sutlac", "node_modules", name)) ||
-    pnpmEntries.some((entry) => entry.startsWith(`${name.replace("/", "+")}@`));
+  const installed = isInstalled(name);
   failed ||= installed;
   console.log(`${installed ? "INSTALLED" : "ok     "} optional peer ${name} not installed`);
 }
+// styles.css uses the vendored copy of shadcn/tailwind.css, so the shadcn CLI is not a peer.
+const shadcnInstalled = isInstalled("shadcn");
+failed ||= shadcnInstalled;
+console.log(`${shadcnInstalled ? "INSTALLED" : "ok     "} shadcn (the CLI) not installed`);
 for (const [source, selector] of Object.entries(expected)) {
   const ok = css.includes(selector);
   failed ||= !ok;

@@ -8,5 +8,10 @@
   "trailingComma": "all",
   "sortImports": false,
   "sortPackageJson": true,
-  "ignorePatterns": ["**/dist/**", "packages/icons/src/icons/**", "package-lock.json"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "packages/icons/src/icons/**",
+    "package-lock.json",
+    "packages/ui/css/shadcn.css"
+  ]
 }
