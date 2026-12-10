@@ -188,6 +188,7 @@ writeFileSync(
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@konvotech/sutlac/components/accordion";
 import { Button } from "@konvotech/sutlac/components/button";
 import { Checkbox } from "@konvotech/sutlac/components/checkbox";
+import { HarnessIcon, VendorIcon } from "@konvotech/sutlac/components/brand-icon";
 import { Toaster } from "@konvotech/sutlac/components/sonner";
 import { cn } from "@konvotech/sutlac/utils";
 import "./index.css";
@@ -201,6 +202,9 @@ createRoot(document.getElementById("root")).render(
         <AccordionContent>Answer</AccordionContent>
       </AccordionItem>
     </Accordion>
+    <HarnessIcon harness="claude-code" />
+    <VendorIcon vendor="openai" />
+    <VendorIcon vendor="unknown-vendor" />
     <Toaster />
   </>,
 );
@@ -285,6 +289,17 @@ console.log(
   `${overrideAfterTheme ? "ok     " : "MISSING"} app token override comes after the theme`,
 );
 failed ||= !overrideAfterTheme;
+// brand-icon imports @konvotech/sutlac-icons/brands, so the icons package's subpath export has to
+// resolve from the installed ui package: the Claude spark's colour ends up in the bundle.
+const js = readdirSync(assets)
+  .filter((n) => n.endsWith(".js"))
+  .map((n) => readFileSync(path.join(assets, n), "utf8"))
+  .join("\n");
+const brandIconsBundled = js.includes("#d97757");
+console.log(
+  `${brandIconsBundled ? "ok     " : "MISSING"} brand icons from @konvotech/sutlac-icons/brands bundled`,
+);
+failed ||= !brandIconsBundled;
 
 if (options.git) {
   // The icons must come from their dist tag through the GitHub URL in the ui tag's package.json.

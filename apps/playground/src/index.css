@@ -4,3 +4,18 @@
 
 /* The playground's own sources still need scanning for the classes they use. */
 @source "./";
+
+/*
+ * The brand icon demo shows both themes side by side. A `.dark` panel works on the light page; a
+ * light panel on the dark page needs the light tokens back (the brand icons only use these).
+ * Copied from :root in @konvotech/sutlac/theme.css.
+ */
+.playground-light-theme {
+  --background: #f6f5f3;
+  --foreground: #1c1b19;
+  --card: #fdfcfb;
+  --card-foreground: #1c1b19;
+  --muted: #e9e7e4;
+  --muted-foreground: #73706b;
+  --border: #dbd8d3;
+}

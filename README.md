@@ -7,11 +7,11 @@ baklava, golem and lahmacun instead of each repository keeping its own drifting 
 The components and icons come from baklava (`packages/ui/src/components/ui` and `packages/icons`),
 which is the source of truth for v0.1.0.
 
-| Package                                         | Contents                                                       |
-| ----------------------------------------------- | -------------------------------------------------------------- |
-| [`@konvotech/sutlac`](packages/ui)              | React components, `cn`, hooks, and the theme and Tailwind CSS. |
-| [`@konvotech/sutlac-icons`](packages/icons)     | Typed React icon components (Stratis UI Icons, CC BY 4.0).     |
-| [`playground`](apps/playground) (not published) | Vite app that renders every component from the built packages. |
+| Package                                         | Contents                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| [`@konvotech/sutlac`](packages/ui)              | React components, `cn`, hooks, and the theme and Tailwind CSS.             |
+| [`@konvotech/sutlac-icons`](packages/icons)     | Typed React icon components (Stratis UI Icons, CC BY 4.0) and brand logos. |
+| [`playground`](apps/playground) (not published) | Vite app that renders every component from the built packages.             |
 
 ## Install
 
@@ -92,6 +92,34 @@ import { Search01 } from "@konvotech/sutlac-icons";
 
 Every component is its own entry point (`@konvotech/sutlac/components/<name>`); there is no root
 barrel, so apps only load what they import.
+
+### Brand logos
+
+Agent harness and model vendor logos, the way T3 Code shows them: the real mark, in its brand
+colour when it has a distinctive one (Claude's spark is `#d97757`), otherwise in `text-foreground`
+(black in light theme, white in dark theme).
+
+```tsx
+import { HarnessIcon, VendorIcon } from "@konvotech/sutlac/components/brand-icon";
+
+<HarnessIcon harness="claude-code" />          // the Claude spark, in #d97757
+<VendorIcon vendor="openai" size={16} />       // the OpenAI mark, in text-foreground
+<VendorIcon vendor="google" colored={false} /> // Gemini, forced monochrome
+<VendorIcon vendor="moonshotai" label="Moonshot AI" /> // unknown id: an "MA" monogram
+```
+
+- `harness`: `claude-code`, `opencode`, `arf`.
+- `vendor`: `anthropic`, `openai`, `google` (Gemini), `openrouter`, `ollama`, `xai`, `deepseek`,
+  `mistral`, `meta` (Llama), `qwen`; also OpenRouter's model id prefixes `x-ai`, `meta-llama`,
+  `mistralai`, and `gemini`. Ids are case-insensitive.
+- Unknown ids render `BrandMonogram`: the initials of `label` (or the id) in a rounded square,
+  sized like the icon. `getHarnessIcon(id)` / `getVendorIcon(id)` return the logo component or
+  `null`; `harnessIds` and `vendorIds` list the known ids.
+- They take the icon props (`size`, `className`, `title`, SVG props, `ref`); a text colour class
+  in `className` overrides `text-foreground`.
+
+The logos themselves are in `@konvotech/sutlac-icons/brands` (`ClaudeCodeIcon`, `OpenAIIcon`, …),
+a set separate from the Stratis icons; see [its README](packages/icons/README.md#brand-icons).
 
 ## CSS setup (Tailwind CSS v4)
 
@@ -329,7 +357,8 @@ look.
 
 From baklava's `packages/ui`: `arf-logo`, `plugin-logo`, everything in `src/features`,
 `lib/i18n`, `lib/client-text`, `lib/content-policy-text`, `types.ts` and the root `index.ts`
-barrel. They depend on ARF contracts or are product features, so they stay in baklava.
+barrel. They depend on ARF contracts or are product features, so they stay in baklava. (The ARF
+mark itself is also `ArfIcon` in `@konvotech/sutlac-icons/brands`.)
 
 ## Licence
 
@@ -340,4 +369,8 @@ permission; see [`LICENSE`](LICENSE). `@konvotech/sutlac` is `UNLICENSED` and sh
 MIT).
 
 The icons ([`packages/icons`](packages/icons), `@konvotech/sutlac-icons`) are not covered by that
-licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`.
+licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`. The brand logos in
+`@konvotech/sutlac-icons/brands` are under the licences of the projects they come from (t3code and
+lobe-icons, MIT; Simple Icons, CC0), listed per icon in
+[`packages/icons/brands/SOURCES.md`](packages/icons/brands/SOURCES.md), except the ARF logo, which
+is Konvotech's (all rights reserved). The logos are their owners' trademarks.
