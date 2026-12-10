@@ -7,11 +7,11 @@ baklava, golem and lahmacun instead of each repository keeping its own drifting 
 The components and icons come from baklava (`packages/ui/src/components/ui` and `packages/icons`),
 which is the source of truth for v0.1.0.
 
-| Package                                         | Contents                                                       |
-| ----------------------------------------------- | -------------------------------------------------------------- |
-| [`@konvotech/sutlac`](packages/ui)              | React components, `cn`, hooks, and the theme and Tailwind CSS. |
-| [`@konvotech/sutlac-icons`](packages/icons)     | Typed React icon components (Stratis UI Icons, CC BY 4.0).     |
-| [`playground`](apps/playground) (not published) | Vite app that renders every component from the built packages. |
+| Package                                         | Contents                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| [`@konvotech/sutlac`](packages/ui)              | React components, `cn`, hooks, and the theme and Tailwind CSS.             |
+| [`@konvotech/sutlac-icons`](packages/icons)     | Typed React icon components (Stratis UI Icons, CC BY 4.0) and brand logos. |
+| [`playground`](apps/playground) (not published) | Vite app that renders every component from the built packages.             |
 
 ## Install
 
@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.3.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.3.0`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.1.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.3.0"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.1.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.3.0"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.1.0` → `#ui-v0.2.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.3.0` → `#ui-v0.4.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -92,6 +92,34 @@ import { Search01 } from "@konvotech/sutlac-icons";
 
 Every component is its own entry point (`@konvotech/sutlac/components/<name>`); there is no root
 barrel, so apps only load what they import.
+
+### Brand logos
+
+Agent harness and model vendor logos, the way T3 Code shows them: the real mark, in its brand
+colour when it has a distinctive one (Claude's spark is `#d97757`), otherwise in `text-foreground`
+(black in light theme, white in dark theme).
+
+```tsx
+import { HarnessIcon, VendorIcon } from "@konvotech/sutlac/components/brand-icon";
+
+<HarnessIcon harness="claude-code" />          // the Claude spark, in #d97757
+<VendorIcon vendor="openai" size={16} />       // the OpenAI mark, in text-foreground
+<VendorIcon vendor="google" colored={false} /> // Gemini, forced monochrome
+<VendorIcon vendor="moonshotai" label="Moonshot AI" /> // unknown id: an "MA" monogram
+```
+
+- `harness`: `claude-code`, `opencode`, `arf`.
+- `vendor`: `anthropic`, `openai`, `google` (Gemini), `openrouter`, `ollama`, `xai`, `deepseek`,
+  `mistral`, `meta` (Llama), `qwen`; also OpenRouter's model id prefixes `x-ai`, `meta-llama`,
+  `mistralai`, and `gemini`. Ids are case-insensitive.
+- Unknown ids render `BrandMonogram`: the initials of `label` (or the id) in a rounded square,
+  sized like the icon. `getHarnessIcon(id)` / `getVendorIcon(id)` return the logo component or
+  `null`; `harnessIds` and `vendorIds` list the known ids.
+- They take the icon props (`size`, `className`, `title`, SVG props, `ref`); a text colour class
+  in `className` overrides `text-foreground`.
+
+The logos themselves are in `@konvotech/sutlac-icons/brands` (`ClaudeCodeIcon`, `OpenAIIcon`, …),
+a set separate from the Stratis icons; see [its README](packages/icons/README.md#brand-icons).
 
 ## CSS setup (Tailwind CSS v4)
 
@@ -272,8 +300,9 @@ and their built `dist`, exactly like a product app, so rebuild the packages afte
 
 Both packages are versioned and released together, as git tags of this repository.
 
-1. `npm run version:set -- 0.2.0` (sets both versions and the ui → icons dependency), then
-   `npm install` to refresh the lockfile.
+1. `npm run version:set -- 0.2.0` (sets both versions, the ui → icons dependency and the
+   playground's pins on both packages), then `npm install` to refresh the lockfile.
+   `node scripts/set-version.mjs --check v0.2.0` checks them all; the release workflow runs it.
 2. Commit and merge to `main`, then tag the merge commit and push the tag:
    `git tag v0.2.0 && git push origin v0.2.0`.
 3. `.github/workflows/release.yml` checks that the tag matches the package versions, typechecks,
@@ -329,7 +358,8 @@ look.
 
 From baklava's `packages/ui`: `arf-logo`, `plugin-logo`, everything in `src/features`,
 `lib/i18n`, `lib/client-text`, `lib/content-policy-text`, `types.ts` and the root `index.ts`
-barrel. They depend on ARF contracts or are product features, so they stay in baklava.
+barrel. They depend on ARF contracts or are product features, so they stay in baklava. (The ARF
+mark itself is also `ArfIcon` in `@konvotech/sutlac-icons/brands`.)
 
 ## Licence
 
@@ -340,4 +370,8 @@ permission; see [`LICENSE`](LICENSE). `@konvotech/sutlac` is `UNLICENSED` and sh
 MIT).
 
 The icons ([`packages/icons`](packages/icons), `@konvotech/sutlac-icons`) are not covered by that
-licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`.
+licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`. The brand logos in
+`@konvotech/sutlac-icons/brands` are under the licences of the projects they come from (t3code and
+lobe-icons, MIT; Simple Icons, CC0), listed per icon in
+[`packages/icons/brands/SOURCES.md`](packages/icons/brands/SOURCES.md), except the ARF logo, which
+is Konvotech's (all rights reserved). The logos are their owners' trademarks.

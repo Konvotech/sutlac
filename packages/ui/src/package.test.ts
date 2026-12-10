@@ -23,6 +23,7 @@ const COMPONENTS = [
   "attachment",
   "avatar",
   "badge",
+  "brand-icon",
   "breadcrumb",
   "bubble",
   "button",

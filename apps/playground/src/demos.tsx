@@ -214,6 +214,7 @@ import { Row } from "./demos/row.js";
 import { AccordionDemo } from "./demos/accordion.js";
 import { AspectRatioDemo } from "./demos/aspect-ratio.js";
 import { AvatarDemo } from "./demos/avatar.js";
+import { BrandIconsDemo } from "./demos/brand-icons.js";
 import { BreadcrumbDemo } from "./demos/breadcrumb.js";
 import { ButtonGroupDemo } from "./demos/button-group.js";
 import { CalendarDemo } from "./demos/calendar.js";
@@ -972,6 +973,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "attachment", title: "Attachment", Demo: AttachmentDemo },
   { id: "avatar", title: "Avatar", Demo: AvatarDemo },
   { id: "badge", title: "Badge", Demo: BadgeDemo },
+  { id: "brand-icon", title: "Brand icons (HarnessIcon, VendorIcon)", Demo: BrandIconsDemo },
   { id: "breadcrumb", title: "Breadcrumb", Demo: BreadcrumbDemo },
   { id: "bubble", title: "Bubble", Demo: BubbleDemo },
   { id: "button-group", title: "Button group", Demo: ButtonGroupDemo },
