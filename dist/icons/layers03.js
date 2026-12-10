@@ -1,0 +1,11 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+export const Layers03 = createIcon("Layers03", [
+    [
+        "path",
+        {
+            stroke: "currentColor",
+            d: "m17.4 9.822 4.2 2.153-9.6 4.92-9.6-4.92 4.277-2.192M17.4 14.526l4.2 2.153L12 21.6l-9.6-4.92 4.277-2.192M12 2.4l9.6 4.92-9.6 4.921-9.6-4.92z",
+        },
+    ],
+], "0 0 24 24");
