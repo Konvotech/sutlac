@@ -1,0 +1,18 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+This package is distributed under the Creative Commons Attribution 4.0
+International license, except for the brand logos (see below).
+
+License URL:
+
+https://creativecommons.org/licenses/by/4.0/
+
+Brand logos:
+
+The brand logos in dist/brands (exported as @konvotech/sutlac-icons/brands) are
+not covered by CC BY 4.0. Each is under the licence of the project it was
+copied from, as listed in NOTICE and brands/SOURCES.md: the MIT License (t3code,
+lobe-icons) or CC0 1.0 (simple-icons). The ARF logo (ArfIcon) is Konvotech's
+own mark and is not licensed to anyone else: Copyright (c) 2026 Konvotech. All
+rights reserved. The logos are trademarks of their respective owners; none of
+these licences grants any trademark rights.
