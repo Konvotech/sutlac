@@ -300,8 +300,9 @@ and their built `dist`, exactly like a product app, so rebuild the packages afte
 
 Both packages are versioned and released together, as git tags of this repository.
 
-1. `npm run version:set -- 0.2.0` (sets both versions and the ui → icons dependency), then
-   `npm install` to refresh the lockfile.
+1. `npm run version:set -- 0.2.0` (sets both versions, the ui → icons dependency and the
+   playground's pins on both packages), then `npm install` to refresh the lockfile.
+   `node scripts/set-version.mjs --check v0.2.0` checks them all; the release workflow runs it.
 2. Commit and merge to `main`, then tag the merge commit and push the tag:
    `git tag v0.2.0 && git push origin v0.2.0`.
 3. `.github/workflows/release.yml` checks that the tag matches the package versions, typechecks,
