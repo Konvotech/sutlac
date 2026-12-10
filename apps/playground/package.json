@@ -12,8 +12,8 @@
   "dependencies": {
     "@base-ui/react": "1.6.0",
     "@fontsource-variable/inter": "5.2.8",
-    "@konvotech/sutlac": "0.1.0",
-    "@konvotech/sutlac-icons": "0.1.0",
+    "@konvotech/sutlac": "0.2.0",
+    "@konvotech/sutlac-icons": "0.2.0",
     "@outpacelabs/avatars": "0.4.0",
     "@shadcn/react": "0.3.1",
     "cmdk": "1.1.1",
