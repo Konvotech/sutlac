@@ -72,7 +72,9 @@ function useFollowAtEnd(enabled: boolean) {
   // headless handler has just stopped following by then, but the state is still from before.
   const atEnd = !useMessageScrollerScrollable().end;
   const atEndRef = React.useRef(atEnd);
-  atEndRef.current = atEnd;
+  React.useLayoutEffect(() => {
+    atEndRef.current = atEnd;
+  }, [atEnd]);
   const touchY = React.useRef<number | null>(null);
 
   return React.useMemo(() => {

@@ -90,7 +90,7 @@ export type ModelPickerSelection = {
 
 /** The picker's user-facing strings. */
 export type ModelPickerLabels = {
-  /** The drawer's title. */
+  /** The drawer's title, and the start of the trigger's accessible name ("Model: Opus · High"). */
   title: string;
   /** The drawer's description, for screen readers. */
   description: string;
@@ -350,7 +350,7 @@ export function ModelPicker({
       size={size}
       className={cn("min-w-0 gap-2 overflow-hidden justify-between", className)}
       disabled={disabled || !hasMultipleChoices}
-      aria-label={`Model: ${label}`}
+      aria-label={`${labels.title}: ${label}`}
       onClick={() => setOpen(true)}
     />
   );

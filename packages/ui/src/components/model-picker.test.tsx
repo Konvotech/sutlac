@@ -351,7 +351,7 @@ describe("ModelPicker drawer layout", () => {
 
   it("opens a drawer with the groups, the models as radio rows and the levels below", async () => {
     renderDrawer();
-    await openTrigger(/^Model: /);
+    await openTrigger(/^Agent: Claude Code · Opus · Medium$/);
     const drawer = await screen.findByRole("dialog", { name: "Agent" });
     expect(drawer.getAttribute("data-slot")).toBe("drawer-popup");
 
@@ -380,7 +380,7 @@ describe("ModelPicker drawer layout", () => {
 
   it("applies a level, a model and a group, and stays open until Done", async () => {
     const onSelectionChange = renderDrawer();
-    await openTrigger(/^Model: /);
+    await openTrigger(/^Agent: /);
     const drawer = await screen.findByRole("dialog", { name: "Agent" });
 
     await act(async () => {

@@ -298,7 +298,7 @@ working.
   models as radio rows and the reasoning levels as a `ToggleGroup` below; each change is applied
   at once and the drawer stays open until Done. Switching group selects its `preferredValue`,
   else `defaultValue`, else its first model, keeping the reasoning level when the model offers it.
-- `labels` overrides the strings (`title`, `description`, `group`, `model`, `reasoning`, `done`,
+- `labels` overrides the strings (`title`, also the start of the trigger's accessible name, `description`, `group`, `model`, `reasoning`, `done`,
   `search`, `list`, `empty`, `default`, `fixed`, `placeholder`).
 
 ### Smaller additions (0.4.0)
