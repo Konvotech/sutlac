@@ -113,13 +113,18 @@ too.
 
 Optional peers, only needed for the components that use them:
 
-| Peer                         | Needed by                           |
-| ---------------------------- | ----------------------------------- |
-| `cmdk`                       | `command`, `model-picker`           |
-| `recharts`                   | `chart`                             |
-| `@outpacelabs/avatars`       | `profile-avatar`                    |
-| `@shadcn/react`              | `message-scroller`                  |
-| `@fontsource-variable/inter` | `@konvotech/sutlac/fonts/inter.css` |
+| Peer                         | Needed by                                                              |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `cmdk`                       | `command`, `model-picker`                                              |
+| `recharts`                   | `chart`                                                                |
+| `@outpacelabs/avatars`       | `profile-avatar`                                                       |
+| `@shadcn/react`              | `message-scroller`, `questionnaire` (0.3 or later)                     |
+| `react-day-picker`           | `calendar`                                                             |
+| `embla-carousel-react`       | `carousel`                                                             |
+| `input-otp`                  | `input-otp`                                                            |
+| `react-resizable-panels`     | `resizable`                                                            |
+| `shiki`                      | `code-block` (through `hooks/use-highlighted-code`, `lib/highlighter`) |
+| `@fontsource-variable/inter` | `@konvotech/sutlac/fonts/inter.css`                                    |
 
 `sonner` is a required peer (not a dependency) so the app's `toast()` and the package's
 `<Toaster />` share one copy of sonner's toast store.
@@ -238,8 +243,17 @@ Then:
 2. Add any new npm dependency to `packages/ui/package.json`: a peer (optional if only that
    component needs it, and add it to the table above) or a dependency, plus a pinned dev
    dependency so the tests and build have it. Install it in `apps/playground` too.
-3. Add a demo section to `apps/playground/src/demos.tsx`, add the name to the component list in
+3. Add a demo in `apps/playground/src/demos/<name>.tsx` and register it in the list in
+   `apps/playground/src/demos.tsx`, add a render test next to the component
+   (`src/components/<name>.test.tsx`), add the name to the component list in
    `packages/ui/src/package.test.ts`, and run `npm run check && npm run build:playground`.
+
+Keep the registry source as it is apart from the imports and icons, so later `npx shadcn add
+<name> --overwrite` diffs stay small. Answer "no" when the CLI offers to overwrite an existing
+component: ours come from baklava and are the source of truth.
+
+Every `registry:ui` item of the base-vega style is included except `toast` (deprecated in favour of
+`sonner`) and `form`, whose base-vega registry entry has no files.
 
 `npm run shadcn:fix-imports -- --check` fails if any aliased import is left, and the package test
 fails on non-relative self-imports.

@@ -16,7 +16,9 @@ npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
 ```
 
 Optional peers: `cmdk` (command, model-picker), `recharts` (chart), `@outpacelabs/avatars`
-(profile-avatar), `@shadcn/react` (message-scroller), `@fontsource-variable/inter` (fonts/inter.css).
+(profile-avatar), `@shadcn/react` (message-scroller, questionnaire), `react-day-picker` (calendar),
+`embla-carousel-react` (carousel), `input-otp` (input-otp), `react-resizable-panels` (resizable),
+`shiki` (code-block), `@fontsource-variable/inter` (fonts/inter.css).
 
 ## CSS
 
@@ -52,11 +54,13 @@ import { cn } from "@konvotech/sutlac/utils";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 ```
 
-alert, alert-dialog, attachment, badge, bubble, button, card, chart, collapsible, command,
-context-menu, dialog, dropdown-menu, empty, field, input, input-group, label, marker, message,
-message-scroller, model-picker, popover, profile-avatar, progress, scroll-area, select, separator,
-sheet, sidebar, skeleton, sonner, spinner, switch, table, tabs, textarea, toggle, toggle-group,
-tooltip.
+accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, breadcrumb, bubble, button,
+button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible, combobox, command,
+context-menu, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input,
+input-group, input-otp, item, kbd, label, marker, menubar, message, message-scroller, model-picker,
+native-select, navigation-menu, pagination, popover, profile-avatar, progress, questionnaire,
+radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner,
+spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip, trace.
 
 `<Toaster />` takes the sonner `theme` prop (`"system"` by default) instead of reading
 next-themes.

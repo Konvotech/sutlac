@@ -210,11 +210,32 @@ import { ToggleGroup, ToggleGroupItem } from "@konvotech/sutlac/components/toggl
 import { Toggle } from "@konvotech/sutlac/components/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@konvotech/sutlac/components/tooltip";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
-import { cn } from "@konvotech/sutlac/utils";
-
-function Row({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-wrap items-center gap-3", className)} {...props} />;
-}
+import { Row } from "./demos/row.js";
+import { AccordionDemo } from "./demos/accordion.js";
+import { AspectRatioDemo } from "./demos/aspect-ratio.js";
+import { AvatarDemo } from "./demos/avatar.js";
+import { BreadcrumbDemo } from "./demos/breadcrumb.js";
+import { ButtonGroupDemo } from "./demos/button-group.js";
+import { CalendarDemo } from "./demos/calendar.js";
+import { CarouselDemo } from "./demos/carousel.js";
+import { CheckboxDemo } from "./demos/checkbox.js";
+import { CodeBlockDemo } from "./demos/code-block.js";
+import { ComboboxDemo } from "./demos/combobox.js";
+import { DirectionDemo } from "./demos/direction.js";
+import { DrawerDemo } from "./demos/drawer.js";
+import { HoverCardDemo } from "./demos/hover-card.js";
+import { InputOtpDemo } from "./demos/input-otp.js";
+import { ItemDemo } from "./demos/item.js";
+import { KbdDemo } from "./demos/kbd.js";
+import { MenubarDemo } from "./demos/menubar.js";
+import { NativeSelectDemo } from "./demos/native-select.js";
+import { NavigationMenuDemo } from "./demos/navigation-menu.js";
+import { PaginationDemo } from "./demos/pagination.js";
+import { QuestionnaireDemo } from "./demos/questionnaire.js";
+import { RadioGroupDemo } from "./demos/radio-group.js";
+import { ResizableDemo } from "./demos/resizable.js";
+import { SliderDemo } from "./demos/slider.js";
+import { TraceDemo } from "./demos/trace.js";
 
 function AlertDialogDemo() {
   return (
@@ -939,37 +960,61 @@ function TooltipDemo() {
 }
 
 export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.ComponentType }> = [
+  { id: "accordion", title: "Accordion", Demo: AccordionDemo },
   { id: "alert-dialog", title: "Alert dialog", Demo: AlertDialogDemo },
   { id: "alert", title: "Alert", Demo: AlertDemo },
+  { id: "aspect-ratio", title: "Aspect ratio", Demo: AspectRatioDemo },
   { id: "attachment", title: "Attachment", Demo: AttachmentDemo },
+  { id: "avatar", title: "Avatar", Demo: AvatarDemo },
   { id: "badge", title: "Badge", Demo: BadgeDemo },
+  { id: "breadcrumb", title: "Breadcrumb", Demo: BreadcrumbDemo },
   { id: "bubble", title: "Bubble", Demo: BubbleDemo },
+  { id: "button-group", title: "Button group", Demo: ButtonGroupDemo },
   { id: "button", title: "Button", Demo: ButtonDemo },
+  { id: "calendar", title: "Calendar", Demo: CalendarDemo },
   { id: "card", title: "Card", Demo: CardDemo },
+  { id: "carousel", title: "Carousel", Demo: CarouselDemo },
   { id: "chart", title: "Chart", Demo: ChartDemo },
+  { id: "checkbox", title: "Checkbox", Demo: CheckboxDemo },
+  { id: "code-block", title: "Code block", Demo: CodeBlockDemo },
   { id: "collapsible", title: "Collapsible", Demo: CollapsibleDemo },
+  { id: "combobox", title: "Combobox", Demo: ComboboxDemo },
   { id: "command", title: "Command", Demo: CommandDemo },
   { id: "context-menu", title: "Context menu", Demo: ContextMenuDemo },
   { id: "dialog", title: "Dialog", Demo: DialogDemo },
+  { id: "direction", title: "Direction", Demo: DirectionDemo },
+  { id: "drawer", title: "Drawer", Demo: DrawerDemo },
   { id: "dropdown-menu", title: "Dropdown menu", Demo: DropdownMenuDemo },
   { id: "empty", title: "Empty", Demo: EmptyDemo },
   { id: "field", title: "Field", Demo: FieldDemo },
+  { id: "hover-card", title: "Hover card", Demo: HoverCardDemo },
   { id: "input-group", title: "Input group", Demo: InputGroupDemo },
+  { id: "input-otp", title: "Input OTP", Demo: InputOtpDemo },
   { id: "input", title: "Input", Demo: InputDemo },
+  { id: "item", title: "Item", Demo: ItemDemo },
+  { id: "kbd", title: "Kbd", Demo: KbdDemo },
   { id: "label", title: "Label", Demo: LabelDemo },
   { id: "marker", title: "Marker", Demo: MarkerDemo },
+  { id: "menubar", title: "Menubar", Demo: MenubarDemo },
   { id: "message-scroller", title: "Message scroller", Demo: MessageScrollerDemo },
   { id: "message", title: "Message", Demo: MessageDemo },
   { id: "model-picker", title: "Model picker", Demo: ModelPickerDemo },
+  { id: "native-select", title: "Native select", Demo: NativeSelectDemo },
+  { id: "navigation-menu", title: "Navigation menu", Demo: NavigationMenuDemo },
+  { id: "pagination", title: "Pagination", Demo: PaginationDemo },
   { id: "popover", title: "Popover", Demo: PopoverDemo },
   { id: "profile-avatar", title: "Profile avatar", Demo: ProfileAvatarDemo },
   { id: "progress", title: "Progress", Demo: ProgressDemo },
+  { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
+  { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
+  { id: "resizable", title: "Resizable", Demo: ResizableDemo },
   { id: "scroll-area", title: "Scroll area", Demo: ScrollAreaDemo },
   { id: "select", title: "Select", Demo: SelectDemo },
   { id: "separator", title: "Separator", Demo: SeparatorDemo },
   { id: "sheet", title: "Sheet", Demo: SheetDemo },
   { id: "sidebar", title: "Sidebar (and use-mobile)", Demo: SidebarDemo },
   { id: "skeleton", title: "Skeleton", Demo: SkeletonDemo },
+  { id: "slider", title: "Slider", Demo: SliderDemo },
   { id: "sonner", title: "Sonner (toasts)", Demo: SonnerDemo },
   { id: "spinner", title: "Spinner", Demo: SpinnerDemo },
   { id: "switch", title: "Switch", Demo: SwitchDemo },
@@ -979,4 +1024,5 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "toggle-group", title: "Toggle group", Demo: ToggleGroupDemo },
   { id: "toggle", title: "Toggle", Demo: ToggleDemo },
   { id: "tooltip", title: "Tooltip", Demo: TooltipDemo },
+  { id: "trace", title: "Trace", Demo: TraceDemo },
 ];

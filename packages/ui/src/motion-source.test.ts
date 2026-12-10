@@ -29,6 +29,11 @@ const durationAllowlist: ReadonlyArray<{ file: string; token: string; reason: st
     token: "data-[active=false]:duration-400",
     reason: "the scroll button's exit uses a steep ease-in curve that needs the longer tail",
   },
+  {
+    file: "packages/ui/src/components/input-otp.tsx",
+    token: "duration-1000",
+    reason: "the fake caret's blink cycle (shadcn upstream), not a UI transition",
+  },
 ];
 
 const PROPERTY_HINT =

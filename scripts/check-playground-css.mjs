@@ -20,6 +20,8 @@ const expected = {
   "attachment.tsx": ".group-data-\\[state\\=processing\\]\\/attachment\\:shimmer",
   "message-scroller.tsx": ".data-\\[active\\=false\\]\\:duration-400",
   "switch.tsx": ".data-checked\\:bg-primary",
+  "calendar.tsx": ".data-\\[selected-single\\=true\\]\\:bg-primary",
+  "code-block.tsx": ".group-data-\\[size\\=sm\\]\\/code-block\\:px-3",
 };
 
 const missing = Object.entries(expected).filter(([, selector]) => !css.includes(selector));
