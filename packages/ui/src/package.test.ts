@@ -188,6 +188,12 @@ describe("@konvotech/sutlac package", () => {
     expect(offending).toEqual([]);
   });
 
+  it("uses baklava's font stack", () => {
+    // Non-latin text falls back to the browser's sans-serif, as in baklava, not to system-ui.
+    const theme = readFileSync(join(packageRoot, "css", "theme.css"), "utf8");
+    expect(theme).toMatch(/^\s+--font-sans: "Inter Variable", sans-serif;$/m);
+  });
+
   it("only defines theme variables that the package uses", () => {
     // App-only tokens (baklava's --diffs-*, --pulse-*, ...) belong in the app's own CSS.
     const theme = readFileSync(join(packageRoot, "css", "theme.css"), "utf8");
