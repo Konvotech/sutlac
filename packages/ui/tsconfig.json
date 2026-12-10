@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    // Only for `npx shadcn add`, which resolves the components.json aliases (`@/components`,
+    // `@/lib/utils`, ...) through these paths. Source files must use relative imports
+    // (`./button.js`, `../lib/utils.js`): run `npm run shadcn:fix-imports -w @konvotech/sutlac`
+    // after adding a component.
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "references": [{ "path": "../icons" }],
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+}
