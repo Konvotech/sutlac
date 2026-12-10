@@ -57,7 +57,7 @@ import { cn } from "@konvotech/sutlac/utils";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 ```
 
-accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, breadcrumb, bubble, button,
+accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, brand-icon, breadcrumb, bubble, button,
 button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible, combobox, command,
 context-menu, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input,
 input-group, input-otp, item, kbd, label, marker, menubar, message, message-scroller, model-picker,
@@ -69,6 +69,11 @@ spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip, trace.
 next-themes, and measures its `offset` / `mobileOffset` from the safe area
 (`env(safe-area-inset-*)`), so toasts clear the notch in an installed PWA; `safeArea={false}` turns
 that off.
+
+`components/brand-icon` has `HarnessIcon` (`harness="claude-code" | "opencode" | "arf"`) and
+`VendorIcon` (`vendor="anthropic" | "openai" | "google" | …`): the brand's logo from
+`@konvotech/sutlac-icons/brands` in its brand colour, or in `text-foreground` when it has none or
+with `colored={false}`, and a monogram for unknown ids.
 
 ### App composites
 
