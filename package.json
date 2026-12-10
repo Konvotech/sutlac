@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke:consumer": "node scripts/smoke-consumer.mjs",
+    "smoke:consumer:git": "node scripts/smoke-consumer.mjs --git && node scripts/smoke-consumer.mjs --git --pm pnpm",
     "dev": "npm run build && npm run dev -w playground",
     "clean": "tsc -b --clean",
     "fmt": "oxfmt",
