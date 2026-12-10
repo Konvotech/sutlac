@@ -1,0 +1,159 @@
+/*
+ * @konvotech/sutlac/theme.css: the design-token layer.
+ *
+ * - `:root` and `.dark` define the CSS variables every component reads.
+ * - `@theme inline` maps them to Tailwind CSS v4 theme values (`bg-primary`, `rounded-lg`, ...).
+ * - `@custom-variant dark` makes `dark:` utilities follow a `.dark` class on an ancestor.
+ * - The base layer sets the border colour, the focus outline colour and the body colours.
+ *
+ * This file needs Tailwind CSS v4 to be imported first (`@konvotech/sutlac/styles.css` does that).
+ *
+ * Override any token by redefining it after the import, for both themes when they differ:
+ *
+ *   @import "@konvotech/sutlac/styles.css";
+ *   :root { --primary: oklch(0.55 0.2 260); --radius: 0.5rem; }
+ *   .dark { --primary: oklch(0.7 0.15 260); }
+ *
+ * The variables are deliberately not inside a cascade layer, so a later rule with the same
+ * selector wins.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Inter Variable", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f6f5f3;
+  --foreground: #1c1b19;
+  --card: #fdfcfb;
+  --card-foreground: #1c1b19;
+  --popover: #fdfcfb;
+  --popover-foreground: #1c1b19;
+  --primary: #1c1b19;
+  --primary-foreground: #fdfcfb;
+  --secondary: #ecebe8;
+  --secondary-foreground: #57544f;
+  --muted: #e9e7e4;
+  --muted-foreground: #73706b;
+  --accent: #e8e6e3;
+  --accent-foreground: #262522;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #dbd8d3;
+  --input: #dbd8d3;
+  --ring: #8f8b85;
+  --chart-1: oklch(0.879 0.169 91.605);
+  --chart-2: oklch(0.769 0.188 70.08);
+  --chart-3: oklch(0.666 0.179 58.318);
+  --chart-4: oklch(0.555 0.163 48.998);
+  --chart-5: oklch(0.473 0.137 46.201);
+  --radius: 0.625rem;
+  --sidebar: #ecebe7;
+  --sidebar-foreground: #57544f;
+  --sidebar-primary: #262522;
+  --sidebar-primary-foreground: #fdfcfb;
+  --sidebar-accent: #e0ded9;
+  --sidebar-accent-foreground: #262522;
+  --sidebar-border: #dbd8d3;
+  --sidebar-ring: #8f8b85;
+
+  /* Scrollbar colours, used by the ScrollArea thumb and by the optional scrollbars.css. */
+  --scrollbar-size: 0.625rem;
+  --scrollbar-inset: 0.1875rem;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --scrollbar-thumb-active: color-mix(in oklab, var(--foreground) 50%, transparent);
+
+  /* Motion for the sidebar trigger's icon swap (`.t-icon-swap` in styles.css). */
+  --icon-swap-dur: 180ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.75;
+  --icon-swap-ease: ease-in-out;
+}
+
+.dark {
+  --background: #1d1c1b;
+  --foreground: #edece9;
+  --card: #242321;
+  --card-foreground: #edece9;
+  --popover: #262523;
+  --popover-foreground: #edece9;
+  --primary: #edece9;
+  --primary-foreground: #1d1c1b;
+  --secondary: #2b2a28;
+  --secondary-foreground: #b7b4af;
+  --muted: #2a2927;
+  --muted-foreground: #9c9994;
+  --accent: #312f2d;
+  --accent-foreground: #f3f2ef;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #363432;
+  --input: #3b3936;
+  --ring: #878480;
+  --chart-1: oklch(0.879 0.169 91.605);
+  --chart-2: oklch(0.769 0.188 70.08);
+  --chart-3: oklch(0.666 0.179 58.318);
+  --chart-4: oklch(0.555 0.163 48.998);
+  --chart-5: oklch(0.473 0.137 46.201);
+  --sidebar: #171615;
+  --sidebar-foreground: #d2d0cb;
+  --sidebar-primary: #edece9;
+  --sidebar-primary-foreground: #1d1c1b;
+  --sidebar-accent: #312f2d;
+  --sidebar-accent-foreground: #f3f2ef;
+  --sidebar-border: #363432;
+  --sidebar-ring: #878480;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
