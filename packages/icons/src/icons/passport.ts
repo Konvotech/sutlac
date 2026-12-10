@@ -1,0 +1,16 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+
+export const Passport = createIcon(
+  "Passport",
+  [
+    [
+      "path",
+      {
+        stroke: "currentColor",
+        d: "M9.6 16.8h4.8m-7.6 4.8h10.4a2 2 0 0 0 2-2V4.4a2 2 0 0 0-2-2H6.8a2 2 0 0 0-2 2v15.2a2 2 0 0 0 2 2m7.6-13.2a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0",
+      },
+    ],
+  ] as const,
+  "0 0 24 24",
+);
