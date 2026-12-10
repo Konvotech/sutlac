@@ -2,8 +2,7 @@ import * as React from "react";
 import { cn } from "../lib/utils.js";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ChevronRight } from "@konvotech/sutlac-icons";
 
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -108,7 +107,7 @@ function TraceCollapsibleTrigger({
     >
       {children}
       <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
-        <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
+        <ChevronRight />
       </TraceIcon>
     </CollapsibleTrigger>
   );
