@@ -9,6 +9,12 @@ export default defineConfig({
         find: /^@konvotech\/sutlac-icons$/,
         replacement: fileURLToPath(new URL("./packages/icons/src/index.ts", import.meta.url)),
       },
+      {
+        find: /^@konvotech\/sutlac-icons\/brands$/,
+        replacement: fileURLToPath(
+          new URL("./packages/icons/src/brands/index.ts", import.meta.url),
+        ),
+      },
     ],
   },
   test: {

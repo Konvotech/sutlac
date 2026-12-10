@@ -7,7 +7,8 @@
     "declaration": false,
     "types": ["node"],
     "paths": {
-      "@konvotech/sutlac-icons": ["./packages/icons/src/index.ts"]
+      "@konvotech/sutlac-icons": ["./packages/icons/src/index.ts"],
+      "@konvotech/sutlac-icons/brands": ["./packages/icons/src/brands/index.ts"]
     }
   },
   "include": ["packages/*/src/**/*", "packages/ui/scripts/**/*.ts", "vitest.config.ts"]

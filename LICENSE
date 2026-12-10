@@ -12,7 +12,9 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
 Exceptions:
 
 - The icon package in packages/icons (@konvotech/sutlac-icons) is not covered by this notice. It
-  is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0); see
-  packages/icons/LICENSE and packages/icons/NOTICE.
+  is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), except
+  for its brand logos (packages/icons/src/brands), which are under the licences of the projects
+  they come from (MIT or CC0 1.0), and the ARF logo, which this notice covers; see
+  packages/icons/LICENSE, packages/icons/NOTICE and packages/icons/brands/SOURCES.md.
 - Code derived from third-party open-source projects remains under its original licence; see
   THIRD_PARTY_NOTICES.md.
