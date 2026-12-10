@@ -62,6 +62,16 @@ describe("HarnessIcon and VendorIcon", () => {
     expect(getHarnessIcon("constructor")).toBeNull();
   });
 
+  it("accepts claude as an alias of claude-code", () => {
+    expect(getHarnessIcon("claude")).toBe(ClaudeCodeIcon);
+    expect(getHarnessIcon(" Claude ")).toBe(ClaudeCodeIcon);
+    expect(harnessIds).not.toContain("claude");
+    const view = render(<HarnessIcon harness="claude" />);
+    const svg = svgOf(view.container);
+    expect(svg.getAttribute("data-brand-icon")).toBe(ClaudeCodeIcon.id);
+    expect(svg.getAttribute("data-slot")).toBe("harness-icon");
+  });
+
   it("keeps the brand colour of colour marks", () => {
     const view = render(<HarnessIcon harness="claude-code" />);
     const svg = svgOf(view.container);

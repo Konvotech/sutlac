@@ -37,6 +37,11 @@ const VENDOR_ICONS = {
   qwen: QwenIcon,
 } satisfies Record<string, BrandIconComponent>;
 
+/** Other spellings of the harness ids: golem's server calls Claude Code `claude`. */
+const HARNESS_ALIASES: Readonly<Record<string, HarnessId>> = {
+  claude: "claude-code",
+};
+
 /**
  * Other spellings of the vendor ids, including OpenRouter's model id prefixes
  * (`x-ai/grok-4`, `meta-llama/llama-4-maverick`, `mistralai/…`).
@@ -56,9 +61,13 @@ const vendorIds = Object.keys(VENDOR_ICONS) as readonly VendorId[];
 
 const normalize = (id: string) => id.trim().toLowerCase();
 
-/** The logo for a harness id, or `null` when there is none. Ids are case-insensitive. */
+/**
+ * The logo for a harness id or one of its aliases (`claude` for `claude-code`), or `null` when
+ * there is none. Ids are case-insensitive.
+ */
 function getHarnessIcon(harness: string): BrandIconComponent | null {
-  const id = normalize(harness);
+  const normalized = normalize(harness);
+  const id = Object.hasOwn(HARNESS_ALIASES, normalized) ? HARNESS_ALIASES[normalized]! : normalized;
   return Object.hasOwn(HARNESS_ICONS, id) ? HARNESS_ICONS[id as HarnessId] : null;
 }
 
@@ -174,7 +183,10 @@ function renderBrandMark(
 }
 
 type HarnessIconProps = BrandMarkProps & {
-  /** `"claude-code"`, `"opencode"` or `"arf"`; other ids render a monogram. */
+  /**
+   * `"claude-code"` (or its alias `"claude"`), `"opencode"` or `"arf"`; other ids render a
+   * monogram.
+   */
   harness: HarnessId | (string & {});
 };
 
