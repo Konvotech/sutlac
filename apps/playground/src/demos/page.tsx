@@ -1,0 +1,78 @@
+import * as React from "react";
+import { Inbox01, Plus01 } from "@konvotech/sutlac-icons";
+import { Button } from "@konvotech/sutlac/components/button";
+import { EmptyState, Page, QueryState } from "@konvotech/sutlac/components/page";
+import { DocumentTitleProvider } from "@konvotech/sutlac/hooks/use-document-title";
+import { Row } from "./row.js";
+
+type Status = "pending" | "error" | "empty" | "data";
+
+const statuses: ReadonlyArray<Status> = ["pending", "error", "empty", "data"];
+
+const files = ["report.pdf", "notes.md", "budget.xlsx"];
+
+export function PageDemo() {
+  const [status, setStatus] = React.useState<Status>("data");
+  const query = {
+    data: status === "data" ? files : status === "empty" ? [] : undefined,
+    error: status === "error" ? new Error("The server did not answer in time.") : null,
+    isPending: status === "pending",
+    refetch: () => setStatus("data"),
+  };
+  return (
+    // The page names the browser tab "Files · Playground" while this demo is on screen.
+    <DocumentTitleProvider suffix="Playground">
+      <div className="grid gap-4">
+        <Row>
+          {statuses.map((value) => (
+            <Button
+              key={value}
+              size="sm"
+              variant={status === value ? "secondary" : "ghost"}
+              onClick={() => setStatus(value)}
+            >
+              {value}
+            </Button>
+          ))}
+        </Row>
+        <div className="rounded-lg border p-6">
+          <Page
+            title="Files"
+            description="Everything uploaded to this workspace."
+            actions={
+              <Button size="sm">
+                <Plus01 data-icon="inline-start" />
+                Upload
+              </Button>
+            }
+          >
+            <QueryState query={query}>
+              {(data) =>
+                data.length === 0 ? (
+                  <EmptyState
+                    icon={Inbox01}
+                    title="No files yet"
+                    description="Upload a file to see it here."
+                    action={
+                      <Button size="sm" variant="outline">
+                        Upload a file
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <ul className="grid gap-2 text-sm">
+                    {data.map((file) => (
+                      <li key={file} className="rounded-md border px-3 py-2">
+                        {file}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </QueryState>
+          </Page>
+        </div>
+      </div>
+    </DocumentTitleProvider>
+  );
+}

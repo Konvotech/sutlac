@@ -221,8 +221,12 @@ import { CarouselDemo } from "./demos/carousel.js";
 import { CheckboxDemo } from "./demos/checkbox.js";
 import { CodeBlockDemo } from "./demos/code-block.js";
 import { ComboboxDemo } from "./demos/combobox.js";
+import { ConfirmDialogDemo } from "./demos/confirm-dialog.js";
 import { DirectionDemo } from "./demos/direction.js";
 import { DrawerDemo } from "./demos/drawer.js";
+import { ErrorStateDemo } from "./demos/error-state.js";
+import { FormFieldDemo } from "./demos/form-field.js";
+import { FullPageSpinnerDemo } from "./demos/full-page-spinner.js";
 import { HoverCardDemo } from "./demos/hover-card.js";
 import { InputOtpDemo } from "./demos/input-otp.js";
 import { ItemDemo } from "./demos/item.js";
@@ -230,6 +234,7 @@ import { KbdDemo } from "./demos/kbd.js";
 import { MenubarDemo } from "./demos/menubar.js";
 import { NativeSelectDemo } from "./demos/native-select.js";
 import { NavigationMenuDemo } from "./demos/navigation-menu.js";
+import { PageDemo } from "./demos/page.js";
 import { PaginationDemo } from "./demos/pagination.js";
 import { QuestionnaireDemo } from "./demos/questionnaire.js";
 import { RadioGroupDemo } from "./demos/radio-group.js";
@@ -980,13 +985,17 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "collapsible", title: "Collapsible", Demo: CollapsibleDemo },
   { id: "combobox", title: "Combobox", Demo: ComboboxDemo },
   { id: "command", title: "Command", Demo: CommandDemo },
+  { id: "confirm-dialog", title: "Confirm dialog", Demo: ConfirmDialogDemo },
   { id: "context-menu", title: "Context menu", Demo: ContextMenuDemo },
   { id: "dialog", title: "Dialog", Demo: DialogDemo },
   { id: "direction", title: "Direction", Demo: DirectionDemo },
   { id: "drawer", title: "Drawer", Demo: DrawerDemo },
   { id: "dropdown-menu", title: "Dropdown menu", Demo: DropdownMenuDemo },
   { id: "empty", title: "Empty", Demo: EmptyDemo },
+  { id: "error-state", title: "Error state", Demo: ErrorStateDemo },
   { id: "field", title: "Field", Demo: FieldDemo },
+  { id: "form-field", title: "Form field", Demo: FormFieldDemo },
+  { id: "full-page-spinner", title: "Full-page spinner", Demo: FullPageSpinnerDemo },
   { id: "hover-card", title: "Hover card", Demo: HoverCardDemo },
   { id: "input-group", title: "Input group", Demo: InputGroupDemo },
   { id: "input-otp", title: "Input OTP", Demo: InputOtpDemo },
@@ -1001,6 +1010,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "model-picker", title: "Model picker", Demo: ModelPickerDemo },
   { id: "native-select", title: "Native select", Demo: NativeSelectDemo },
   { id: "navigation-menu", title: "Navigation menu", Demo: NavigationMenuDemo },
+  { id: "page", title: "Page (EmptyState, QueryState)", Demo: PageDemo },
   { id: "pagination", title: "Pagination", Demo: PaginationDemo },
   { id: "popover", title: "Popover", Demo: PopoverDemo },
   { id: "profile-avatar", title: "Profile avatar", Demo: ProfileAvatarDemo },
