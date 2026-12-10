@@ -1,0 +1,16 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+
+export const CurrencyCoinPound = createIcon(
+  "CurrencyCoinPound",
+  [
+    [
+      "path",
+      {
+        stroke: "currentColor",
+        d: "M15.6 16.109a4.28 4.28 0 0 1-3.564 0 4.28 4.28 0 0 0-3.565.356 2.14 2.14 0 0 0 1.426-1.782V9.336a2.851 2.851 0 0 1 5.31-1.425m-1.817 4.277H8.4M21.6 12a9.6 9.6 0 1 1-19.2 0 9.6 9.6 0 0 1 19.2 0",
+      },
+    ],
+  ] as const,
+  "0 0 24 24",
+);

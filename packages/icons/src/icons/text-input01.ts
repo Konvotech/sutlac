@@ -1,0 +1,16 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+
+export const TextInput01 = createIcon(
+  "TextInput01",
+  [
+    [
+      "path",
+      {
+        stroke: "currentColor",
+        d: "M4.8 4.8h3.6M6.6 8.4h-3a1.2 1.2 0 0 0-1.2 1.2v4.8a1.2 1.2 0 0 0 1.2 1.2h3m4.2-7.2h9.6a1.2 1.2 0 0 1 1.2 1.2v4.8a1.2 1.2 0 0 1-1.2 1.2h-9.6m-4.2 3.6V4.8M4.8 19.2h3.6",
+      },
+    ],
+  ] as const,
+  "0 0 24 24",
+);

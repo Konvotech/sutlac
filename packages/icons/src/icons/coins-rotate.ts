@@ -1,0 +1,16 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+
+export const CoinsRotate = createIcon(
+  "CoinsRotate",
+  [
+    [
+      "path",
+      {
+        stroke: "currentColor",
+        d: "M10.2 7.8a5.4 5.4 0 1 1 5.916 6.561M6.6 6.002 9 3.6 6.6 1.2M1.8 8.4V6.8A3.2 3.2 0 0 1 5 3.6h2.4m10 14.4L15 20.4l2.4 2.4m4.8-7.2v1.6a3.2 3.2 0 0 1-3.2 3.2h-2.4m-4-4.2a5.4 5.4 0 1 1-10.8 0 5.4 5.4 0 0 1 10.8 0",
+      },
+    ],
+  ] as const,
+  "0 0 24 24",
+);

@@ -1,0 +1,6 @@
+@import "@konvotech/sutlac/fonts/inter.css";
+@import "@konvotech/sutlac/styles.css";
+@import "@konvotech/sutlac/scrollbars.css";
+
+/* The playground's own sources still need scanning for the classes they use. */
+@source "./";

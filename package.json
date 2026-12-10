@@ -1,0 +1,46 @@
+{
+  "name": "sutlac",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Konvotech shared UI library: shadcn components on Base UI and Tailwind CSS v4, plus icons.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Konvotech/sutlac.git"
+  },
+  "workspaces": [
+    "packages/icons",
+    "packages/ui",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "build:playground": "npm run build && npm run build -w playground && node scripts/check-playground-css.mjs",
+    "typecheck": "tsc -b --pretty false && tsc -p tsconfig.test.json --pretty false && npm run typecheck -w playground",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke:consumer": "node scripts/smoke-consumer.mjs",
+    "dev": "npm run build && npm run dev -w playground",
+    "clean": "tsc -b --clean",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "npm run fmt:check && npm run typecheck && npm test",
+    "version:set": "node scripts/set-version.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.2",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "jsdom": "29.1.1",
+    "oxfmt": "0.57.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

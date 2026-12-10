@@ -1,0 +1,16 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+
+export const ColumnHorizontal01 = createIcon(
+  "ColumnHorizontal01",
+  [
+    [
+      "path",
+      {
+        stroke: "currentColor",
+        d: "M21 19c0 1.105-.883 2-1.973 2H4.973C3.883 21 3 20.105 3 19v-3c0-1.105.883-2 1.973-2h14.054c1.09 0 1.973.895 1.973 2zm0-14c0-1.105-.883-2-1.973-2H4.973C3.883 3 3 3.895 3 5v3c0 1.105.883 2 1.973 2h14.054C20.117 10 21 9.105 21 8z",
+      },
+    ],
+  ] as const,
+  "0 0 24 24",
+);
