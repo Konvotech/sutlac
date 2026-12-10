@@ -70,7 +70,24 @@ next-themes, and measures its `offset` / `mobileOffset` from the safe area
 (`env(safe-area-inset-*)`), so toasts clear the notch in an installed PWA; `safeArea={false}` turns
 that off.
 
+### App composites
+
+Built from the components above, for app pages and forms (ported from lahmacun):
+
+| Entry                          | Exports                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| `components/page`              | `Page` (header with title, description, actions), `EmptyState`, `QueryState` |
+| `components/error-state`       | `ErrorState` (a message and an optional Retry button)                        |
+| `components/confirm-dialog`    | `ConfirmDialog` (alert dialog; async `onConfirm`, optional `trigger`)        |
+| `components/form-field`        | `TextField`, `TextAreaField`, `FormError`                                    |
+| `components/full-page-spinner` | `FullPageSpinner`                                                            |
+| `hooks/use-document-title`     | `useDocumentTitle`, `DocumentTitleProvider`, `formatDocumentTitle`           |
+
+`Page` names the browser tab after a string `title`. Wrap the app in
+`<DocumentTitleProvider suffix="Acme">` to get "Files · Acme"; without it the tab shows the bare
+title. User-facing strings ("Loading", "Retry", "Cancel", …) are props with English defaults.
+
 ## Licence
 
-Proprietary: copyright Konvotech, all rights reserved; see `LICENSE`. The components are derived
-from shadcn/ui (MIT); see `THIRD_PARTY_NOTICES.md`.
+Proprietary: copyright Konvotech, all rights reserved; see `LICENSE`. The shadcn components (not
+the app composites) are derived from shadcn/ui (MIT); see `THIRD_PARTY_NOTICES.md`.

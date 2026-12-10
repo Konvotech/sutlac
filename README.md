@@ -336,7 +336,8 @@ barrel. They depend on ARF contracts or are product features, so they stay in ba
 Copyright (c) 2026 Konvotech. All rights reserved. The repository is public, but the code is
 proprietary: no permission to use, copy or modify it is granted without Konvotech's written
 permission; see [`LICENSE`](LICENSE). `@konvotech/sutlac` is `UNLICENSED` and ships `LICENSE` and
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (the components derive from shadcn/ui, MIT).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (the shadcn components derive from shadcn/ui,
+MIT).
 
 The icons ([`packages/icons`](packages/icons), `@konvotech/sutlac-icons`) are not covered by that
 licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`.

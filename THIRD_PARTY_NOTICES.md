@@ -6,9 +6,11 @@ applies to that code; the rest of the package is proprietary (see `LICENSE`).
 ## shadcn/ui
 
 - **Source:** https://github.com/shadcn-ui/ui
-- **What is used:** the React components in `packages/ui/src/components` are derived from the
+- **What is used:** the shadcn components in `packages/ui/src/components` are derived from the
   shadcn/ui registry (style `base-vega`), and `packages/ui/css/shadcn.css` is a verbatim copy of
-  `tailwind.css` from the `shadcn` npm package (the version is named in that file's header).
+  `tailwind.css` from the `shadcn` npm package (the version is named in that file's header). The
+  app composites built on them (`page`, `error-state`, `confirm-dialog`, `form-field`,
+  `full-page-spinner`, `hooks/use-document-title`) are Konvotech's own code.
 - **Licence:** MIT
 
 ```text
