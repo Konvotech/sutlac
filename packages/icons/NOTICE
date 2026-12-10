@@ -20,9 +20,9 @@ Changes made:
 Initial snapshot provenance:
 
   The first committed snapshot was bootstrapped from the CC-BY-4.0
-  stratis-icons-react conversion because the connected Figma Starter account
-  reached its MCP quota. Future updates are generated directly from Figma by
-  scripts/generate.mjs. Exact provenance is recorded in source-lock.json.
+  stratis-icons-react conversion instead of being exported from Figma. Future
+  updates are generated directly from Figma by scripts/generate.mjs. Exact
+  provenance is recorded in source-lock.json.
 
 Additional icons:
 

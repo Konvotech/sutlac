@@ -15,99 +15,50 @@ which is the source of truth for v0.1.0.
 
 ## Install
 
-The packages are installed straight from this repository as git dependencies, so any git
-credentials that can read Konvotech/sutlac work (no registry or classic token). Every release has
-two tags whose commits hold only the prebuilt package at the root (`package.json`, `dist`, CSS,
-README): `ui-vX.Y.Z` for `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`.
-Nothing is built on install.
+The packages are installed straight from this public repository as git dependencies: no registry,
+token or other credentials. Every release has two tags whose commits hold only the prebuilt
+package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX.Y.Z` for
+`@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
 npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
-  @base-ui/react react react-dom sonner tailwindcss tw-animate-css shadcn
+  @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
 The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0`, so the icons
-come with it. The `package.json` entry:
+come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
+`git+https://…` form by hand works too:
 
-- **npm** saves the GitHub shorthand; writing the `git+https://…` form by hand works too. The
-  lockfile records `git+ssh://git@github.com/Konvotech/sutlac.git#<commit>`, but npm still fetches
-  over HTTPS first.
-
-  ```json
-  "dependencies": {
-    "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.1.0"
-  }
-  ```
-
-- **pnpm 9**: write the entry by hand and run `pnpm install`. (`pnpm add` drops the `#ui-v0.1.0`
-  for a private repository.)
-
-  ```json
-  "dependencies": {
-    "@konvotech/sutlac": "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0"
-  }
-  ```
+```json
+"dependencies": {
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.1.0"
+}
+```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0"` with the
-same version. pnpm requires this; with npm it only makes the dependency explicit.
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.1.0"` with the same version. pnpm
+requires this; with npm it only makes the dependency explicit.
 
 **Upgrade** by changing the tag (`#ui-v0.1.0` → `#ui-v0.2.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
-### Access to the private repository
+### What the install needs
 
-npm and pnpm run `git` to fetch the tags, so whatever lets `git ls-remote
-https://github.com/Konvotech/sutlac.git` succeed is enough. Lockfiles may record the SSH form of
-the URL (npm always does; pnpm records whichever worked), so CI and Docker rewrite the SSH forms
-too.
+- **Resolving a tag** (the first install, or after changing the tag) runs `git ls-remote` against
+  `https://github.com/Konvotech/sutlac.git`, so `git` has to be on the `PATH`. No credentials or
+  git configuration are needed.
+- **Installing from the lockfile** (`npm ci`, `pnpm install --frozen-lockfile`) downloads the
+  locked commits as tarballs from `codeload.github.com` over HTTPS and does not run `git`. npm
+  records `git+ssh://git@github.com/Konvotech/sutlac.git#<commit>` in `package-lock.json` but
+  still fetches the tarball; pnpm records the `codeload.github.com` tarball URL. So a Docker build
+  stage that only runs `npm ci` or `pnpm install --frozen-lockfile` works on `node:24-slim` or
+  Alpine without installing git, given HTTPS access to `codeload.github.com`. (A pnpm lockfile
+  written while the repository was private records a git resolution, `type: git`, which still
+  clones with `git`; reinstall the sutlac entries once to switch it to tarballs.)
 
-- **Locally**: `gh auth login && gh auth setup-git` (git then uses the GitHub CLI's credentials for
-  HTTPS), or an SSH key on your GitHub account. Both work with npm and pnpm.
-
-- **GitHub Actions**: the workflow's own `GITHUB_TOKEN` can only read its own repository, so use a
-  token that can read Konvotech/sutlac: a GitHub App installation token or a fine-grained PAT with
-  read-only Contents access to sutlac, stored as a secret. Point git at it before installing:
-
-  ```yaml
-  - uses: actions/checkout@v4
-    with:
-      persist-credentials: false # otherwise git sends the checkout's GITHUB_TOKEN instead
-  - uses: actions/create-github-app-token@v2
-    id: sutlac
-    with:
-      app-id: ${{ vars.SUTLAC_READER_APP_ID }}
-      private-key: ${{ secrets.SUTLAC_READER_PRIVATE_KEY }}
-      owner: Konvotech
-      repositories: sutlac
-  - name: Let git read Konvotech/sutlac
-    env:
-      TOKEN: ${{ steps.sutlac.outputs.token }} # or ${{ secrets.SUTLAC_READ_TOKEN }} for a PAT
-    run: |
-      git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
-      git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
-      git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "git@github.com:"
-  - run: npm ci # or pnpm install --frozen-lockfile
-  ```
-
-- **Docker**: git must be in the build stage (`node:24` has it; on `node:24-slim` run
-  `apt-get install -y git ca-certificates`, on Alpine `apk add git`). Pass the token as a BuildKit
-  secret, and configure git, install and remove the config in one `RUN` so the token never lands
-  in a layer:
-
-  ```dockerfile
-  # syntax=docker/dockerfile:1
-  COPY package.json package-lock.json ./
-  RUN --mount=type=secret,id=sutlac_token,env=TOKEN \
-      git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/" \
-   && git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/" \
-   && git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "git@github.com:" \
-   && npm ci \
-   && rm ~/.gitconfig
-  ```
-
-  Build with `docker build --secret id=sutlac_token,env=TOKEN .`, with `TOKEN` set to the same
-  kind of token as in Actions.
+Checked with npm 11, pnpm 9.15 and pnpm 10.34 in an empty `HOME` with `GIT_TERMINAL_PROMPT=0`:
+fresh installs succeed with `git` on the `PATH` and fail without it; lockfile installs succeed
+without `git`.
 
 ### Peers
 
@@ -159,9 +110,10 @@ The CSS entry points:
 
 | Entry                               | Contents                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn/tailwind.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides).                                                                                                              |
+| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides).                                                                                                                       |
 | `@konvotech/sutlac/theme.css`       | Only the tokens: `:root` and `.dark` variables, the `@theme inline` mapping, `@custom-variant dark`, and the base layer (border, outline, body colours, font). Import it after your own `@import "tailwindcss"` if you assemble Tailwind yourself; then also add an `@source` pointing at `node_modules/@konvotech/sutlac/dist`, relative to your CSS file. |
-| `@konvotech/sutlac/fonts/inter.css` | Latin and latin-ext Inter Variable faces from `@fontsource-variable/inter`. Without it, `--font-sans` falls back to an installed Inter, then the system UI font.                                                                                                                                                                                            |
+| `@konvotech/sutlac/shadcn.css`      | The custom variants (`data-open:`, `data-checked:`, …), utilities and keyframes the shadcn components use: a vendored copy of `shadcn/tailwind.css`, so apps don't install the `shadcn` CLI. Already in `styles.css`; import it after `tailwindcss` if you assemble Tailwind yourself.                                                                      |
+| `@konvotech/sutlac/fonts/inter.css` | Latin and latin-ext Inter Variable faces from `@fontsource-variable/inter`. `--font-sans` is `"Inter Variable", sans-serif`, as in baklava, so without this file (and for scripts outside these subsets) text uses the browser's default sans-serif font.                                                                                                   |
 | `@konvotech/sutlac/scrollbars.css`  | Opt-in global scrollbar styling that uses the `--scrollbar-*` tokens.                                                                                                                                                                                                                                                                                       |
 
 **Why the `@source` matters.** Tailwind v4's automatic source detection skips `node_modules` and
@@ -215,13 +167,25 @@ The components are baklava's, with only these changes:
 - **`sonner` (`Toaster`)** no longer reads `next-themes`. It takes the standard sonner `theme`
   prop (`"light" | "dark" | "system"`), defaulting to `"system"`, so it works in any React app.
   With next-themes: `const { theme } = useTheme(); <Toaster theme={theme as ToasterProps["theme"]} />`.
-  `ToasterProps` is re-exported.
+  `ToasterProps` is re-exported (sonner's props plus `safeArea`).
+
+  Its `offset` and `mobileOffset` are measured from the safe area: each side becomes
+  `calc(env(safe-area-inset-<side>, 0px) + <offset>)`, with sonner's defaults (24px, 16px below
+  600px wide) for sides the app doesn't set. When the page draws under the notch, status bar or
+  home indicator (an installed PWA, `viewport-fit=cover`), toasts stay clear of them; elsewhere
+  the insets are 0 and nothing changes. `offset={{ top: 16 }}` means 16px below the safe area.
+  `safeArea={false}` passes the offsets to sonner unchanged.
+
 - **`model-picker`** no longer imports `@arf/api-contracts`. It exports its own types with the same
   shape: `ReasoningLevel`, `ModelReasoningCapability`, `ModelPickerCapability`
   (`{ modelId, reasoning }`, replacing `ModelCapability`), `ModelPickerSelection` (replacing
   `ModelSelection`) and `ModelPickerProps`. Props and behaviour are unchanged. The ARF contract
   types are structurally compatible, so baklava can pass them as they are.
 - **`profile-avatar`**: `PROFILE_NAME_FALLBACK` is `"User"` instead of `"ARF user"`.
+- **Scrollable popups** (`DropdownMenuContent`, `DropdownMenuSubContent`, `ContextMenuContent`,
+  `MenubarContent`, `SelectContent`, `CommandList`, and `ComboboxList` as upstream) have
+  `overscroll-contain`, so scrolling past the end of a list doesn't scroll the page behind it
+  (iOS scroll chaining).
 - Imports between components are relative (`./button.js`); the published layout is flat
   (`components/button`, not `components/ui/button`).
 
@@ -258,6 +222,12 @@ Every `registry:ui` item of the base-vega style is included except `toast` (depr
 `npm run shadcn:fix-imports -- --check` fails if any aliased import is left, and the package test
 fails on non-relative self-imports.
 
+`shadcn` is only a devDependency (for `npx shadcn add`); apps don't install it.
+`packages/ui/css/shadcn.css` is a byte-for-byte copy of `shadcn/tailwind.css` from that version,
+with a header naming it. After changing the `shadcn` devDependency (pin an exact version) and
+running `npm install`, refresh the copy with `npm run shadcn:vendor-css -w @konvotech/sutlac`;
+`npm test` fails while it differs from the installed version.
+
 ## Development
 
 Requires Node.js 24 or later.
@@ -284,7 +254,8 @@ and their built `dist`, exactly like a product app, so rebuild the packages afte
   `button.tsx`). Removing the `@source` from `styles.css` makes it fail.
 - `scripts/smoke-consumer.mjs` installs the packed tarballs into a fresh git repository whose
   `.gitignore` excludes `node_modules`, builds it with Vite, and checks for classes from
-  components the app never imports, plus that an app token override wins over the theme.
+  components the app never imports, plus that an app token override wins over the theme. It
+  also checks that none of the unused optional peers and not the `shadcn` CLI got installed.
 - `scripts/smoke-consumer.mjs --git [--pm npm|pnpm]` tests the git route: it publishes the dist
   tags to a temporary bare repository with `scripts/publish-git-dist.mjs --local`, installs
   `git+file:///…/sutlac.git#ui-v<version>` with npm or pnpm 9 (`npx pnpm@9`), reinstalls from
@@ -292,6 +263,10 @@ and their built `dist`, exactly like a product app, so rebuild the packages afte
   `https://github.com/Konvotech/sutlac.git` (and its SSH forms) at the bare repository with git's
   `url.<base>.insteadOf`, set through `GIT_CONFIG_*` environment variables, and checks that the
   lockfile resolved the icons through that GitHub URL to the `icons-v<version>` tag.
+- `npm test` also checks that `css/shadcn.css` matches the installed `shadcn`
+  (`packages/ui/scripts/vendor-shadcn-css.test.ts`), that the CSS imports nothing but its own
+  files and required peers, and that `scripts/publish-git-dist.mjs` refuses to overwrite tags
+  but only warns about them in a dry run (`scripts/publish-git-dist.test.ts`).
 
 ## Release
 
@@ -314,7 +289,7 @@ no `scripts` (npm and pnpm would run `prepare` after cloning), `devDependencies`
 atomic push and refuses to overwrite an existing tag, so a broken release gets a new version.
 Only the workflow pushes them; to look at the result locally, use
 `node scripts/publish-git-dist.mjs --dry-run` or `--local /tmp/sutlac.git` (a bare repository,
-created if missing).
+created if missing). A dry run only warns when the tags already exist (CI runs one on every push).
 
 ## CSS that stays in baklava
 
@@ -343,6 +318,9 @@ components use moved here. baklava should keep the following locally, imported a
 - `desktop-workspace.css`.
 - The `@source "./"` for baklava's own sources.
 
+None of these tokens are in `theme.css`; a package test fails if `theme.css` defines a variable
+that no sutlac component or CSS file uses.
+
 The global scrollbar rules moved to the opt-in `@konvotech/sutlac/scrollbars.css`, and the Inter
 `@font-face` rules to `@konvotech/sutlac/fonts/inter.css`; import both to keep baklava's current
 look.
@@ -352,3 +330,13 @@ look.
 From baklava's `packages/ui`: `arf-logo`, `plugin-logo`, everything in `src/features`,
 `lib/i18n`, `lib/client-text`, `lib/content-policy-text`, `types.ts` and the root `index.ts`
 barrel. They depend on ARF contracts or are product features, so they stay in baklava.
+
+## Licence
+
+Copyright (c) 2026 Konvotech. All rights reserved. The repository is public, but the code is
+proprietary: no permission to use, copy or modify it is granted without Konvotech's written
+permission; see [`LICENSE`](LICENSE). `@konvotech/sutlac` is `UNLICENSED` and ships `LICENSE` and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (the components derive from shadcn/ui, MIT).
+
+The icons ([`packages/icons`](packages/icons), `@konvotech/sutlac-icons`) are not covered by that
+licence: they are CC BY 4.0, see its `LICENSE` and `NOTICE`.
