@@ -11,6 +11,8 @@ const packageJson = JSON.parse(readFileSync(join(packageRoot, "package.json"), "
   exports: Record<string, unknown>;
   dependencies: Record<string, string>;
   peerDependencies: Record<string, string>;
+  peerDependenciesMeta: Record<string, { optional?: boolean }>;
+  files: string[];
 };
 
 const COMPONENTS = [
@@ -169,5 +171,64 @@ describe("@konvotech/sutlac package", () => {
     const css = readFileSync(join(packageRoot, "css", "styles.css"), "utf8");
     expect(css).toMatch(/^@source "\.\.\/dist\/\*\*\/\*\.js";$/m);
     expect(css).toContain('@import "./theme.css";');
+  });
+
+  it("imports CSS only from itself and its required peers", () => {
+    // shadcn/tailwind.css is vendored as css/shadcn.css, so apps don't need the shadcn CLI.
+    expect(packageJson.peerDependencies).not.toHaveProperty("shadcn");
+    const required = Object.keys(packageJson.peerDependencies).filter(
+      (name) => !packageJson.peerDependenciesMeta[name]?.optional,
+    );
+    const cssFiles = files(join(packageRoot, "css")).filter((path) => path.endsWith(".css"));
+    const imports = cssFiles.flatMap((path) =>
+      [...readFileSync(path, "utf8").matchAll(/^@import\s+"([^"]+)"/gm)].map((match) => ({
+        file: relative(packageRoot, path).split(sep).join("/"),
+        specifier: match[1]!,
+      })),
+    );
+    expect(imports.map(({ specifier }) => specifier)).toContain("./shadcn.css");
+    const offending = imports
+      .filter(({ specifier }) => !specifier.startsWith("./") && !required.includes(specifier))
+      .map(({ file, specifier }) => `${file}: ${specifier}`);
+    expect(offending).toEqual([]);
+  });
+
+  it("uses baklava's font stack", () => {
+    // Non-latin text falls back to the browser's sans-serif, as in baklava, not to system-ui.
+    const theme = readFileSync(join(packageRoot, "css", "theme.css"), "utf8");
+    expect(theme).toMatch(/^\s+--font-sans: "Inter Variable", sans-serif;$/m);
+  });
+
+  it("only defines theme variables that the package uses", () => {
+    // App-only tokens (baklava's --diffs-*, --pulse-*, ...) belong in the app's own CSS.
+    const theme = readFileSync(join(packageRoot, "css", "theme.css"), "utf8");
+    const otherCss = files(join(packageRoot, "css"))
+      .filter((path) => path.endsWith(".css") && !path.endsWith("theme.css"))
+      .map((path) => readFileSync(path, "utf8"));
+    const themeMapping = theme.match(/@theme inline \{[\s\S]*?\n\}/)?.[0] ?? "";
+    const defined = new Set(
+      [...theme.matchAll(/^\s+(--[\w-]+):/gm)]
+        .map((match) => match[1]!)
+        // The @theme mapping itself defines Tailwind theme values (bg-primary, rounded-lg, ...).
+        .filter((name) => !new RegExp(`^\\s+${name}:`, "m").test(themeMapping)),
+    );
+    const used = (name: string) =>
+      [themeMapping, ...otherCss, ...sources.map(({ text }) => text)].some((text) =>
+        text.includes(`var(${name}`),
+      );
+    expect([...defined].filter((name) => !used(name))).toEqual([]);
+  });
+
+  it("ships the licence and third-party notices from the repository root", () => {
+    // npm pack always includes LICENSE; THIRD_PARTY_NOTICES.md has to be listed in `files`.
+    expect(packageJson.files).toContain("THIRD_PARTY_NOTICES.md");
+    for (const name of ["LICENSE", "THIRD_PARTY_NOTICES.md"]) {
+      expect(readFileSync(join(packageRoot, name), "utf8"), name).toBe(
+        readFileSync(join(packageRoot, "..", "..", name), "utf8"),
+      );
+    }
+    expect(readFileSync(join(packageRoot, "THIRD_PARTY_NOTICES.md"), "utf8")).toContain(
+      "Copyright (c) 2023 shadcn",
+    );
   });
 });

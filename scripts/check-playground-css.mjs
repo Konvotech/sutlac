@@ -22,6 +22,8 @@ const expected = {
   "switch.tsx": ".data-checked\\:bg-primary",
   "calendar.tsx": ".data-\\[selected-single\\=true\\]\\:bg-primary",
   "code-block.tsx": ".group-data-\\[size\\=sm\\]\\/code-block\\:px-3",
+  "shadcn.css (custom variant)": "[data-checked]:not([data-checked=false])",
+  "shadcn.css (utility)": ".no-scrollbar{",
 };
 
 const missing = Object.entries(expected).filter(([, selector]) => !css.includes(selector));

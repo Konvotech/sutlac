@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publishes the built packages as "dist tags" in this git repository, so product repositories can
-// install them as git dependencies (`git+https://github.com/Konvotech/sutlac.git#ui-v0.2.0`) with
-// the git credentials they already have, instead of from a package registry.
+// install them as git dependencies (`git+https://github.com/Konvotech/sutlac.git#ui-v0.2.0`)
+// instead of from a package registry.
 //
 // For each package (icons first, then ui) at version X it runs `npm pack`, makes an orphan commit
 // whose tree is exactly the packed files at the root, rewrites that package.json for git installs
@@ -14,7 +14,8 @@
 //   --remote <name|url>   where to push the tags (default: origin)
 //   --local <path>        push to a local bare repository instead, for tests (created if
 //                         missing, with an empty main branch)
-//   --dry-run             build the commits and tags and show them, but push nothing
+//   --dry-run             build the commits and tags and show them, but push nothing (tags that
+//                         already exist on the remote are only a warning)
 //   --repo-url <url>      git URL of this repository, used for ui's icons dependency
 //                         (default: https://github.com/Konvotech/sutlac.git)
 //   --skip-build          use the existing dist/ instead of running `npm run build` first
@@ -129,16 +130,24 @@ if (pushing && !local && git(["status", "--porcelain", "--untracked-files=no"]) 
   fail("the working tree has uncommitted changes; commit them or use --dry-run / --local.");
 }
 
-// Refuse to overwrite: stop before building anything if a tag already exists on the remote.
+// Refuse to overwrite: stop before building anything if a tag already exists on the remote. A dry
+// run (CI runs one on every push, after the version has been released) only warns.
 const refs = packages.map(({ key }) => `refs/tags/${tagName(key)}`);
+let existing = "";
 try {
-  const existing = git(["ls-remote", "--tags", remote, ...refs]);
-  if (existing !== "") {
-    fail(`these tags already exist on ${remote}; release a new version instead:\n${existing}`);
-  }
+  existing = git(["ls-remote", "--tags", remote, ...refs]);
 } catch (error) {
   if (pushing) throw error;
   console.warn(`Could not list the tags on ${remote}; continuing because of --dry-run.`);
+}
+if (existing !== "") {
+  if (pushing) {
+    fail(`these tags already exist on ${remote}; release a new version instead:\n${existing}`);
+  }
+  console.warn(
+    `publish-git-dist: warning: these tags already exist on ${remote}, so publishing ${version} ` +
+      `would be refused; continuing because of --dry-run:\n${existing}`,
+  );
 }
 
 if (!options["skip-build"]) exec(npm, ["run", "build"], { env: { npm_config_loglevel: "warn" } });

@@ -5,9 +5,9 @@
   "upstreamVersion": "1.2.1",
   "figmaVersion": null,
   "figmaLastModified": null,
-  "fileKey": "WunbdyQX3cZnOzffUBpU5E",
   "pageId": "0:1",
-  "iconCount": 877,
+  "iconCount": 882,
+  "extraIcons": ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "Zap"],
   "icons": {
     "Activity": "6a34cd8b02c1fa3c3707164b29544f8d0270fa87f9d3937c7256a5a0582165d0",
     "AddSquare01": "0ab9b59cc0035073ddb48b38f35829c9955724fc28c701e76146f3116f123aa9",
@@ -58,6 +58,7 @@
     "ArrowCurveRightUp": "17ea6f5f31f5240e956572cec0ae32b395061df0b51d958c995b8d8d77117d7d",
     "ArrowCurveUpLeft": "3a6e04026e293d7f5d5728d4a48972bf581d34f5ae477873d4f8f4ac7591acf9",
     "ArrowCurveUpRight": "aaf4e7b990ec15a6325753daa37f1332bc9c60ee9e17d8c3a70c737bfab15b68",
+    "ArrowDown": "072354004c0d5f0f80faa950286d7daaf7ebfa985c384a0982edb8a58915c358",
     "ArrowDownContained01": "ce3b64bbe7f36d24338fc59f7631837b46736842dbda938c7a578fdb6d6e86e2",
     "ArrowDownContained02": "7da96711b49ca0b06c3e18a7c30d06cd20acd64f2c46f58da9b6091407a52f74",
     "ArrowDownLeft": "84e961890139bc7fee6485672446d557b89bbc43bbfce63d6c53758d59345e40",
@@ -127,6 +128,7 @@
     "BankNote04": "c9ee79b726f6b4e1ef4e93cc114630a6907e3f34c9d3290bd004b360d25a8520",
     "BankNote05": "e004db7e81d46c7b823fb04ecbe80c118107259567e22979788efe9898910c31",
     "BankNote06": "32c7c4537dec86e3078551f5111128b24187e05570f8f0af7349f63e754da0e6",
+    "BarChart": "85d50559909e5814dd5f8bff9cc343873d60da694f46a971d49bf84eb256e6da",
     "BarChart01": "7303daec9e19a593ed2cf11387aa70fa968f333a2ab1b6ff40b824c6aebf8920",
     "BarChart02": "9fea56d2fbb022280a9b919116e034addf2933c72c49791f4503ab8460a4291e",
     "BarChart03": "a282d5bb6179f9bf16a27d7eb699c020d269e9f767b37011a8413522aada0c82",
@@ -440,6 +442,8 @@
     "GitBranch03": "4511d1243248d7fff71b46d3e4171812b68f1d035a6464b5150cd9df8510cc66",
     "GitBranch04": "ebace72397cf249c003eba68883ed2d837c8d8db02a16e28bf9b1b2561acae20",
     "GitBranch05": "2a2638b288e35336e045ab4b4c73d65fb42b22d600a19aa0366c033fe0128414",
+    "GitMerge": "a75ac3c29248bbb43856bc465c85ed3dd20d5455e72ef34de4af1ff2469fb3ff",
+    "GitPullRequest": "de0a74d77974662eda5ff79ec384fda49511de1a8b5c068b6d77f8fbb667f7ff",
     "Glasses01": "6829a40ba2eab70f9904ec2de871737623d538e4ed6b53c0ccfc0bc0fe9aba72",
     "Glasses01Alt2": "8a2c1bee5e32b2ef395d50eedc8b7141befde062fc246214ecaa0cbcacfee32a",
     "Glasses01Alt3": "94ac9f320f98af66382e4d5ec6aee4392a23de685f57bf80c336206f8a7f39be",
@@ -884,8 +888,9 @@
     "XCircleContained": "34e60c43240965ed158368e96e478462e750f13406a9486cb30f848b014f279d",
     "XSquareContained": "18ab519a09024e97ee1f8e99859223fd0cad166a70ff497f69f3b42ad802a2e2",
     "Youtube": "995fca02d29592eea8a8a3c352a89e8ddaca8d63cb704b4479e70cb8cd53a147",
+    "Zap": "390ad450abaf19f676d659ddc74b198cbbb77bb04f4a38eab78524ea036d41db",
     "ZoomIn": "5a5690f3272010eaf6a7cbbdc220bea5a5cd94eba6cb348868f413aaf20e8b07",
     "ZoomOut": "b25cb1ccd33097e0656fe8664f64371b5b162b40739d8dce84cfae660f6235bb"
   },
-  "aggregateHash": "70ecf29d0dd255d9bfd60ade5c6e067e8151255139e9273ef1856cb7e0c8598c"
+  "aggregateHash": "6dbe19411b1c77135806dc50f0cf2f6f58468ee45e6626063acfe296b2ac6966"
 }

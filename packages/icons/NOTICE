@@ -15,14 +15,22 @@ Original license:
 Changes made:
 
   The original icon assets were exported, normalized to currentColor, converted
-  into typed React icon-node modules, and packaged for internal workspace use.
+  into typed React icon-node modules, and packaged as @konvotech/sutlac-icons.
 
 Initial snapshot provenance:
 
   The first committed snapshot was bootstrapped from the CC-BY-4.0
-  stratis-icons-react conversion because the connected Figma Starter account
-  reached its MCP quota. Future updates are generated directly from Figma by
-  scripts/generate.mjs. Exact provenance is recorded in source-lock.json.
+  stratis-icons-react conversion instead of being exported from Figma. Future
+  updates are generated directly from Figma by scripts/generate.mjs. Exact
+  provenance is recorded in source-lock.json.
+
+Additional icons:
+
+  The icons whose metadata has origin "extra" (see iconMetadata in
+  @konvotech/sutlac-icons/metadata; ArrowDown, BarChart, GitMerge,
+  GitPullRequest and Zap at the time of writing) are not part of Stratis UI
+  Icons. They were drawn by Konvotech in the same style and are distributed
+  under the same license as the rest of this package.
 
 This package is not affiliated with, sponsored by, or endorsed by the original
 Stratis UI Icons author unless explicitly stated by that author.

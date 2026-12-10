@@ -13,7 +13,8 @@
 //     `npx pnpm@9`), then reinstalls from the lockfile. The ui tag depends on
 //     `git+https://github.com/Konvotech/sutlac.git#icons-v<version>`; git's `url.<base>.insteadOf`
 //     (set through GIT_CONFIG_* variables, so no git config file changes) points that URL at the
-//     bare repository, and the script checks that the icons were resolved through it.
+//     bare repository, and the script checks that the icons were resolved through it. (pnpm
+//     would fetch a public GitHub repository from codeload.github.com; see below.)
 
 import { execFileSync } from "node:child_process";
 import {
@@ -89,6 +90,20 @@ if (options.git) {
     gitEnv[`GIT_CONFIG_KEY_${first + i}`] = `url.${bareUrl}.insteadOf`;
     gitEnv[`GIT_CONFIG_VALUE_${first + i}`] = url;
   });
+  if (options.pm === "pnpm") {
+    // pnpm checks with an HTTPS request whether a GitHub repository is public, and if it is,
+    // locks and downloads https://codeload.github.com/Konvotech/sutlac/tar.gz/<commit> instead
+    // of cloning (README: "What the install needs"). The commits made here exist only in the bare
+    // repository, so send pnpm's HTTPS requests through a proxy that refuses connections, except
+    // those to the registry: github.com is unreachable, pnpm treats the repository as private
+    // and clones it over the rewritten SSH URL. npm tries the codeload tarball, gets a 404 and
+    // falls back to git on its own.
+    const registry = new URL(run(npm, ["config", "get", "registry"], repo).trim()).hostname;
+    Object.assign(gitEnv, {
+      npm_config_https_proxy: "http://127.0.0.1:1",
+      npm_config_noproxy: [registry, process.env.NO_PROXY].filter(Boolean).join(","),
+    });
+  }
 } else {
   run(
     npm,
@@ -137,7 +152,6 @@ writeFileSync(
           "@base-ui/react",
           "react",
           "react-dom",
-          "shadcn",
           "sonner",
           "tailwindcss",
           "tw-animate-css",
@@ -226,6 +240,9 @@ const expected = {
   "attachment.tsx (not imported)": ".group-data-\\[state\\=processing\\]\\/attachment\\:shimmer",
   "switch.tsx (not imported)": ".data-checked\\:bg-primary",
   "sidebar.tsx (styles.css rule)": ".t-icon-swap",
+  // From the vendored shadcn.css: its data-checked variant and no-scrollbar utility.
+  "shadcn.css (custom variant)": "[data-checked]:not([data-checked=false])",
+  "shadcn.css (utility)": ".no-scrollbar{",
   // Not imported, and their optional peers (react-day-picker, shiki) are not installed.
   "calendar.tsx (not imported, peer missing)": ".data-\\[selected-single\\=true\\]\\:bg-primary",
   "code-block.tsx (not imported, peer missing)": ".group-data-\\[size\\=sm\\]\\/code-block\\:px-3",
@@ -244,14 +261,19 @@ const optionalPeers = [
 ];
 const pnpmStore = path.join(app, "node_modules", ".pnpm");
 const pnpmEntries = options.pm === "pnpm" ? readdirSync(pnpmStore) : [];
+const isInstalled = (name) =>
+  existsSync(path.join(app, "node_modules", name)) ||
+  existsSync(path.join(app, "node_modules", "@konvotech", "sutlac", "node_modules", name)) ||
+  pnpmEntries.some((entry) => entry.startsWith(`${name.replace("/", "+")}@`));
 for (const name of optionalPeers) {
-  const installed =
-    existsSync(path.join(app, "node_modules", name)) ||
-    existsSync(path.join(app, "node_modules", "@konvotech", "sutlac", "node_modules", name)) ||
-    pnpmEntries.some((entry) => entry.startsWith(`${name.replace("/", "+")}@`));
+  const installed = isInstalled(name);
   failed ||= installed;
   console.log(`${installed ? "INSTALLED" : "ok     "} optional peer ${name} not installed`);
 }
+// styles.css uses the vendored copy of shadcn/tailwind.css, so the shadcn CLI is not a peer.
+const shadcnInstalled = isInstalled("shadcn");
+failed ||= shadcnInstalled;
+console.log(`${shadcnInstalled ? "INSTALLED" : "ok     "} shadcn (the CLI) not installed`);
 for (const [source, selector] of Object.entries(expected)) {
   const ok = css.includes(selector);
   failed ||= !ok;

@@ -4,7 +4,6 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { normalizeSvg, toPascalCase, writeGeneratedPackage } from "./generation.mjs";
 
-export const DEFAULT_FILE_KEY = "WunbdyQX3cZnOzffUBpU5E";
 export const DEFAULT_PAGE_ID = "0:1";
 export const BATCH_SIZE = 200;
 const RESERVED_NAMES = new Set(["Icon"]);
@@ -124,7 +123,9 @@ async function previousInventoryCount() {
     const lock = JSON.parse(
       await readFile(new URL("../source-lock.json", import.meta.url), "utf8"),
     );
-    return typeof lock.iconCount === "number" ? lock.iconCount : null;
+    // Only the Stratis icons come from Figma; the extra icons are added afterwards.
+    const extras = Array.isArray(lock.extraIcons) ? lock.extraIcons.length : 0;
+    return typeof lock.iconCount === "number" ? lock.iconCount - extras : null;
   } catch {
     return null;
   }
@@ -132,9 +133,9 @@ async function previousInventoryCount() {
 
 export async function runGenerator({
   token = process.env.FIGMA_ACCESS_TOKEN,
-  fileKey = process.env.FIGMA_FILE_KEY ?? DEFAULT_FILE_KEY,
+  fileKey = process.env.FIGMA_FILE_KEY,
   pageId = process.env.FIGMA_PAGE_ID ?? DEFAULT_PAGE_ID,
-  cacheRoot = process.env.FIGMA_ICON_CACHE ?? path.join(os.tmpdir(), "imece-icons", fileKey),
+  cacheRoot = process.env.FIGMA_ICON_CACHE,
   request = figmaRequest,
   minimumInventory = 800,
   priorInventoryCount,
@@ -143,6 +144,13 @@ export async function runGenerator({
   if (!token) {
     throw new Error("FIGMA_ACCESS_TOKEN is required and must include file_content:read");
   }
+  if (!fileKey) {
+    throw new Error(
+      "FIGMA_FILE_KEY is required: the key of the Figma file with the Stratis UI Icons " +
+        "(the part after /design/ in its URL), usually your own copy of the community file.",
+    );
+  }
+  cacheRoot ??= path.join(os.tmpdir(), "sutlac-icons", fileKey);
   const requestOptions = { token };
   const response = await request(
     `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(pageId)}`,
@@ -212,8 +220,10 @@ export async function runGenerator({
     }
   }
 
+  // The file key is not recorded: it identifies a private copy of the Figma file.
   return writePackage(records, {
     source: "figma-rest-api",
+    pageId,
     figmaVersion: response.version ?? pageRecord.version ?? null,
     figmaLastModified: response.lastModified ?? pageRecord.lastModified ?? null,
   });

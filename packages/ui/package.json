@@ -12,7 +12,8 @@
     "dist",
     "!dist/.tsbuildinfo",
     "css",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "type": "module",
   "sideEffects": [
@@ -37,6 +38,7 @@
     },
     "./styles.css": "./css/styles.css",
     "./theme.css": "./css/theme.css",
+    "./shadcn.css": "./css/shadcn.css",
     "./scrollbars.css": "./css/scrollbars.css",
     "./fonts/inter.css": "./css/fonts/inter.css",
     "./package.json": "./package.json"
@@ -44,7 +46,8 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty false",
-    "shadcn:fix-imports": "node scripts/fix-imports.mjs"
+    "shadcn:fix-imports": "node scripts/fix-imports.mjs",
+    "shadcn:vendor-css": "node scripts/vendor-shadcn-css.mjs"
   },
   "dependencies": {
     "@konvotech/sutlac-icons": "0.1.0",
@@ -84,7 +87,6 @@
     "react-dom": "^19.0.0",
     "react-resizable-panels": "^4.27.2",
     "recharts": "^3.8.0",
-    "shadcn": "^4.13.0",
     "shiki": "^4.6.1",
     "sonner": "^2.0.7",
     "tailwindcss": "^4.3.2",

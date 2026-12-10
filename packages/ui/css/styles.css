@@ -4,12 +4,13 @@
  *   @import "@konvotech/sutlac/styles.css";
  *
  * Import this instead of `@import "tailwindcss"`; it already imports Tailwind, tw-animate-css,
- * the shadcn utilities and the sutlac theme tokens. The app's own sources are still found by
+ * the shadcn utilities (vendored in shadcn.css, so apps don't install the `shadcn` CLI) and the
+ * sutlac theme tokens. The app's own sources are still found by
  * Tailwind's automatic source detection (add `@source` lines for anything it misses).
  */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./shadcn.css";
 @import "./theme.css";
 
 /* Scan the built components for class names. The path is relative to this file, so it works

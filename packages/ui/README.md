@@ -2,8 +2,8 @@
 
 Konvotech's shared React components: shadcn (style `base-vega`) on
 [Base UI](https://base-ui.com) and Tailwind CSS v4, with the design tokens they use. Full
-documentation (access to the private repository, optional peers, adding components, releases)
-is in the [repository README](https://github.com/Konvotech/sutlac#readme).
+documentation (installing, optional peers, adding components, releases) is in the
+[repository README](https://github.com/Konvotech/sutlac#readme).
 
 ## Install
 
@@ -12,8 +12,10 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 
 ```sh
 npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
-  @base-ui/react react react-dom sonner tailwindcss tw-animate-css shadcn
+  @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
+
+The repository is public, so no credentials are needed.
 
 Optional peers: `cmdk` (command, model-picker), `recharts` (chart), `@outpacelabs/avatars`
 (profile-avatar), `@shadcn/react` (message-scroller, questionnaire), `react-day-picker` (calendar),
@@ -30,7 +32,8 @@ Replace `@import "tailwindcss"` in the app stylesheet with:
 @import "@konvotech/sutlac/scrollbars.css"; /* optional */
 ```
 
-`styles.css` imports Tailwind, `tw-animate-css`, `shadcn/tailwind.css` and `theme.css`, and adds
+`styles.css` imports Tailwind, `tw-animate-css`, `shadcn.css` (a vendored copy of
+`shadcn/tailwind.css`, so the `shadcn` CLI is not needed) and `theme.css`, and adds
 an `@source` for this package's `dist` so Tailwind generates the component classes from
 `node_modules`. Dark mode follows a `dark` class on an ancestor such as `<html>`.
 
@@ -63,7 +66,9 @@ radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton
 spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip, trace.
 
 `<Toaster />` takes the sonner `theme` prop (`"system"` by default) instead of reading
-next-themes.
+next-themes, and measures its `offset` / `mobileOffset` from the safe area
+(`env(safe-area-inset-*)`), so toasts clear the notch in an installed PWA; `safeArea={false}` turns
+that off.
 
 ### App composites
 
@@ -81,3 +86,8 @@ Built from the components above, for app pages and forms (ported from lahmacun):
 `Page` names the browser tab after a string `title`. Wrap the app in
 `<DocumentTitleProvider suffix="Acme">` to get "Files · Acme"; without it the tab shows the bare
 title. User-facing strings ("Loading", "Retry", "Cancel", …) are props with English defaults.
+
+## Licence
+
+Proprietary: copyright Konvotech, all rights reserved; see `LICENSE`. The shadcn components (not
+the app composites) are derived from shadcn/ui (MIT); see `THIRD_PARTY_NOTICES.md`.
