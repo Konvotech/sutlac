@@ -56,3 +56,9 @@ jobs:
 
       - name: Install the packed packages in a fresh app and build it
         run: npm run smoke:consumer
+
+      - name: Publish the dist tags to a local bare repository and install them with npm and pnpm 9
+        run: |
+          node scripts/publish-git-dist.mjs --dry-run --skip-build
+          node scripts/smoke-consumer.mjs --git
+          node scripts/smoke-consumer.mjs --git --pm pnpm

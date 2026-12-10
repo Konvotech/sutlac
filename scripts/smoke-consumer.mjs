@@ -1,16 +1,38 @@
 #!/usr/bin/env node
-// Installs the packed packages into a throwaway Vite + Tailwind CSS v4 app outside the workspace
-// and builds it, the way a product repository consumes them from the registry. It then checks that
-// the built CSS contains classes from components the app does NOT import, which only works when
-// `@source` in @konvotech/sutlac/styles.css makes Tailwind scan the package inside node_modules.
+// Installs the packages into a throwaway Vite + Tailwind CSS v4 app outside the workspace and
+// builds it, the way a product repository consumes them. It then checks that the built CSS
+// contains classes from components the app does NOT import, which only works when `@source` in
+// @konvotech/sutlac/styles.css makes Tailwind scan the package inside node_modules.
 //
 //   npm run build && node scripts/smoke-consumer.mjs [--keep]
+//     Installs the `npm pack` tarballs with npm.
+//
+//   npm run build && node scripts/smoke-consumer.mjs --git [--pm npm|pnpm] [--keep]
+//     The git route: publishes the dist tags with scripts/publish-git-dist.mjs to a temporary bare
+//     repository, installs `git+file:///…/sutlac.git#ui-v<version>` with npm or pnpm 9 (through
+//     `npx pnpm@9`), then reinstalls from the lockfile. The ui tag depends on
+//     `git+https://github.com/Konvotech/sutlac.git#icons-v<version>`; git's `url.<base>.insteadOf`
+//     (set through GIT_CONFIG_* variables, so no git config file changes) points that URL at the
+//     bare repository, and the script checks that the icons were resolved through it.
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+
+const { values: options } = parseArgs({
+  options: {
+    git: { type: "boolean", default: false },
+    pm: { type: "string", default: "npm" },
+    keep: { type: "boolean", default: false },
+  },
+});
+if (!["npm", "pnpm"].includes(options.pm) || (options.pm === "pnpm" && !options.git)) {
+  console.error("Usage: smoke-consumer.mjs [--git [--pm npm|pnpm]] [--keep]");
+  process.exit(2);
+}
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const work = mkdtempSync(path.join(tmpdir(), "sutlac-consumer-"));
@@ -20,21 +42,73 @@ mkdirSync(packs);
 mkdirSync(path.join(app, "src"), { recursive: true });
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const run = (args, cwd) => execFileSync(npm, args, { cwd, stdio: ["ignore", "pipe", "inherit"] });
+const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+const run = (command, args, cwd, env) =>
+  execFileSync(command, args, {
+    cwd,
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  });
 
-run(
-  ["pack", "-w", "@konvotech/sutlac", "-w", "@konvotech/sutlac-icons", "--pack-destination", packs],
-  repo,
-);
-const tarballs = readdirSync(packs);
-const uiTarball = path.join(
-  packs,
-  tarballs.find((name) => !name.includes("icons")),
-);
-const iconsTarball = path.join(
-  packs,
-  tarballs.find((name) => name.includes("icons")),
-);
+const GITHUB_URL = "https://github.com/Konvotech/sutlac.git";
+const version = JSON.parse(
+  readFileSync(path.join(repo, "packages/ui/package.json"), "utf8"),
+).version;
+let sutlacDependencies;
+let gitEnv = {};
+
+if (options.git) {
+  const bare = path.join(work, "sutlac.git");
+  const bareUrl = pathToFileURL(bare).href;
+  console.log(
+    run(
+      process.execPath,
+      [path.join(repo, "scripts/publish-git-dist.mjs"), "--local", bare, "--skip-build"],
+      repo,
+    ),
+  );
+  sutlacDependencies = { "@konvotech/sutlac": `git+${bareUrl}#ui-v${version}` };
+  // Every way npm and pnpm may spell the GitHub URL (pnpm tries SSH for private repositories).
+  const github = [
+    GITHUB_URL,
+    "ssh://git@github.com/Konvotech/sutlac.git",
+    "git@github.com:Konvotech/sutlac.git",
+  ];
+  const first = Number(process.env.GIT_CONFIG_COUNT ?? 0);
+  gitEnv = { GIT_CONFIG_COUNT: String(first + github.length) };
+  github.forEach((url, i) => {
+    gitEnv[`GIT_CONFIG_KEY_${first + i}`] = `url.${bareUrl}.insteadOf`;
+    gitEnv[`GIT_CONFIG_VALUE_${first + i}`] = url;
+  });
+} else {
+  run(
+    npm,
+    [
+      "pack",
+      "-w",
+      "@konvotech/sutlac",
+      "-w",
+      "@konvotech/sutlac-icons",
+      "--pack-destination",
+      packs,
+    ],
+    repo,
+  );
+  const tarballs = readdirSync(packs);
+  const uiTarball = path.join(
+    packs,
+    tarballs.find((name) => !name.includes("icons")),
+  );
+  const iconsTarball = path.join(
+    packs,
+    tarballs.find((name) => name.includes("icons")),
+  );
+  sutlacDependencies = {
+    "@konvotech/sutlac": `file:${uiTarball}`,
+    "@konvotech/sutlac-icons": `file:${iconsTarball}`,
+  };
+}
 
 const workspaceVersion = (name) => {
   const lock = JSON.parse(readFileSync(path.join(repo, "package-lock.json"), "utf8"));
@@ -50,8 +124,7 @@ writeFileSync(
       private: true,
       type: "module",
       dependencies: {
-        "@konvotech/sutlac": `file:${uiTarball}`,
-        "@konvotech/sutlac-icons": `file:${iconsTarball}`,
+        ...sutlacDependencies,
         ...pinned([
           "@base-ui/react",
           "react",
@@ -98,8 +171,25 @@ createRoot(document.getElementById("root")).render(<><Button className={cn("m-2"
 `,
 );
 
-run(["install", "--no-audit", "--no-fund", "--prefer-offline"], app);
-run(["exec", "--", "vite", "build"], app);
+// Install, then reinstall from the lockfile the way CI and Docker builds do.
+const pm =
+  options.pm === "pnpm"
+    ? (args) => run(npx, ["--yes", "pnpm@9", ...args], app, gitEnv)
+    : (args) => run(npm, args, app, gitEnv);
+if (options.pm === "pnpm") {
+  console.log(`pnpm ${pm(["--version"]).trim()}`);
+  pm(["install", "--no-frozen-lockfile", "--reporter=append-only"]);
+  rmSync(path.join(app, "node_modules"), { recursive: true, force: true });
+  pm(["install", "--frozen-lockfile", "--reporter=append-only"]);
+  pm(["exec", "vite", "build"]);
+} else {
+  pm(["install", "--no-audit", "--no-fund", "--prefer-offline"]);
+  if (options.git) {
+    rmSync(path.join(app, "node_modules"), { recursive: true, force: true });
+    pm(["ci", "--no-audit", "--no-fund", "--prefer-offline"]);
+  }
+  pm(["exec", "--", "vite", "build"]);
+}
 
 const assets = path.join(app, "dist", "assets");
 const css = readFileSync(
@@ -128,6 +218,29 @@ console.log(
 );
 failed ||= !overrideAfterTheme;
 
-if (process.argv.includes("--keep")) console.log(`Kept ${work}`);
+if (options.git) {
+  // The icons must come from their dist tag through the GitHub URL in the ui tag's package.json.
+  // npm locks the commit; pnpm 9 locks the annotated tag object that the tag points at.
+  const tag = `icons-v${version}`;
+  const bare = path.join(work, "sutlac.git");
+  const shas = [`${tag}^{commit}`, tag].map((rev) => run("git", ["rev-parse", rev], bare).trim());
+  const lockfile = readFileSync(
+    path.join(app, options.pm === "pnpm" ? "pnpm-lock.yaml" : "package-lock.json"),
+    "utf8",
+  );
+  const iconsResolved =
+    options.pm === "pnpm"
+      ? lockfile.match(/^ {2}'?@konvotech\/sutlac-icons@([^'(\s]+)/m)?.[1]
+      : JSON.parse(lockfile).packages["node_modules/@konvotech/sutlac-icons"]?.resolved;
+  const [url, sha] = (iconsResolved ?? "").split("#");
+  const throughGitHub = /github\.com[:/]Konvotech\/sutlac\.git$/.test(url) && shas.includes(sha);
+  console.log(
+    `${throughGitHub ? "ok     " : "WRONG  "} @konvotech/sutlac-icons locked as ${iconsResolved}`,
+  );
+  console.log(`        (${tag}: commit ${shas[0]}, tag object ${shas[1]})`);
+  failed ||= !throughGitHub;
+}
+
+if (options.keep) console.log(`Kept ${work}`);
 else rmSync(work, { recursive: true, force: true });
 if (failed) process.exit(1);

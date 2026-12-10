@@ -1,10 +1,11 @@
 # @konvotech/sutlac-icons
 
-Part of [sutlac](https://github.com/Konvotech/sutlac), the Konvotech shared UI library. Published
-to GitHub Packages; see the repository README for registry setup.
+Part of [sutlac](https://github.com/Konvotech/sutlac), the Konvotech shared UI library. Installed
+from the `icons-v<version>` git tag of that repository (`@konvotech/sutlac` brings it in from
+the matching tag); see the repository README for access setup.
 
 ```sh
-npm install @konvotech/sutlac-icons
+npm install "git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0"
 ```
 
 Typed React components generated from the
