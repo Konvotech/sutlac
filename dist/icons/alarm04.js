@@ -1,0 +1,11 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+export const Alarm04 = createIcon("Alarm04", [
+    [
+        "path",
+        {
+            stroke: "currentColor",
+            d: "M12 9.6v3m0 0v3m0-3h3m-3 0H9m-3.144 6.312L3.168 21.6m17.664 0-2.688-2.688M4.8 2.4l-3 3m20.4 0-3-3m1.248 10.368a8.448 8.448 0 1 1-16.896 0 8.448 8.448 0 0 1 16.896 0Z",
+        },
+    ],
+], "0 0 24 24");

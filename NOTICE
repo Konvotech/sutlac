@@ -1,0 +1,36 @@
+This package contains React components generated from:
+
+  Stratis UI Icons - 1000+ Free Figma icons
+  https://www.figma.com/community/file/1177180791780461401
+
+Original creator:
+
+  Monty Hayton / Stratis UI
+
+Original license:
+
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes made:
+
+  The original icon assets were exported, normalized to currentColor, converted
+  into typed React icon-node modules, and packaged as @konvotech/sutlac-icons.
+
+Initial snapshot provenance:
+
+  The first committed snapshot was bootstrapped from the CC-BY-4.0
+  stratis-icons-react conversion instead of being exported from Figma. Future
+  updates are generated directly from Figma by scripts/generate.mjs. Exact
+  provenance is recorded in source-lock.json.
+
+Additional icons:
+
+  The icons whose metadata has origin "extra" (see iconMetadata in
+  @konvotech/sutlac-icons/metadata; ArrowDown, BarChart, GitMerge,
+  GitPullRequest and Zap at the time of writing) are not part of Stratis UI
+  Icons. They were drawn by Konvotech in the same style and are distributed
+  under the same license as the rest of this package.
+
+This package is not affiliated with, sponsored by, or endorsed by the original
+Stratis UI Icons author unless explicitly stated by that author.
