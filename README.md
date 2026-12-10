@@ -15,61 +15,101 @@ which is the source of truth for v0.1.0.
 
 ## Install
 
-The packages are published to GitHub Packages. Point the `@konvotech` scope at it in the
-consuming repository's `.npmrc`:
+The packages are installed straight from this repository as git dependencies, so any git
+credentials that can read Konvotech/sutlac work (no registry or classic token). Every release has
+two tags whose commits hold only the prebuilt package at the root (`package.json`, `dist`, CSS,
+README): `ui-vX.Y.Z` for `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`.
+Nothing is built on install.
 
-```ini
-@konvotech:registry=https://npm.pkg.github.com
+```sh
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
+  @base-ui/react react react-dom sonner tailwindcss tw-animate-css shadcn
 ```
 
-GitHub Packages needs a token even for reads:
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0`, so the icons
+come with it. The `package.json` entry:
 
-- **Locally**: create a personal access token (classic) with `read:packages` and add it to your
-  user-level `~/.npmrc` (never the repository's):
+- **npm** saves the GitHub shorthand; writing the `git+https://…` form by hand works too. The
+  lockfile records `git+ssh://git@github.com/Konvotech/sutlac.git#<commit>`, but npm still fetches
+  over HTTPS first.
 
-  ```ini
-  //npm.pkg.github.com/:_authToken=ghp_your_token
+  ```json
+  "dependencies": {
+    "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.1.0"
+  }
   ```
 
-- **GitHub Actions**: let `actions/setup-node` write the `.npmrc` and use the workflow token. The
-  workflow needs `permissions: packages: read`, and the sutlac package settings must grant the
-  consuming repository read access ("Manage Actions access").
+- **pnpm 9**: write the entry by hand and run `pnpm install`. (`pnpm add` drops the `#ui-v0.1.0`
+  for a private repository.)
+
+  ```json
+  "dependencies": {
+    "@konvotech/sutlac": "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0"
+  }
+  ```
+
+If the app imports `@konvotech/sutlac-icons` itself, also add
+`"@konvotech/sutlac-icons": "git+https://github.com/Konvotech/sutlac.git#icons-v0.1.0"` with the
+same version. pnpm requires this; with npm it only makes the dependency explicit.
+
+**Upgrade** by changing the tag (`#ui-v0.1.0` → `#ui-v0.2.0`, and `#icons-v…` if you declared it)
+and running `npm install` / `pnpm install`.
+
+### Access to the private repository
+
+npm and pnpm run `git` to fetch the tags, so whatever lets `git ls-remote
+https://github.com/Konvotech/sutlac.git` succeed is enough. Lockfiles may record the SSH form of
+the URL (npm always does; pnpm records whichever worked), so CI and Docker rewrite the SSH forms
+too.
+
+- **Locally**: `gh auth login && gh auth setup-git` (git then uses the GitHub CLI's credentials for
+  HTTPS), or an SSH key on your GitHub account. Both work with npm and pnpm.
+
+- **GitHub Actions**: the workflow's own `GITHUB_TOKEN` can only read its own repository, so use a
+  token that can read Konvotech/sutlac: a GitHub App installation token or a fine-grained PAT with
+  read-only Contents access to sutlac, stored as a secret. Point git at it before installing:
 
   ```yaml
-  - uses: actions/setup-node@v4
+  - uses: actions/checkout@v4
     with:
-      node-version: 24
-      registry-url: https://npm.pkg.github.com
-      scope: "@konvotech"
-  - run: npm ci
+      persist-credentials: false # otherwise git sends the checkout's GITHUB_TOKEN instead
+  - uses: actions/create-github-app-token@v2
+    id: sutlac
+    with:
+      app-id: ${{ vars.SUTLAC_READER_APP_ID }}
+      private-key: ${{ secrets.SUTLAC_READER_PRIVATE_KEY }}
+      owner: Konvotech
+      repositories: sutlac
+  - name: Let git read Konvotech/sutlac
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TOKEN: ${{ steps.sutlac.outputs.token }} # or ${{ secrets.SUTLAC_READ_TOKEN }} for a PAT
+    run: |
+      git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+      git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+      git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "git@github.com:"
+  - run: npm ci # or pnpm install --frozen-lockfile
   ```
 
-- **Docker**: pass the token as a build secret so it never lands in an image layer:
+- **Docker**: git must be in the build stage (`node:24` has it; on `node:24-slim` run
+  `apt-get install -y git ca-certificates`, on Alpine `apk add git`). Pass the token as a BuildKit
+  secret, and configure git, install and remove the config in one `RUN` so the token never lands
+  in a layer:
 
   ```dockerfile
   # syntax=docker/dockerfile:1
-  COPY package.json package-lock.json .npmrc ./
-  RUN --mount=type=secret,id=npm_token,env=NODE_AUTH_TOKEN npm ci
+  COPY package.json package-lock.json ./
+  RUN --mount=type=secret,id=sutlac_token,env=TOKEN \
+      git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/" \
+   && git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "ssh://git@github.com/" \
+   && git config --global --add url."https://x-access-token:${TOKEN}@github.com/".insteadOf "git@github.com:" \
+   && npm ci \
+   && rm ~/.gitconfig
   ```
 
-  with a repository `.npmrc` of
+  Build with `docker build --secret id=sutlac_token,env=TOKEN .`, with `TOKEN` set to the same
+  kind of token as in Actions.
 
-  ```ini
-  @konvotech:registry=https://npm.pkg.github.com
-  //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-  ```
-
-  and `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN .` (in Actions, set
-  `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` on that step).
-
-Then install the packages and their peers:
-
-```sh
-npm install @konvotech/sutlac @konvotech/sutlac-icons \
-  @base-ui/react react react-dom sonner tailwindcss tw-animate-css shadcn
-```
+### Peers
 
 Optional peers, only needed for the components that use them:
 
@@ -216,6 +256,7 @@ npm test                  # Vitest + jsdom + Testing Library
 npm run dev               # build the packages, then run the playground
 npm run build:playground  # build the playground and check that the package's classes are in its CSS
 npm run smoke:consumer    # pack both packages, install them in a temporary app, build, check CSS
+npm run smoke:consumer:git  # the same through git dist tags in a local bare repo, npm and pnpm 9
 npm run fmt               # oxfmt (same settings as baklava)
 ```
 
@@ -230,17 +271,36 @@ and their built `dist`, exactly like a product app, so rebuild the packages afte
 - `scripts/smoke-consumer.mjs` installs the packed tarballs into a fresh git repository whose
   `.gitignore` excludes `node_modules`, builds it with Vite, and checks for classes from
   components the app never imports, plus that an app token override wins over the theme.
+- `scripts/smoke-consumer.mjs --git [--pm npm|pnpm]` tests the git route: it publishes the dist
+  tags to a temporary bare repository with `scripts/publish-git-dist.mjs --local`, installs
+  `git+file:///…/sutlac.git#ui-v<version>` with npm or pnpm 9 (`npx pnpm@9`), reinstalls from
+  the lockfile, builds and runs the same CSS checks. It points
+  `https://github.com/Konvotech/sutlac.git` (and its SSH forms) at the bare repository with git's
+  `url.<base>.insteadOf`, set through `GIT_CONFIG_*` environment variables, and checks that the
+  lockfile resolved the icons through that GitHub URL to the `icons-v<version>` tag.
 
 ## Release
 
-Both packages are versioned and released together.
+Both packages are versioned and released together, as git tags of this repository.
 
 1. `npm run version:set -- 0.2.0` (sets both versions and the ui → icons dependency), then
    `npm install` to refresh the lockfile.
-2. Commit, merge to `main`, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
-3. `.github/workflows/release.yml` checks that the tag matches the package versions, builds,
-   tests and runs `npm publish --workspaces` to GitHub Packages with the workflow's `GITHUB_TOKEN`.
-   The private playground is skipped.
+2. Commit and merge to `main`, then tag the merge commit and push the tag:
+   `git tag v0.2.0 && git push origin v0.2.0`.
+3. `.github/workflows/release.yml` checks that the tag matches the package versions, typechecks,
+   tests, builds, smoke-tests the git route, then runs `scripts/publish-git-dist.mjs`, which pushes
+   `icons-v0.2.0` and `ui-v0.2.0`.
+4. Consumers upgrade by changing the tag in their dependency (see [Install](#install)).
+
+Each dist tag is an annotated tag (its message names the source commit) on an orphan commit whose
+tree is exactly what `npm pack` would publish, with `package.json` rewritten for git installs:
+no `scripts` (npm and pnpm would run `prepare` after cloning), `devDependencies` or
+`publishConfig`, and in ui `"@konvotech/sutlac-icons":
+"git+https://github.com/Konvotech/sutlac.git#icons-v0.2.0"`. The script pushes both tags in one
+atomic push and refuses to overwrite an existing tag, so a broken release gets a new version.
+Only the workflow pushes them; to look at the result locally, use
+`node scripts/publish-git-dist.mjs --dry-run` or `--local /tmp/sutlac.git` (a bare repository,
+created if missing).
 
 ## CSS that stays in baklava
 

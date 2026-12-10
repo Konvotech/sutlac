@@ -2,18 +2,16 @@
 
 Konvotech's shared React components: shadcn (style `base-vega`) on
 [Base UI](https://base-ui.com) and Tailwind CSS v4, with the design tokens they use. Full
-documentation (registry setup, optional peers, adding components, releases) is in the
-[repository README](https://github.com/Konvotech/sutlac#readme).
+documentation (access to the private repository, optional peers, adding components, releases)
+is in the [repository README](https://github.com/Konvotech/sutlac#readme).
 
 ## Install
 
-```ini
-# .npmrc
-@konvotech:registry=https://npm.pkg.github.com
-```
+Installed from the `ui-v<version>` git tag of this repository, which also brings in
+`@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install @konvotech/sutlac @konvotech/sutlac-icons \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css shadcn
 ```
 
