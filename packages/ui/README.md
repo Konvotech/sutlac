@@ -11,7 +11,7 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 `@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.1.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.3.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
