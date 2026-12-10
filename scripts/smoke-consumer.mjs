@@ -16,7 +16,15 @@
 //     bare repository, and the script checks that the icons were resolved through it.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  mkdirSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -163,11 +171,25 @@ writeFileSync(
 writeFileSync(
   path.join(app, "src", "main.jsx"),
   `import { createRoot } from "react-dom/client";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@konvotech/sutlac/components/accordion";
 import { Button } from "@konvotech/sutlac/components/button";
+import { Checkbox } from "@konvotech/sutlac/components/checkbox";
 import { Toaster } from "@konvotech/sutlac/components/sonner";
 import { cn } from "@konvotech/sutlac/utils";
 import "./index.css";
-createRoot(document.getElementById("root")).render(<><Button className={cn("m-2")}>Hi</Button><Toaster /></>);
+createRoot(document.getElementById("root")).render(
+  <>
+    <Button className={cn("m-2")}>Hi</Button>
+    <Checkbox aria-label="Agree" />
+    <Accordion>
+      <AccordionItem value="a">
+        <AccordionTrigger>Question</AccordionTrigger>
+        <AccordionContent>Answer</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+    <Toaster />
+  </>,
+);
 `,
 );
 
@@ -204,8 +226,32 @@ const expected = {
   "attachment.tsx (not imported)": ".group-data-\\[state\\=processing\\]\\/attachment\\:shimmer",
   "switch.tsx (not imported)": ".data-checked\\:bg-primary",
   "sidebar.tsx (styles.css rule)": ".t-icon-swap",
+  // Not imported, and their optional peers (react-day-picker, shiki) are not installed.
+  "calendar.tsx (not imported, peer missing)": ".data-\\[selected-single\\=true\\]\\:bg-primary",
+  "code-block.tsx (not imported, peer missing)": ".group-data-\\[size\\=sm\\]\\/code-block\\:px-3",
 };
 let failed = false;
+// The app installs none of the optional peers of the components it does not use, and still builds.
+const optionalPeers = [
+  "@shadcn/react",
+  "cmdk",
+  "embla-carousel-react",
+  "input-otp",
+  "react-day-picker",
+  "react-resizable-panels",
+  "recharts",
+  "shiki",
+];
+const pnpmStore = path.join(app, "node_modules", ".pnpm");
+const pnpmEntries = options.pm === "pnpm" ? readdirSync(pnpmStore) : [];
+for (const name of optionalPeers) {
+  const installed =
+    existsSync(path.join(app, "node_modules", name)) ||
+    existsSync(path.join(app, "node_modules", "@konvotech", "sutlac", "node_modules", name)) ||
+    pnpmEntries.some((entry) => entry.startsWith(`${name.replace("/", "+")}@`));
+  failed ||= installed;
+  console.log(`${installed ? "INSTALLED" : "ok     "} optional peer ${name} not installed`);
+}
 for (const [source, selector] of Object.entries(expected)) {
   const ok = css.includes(selector);
   failed ||= !ok;
