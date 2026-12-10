@@ -1,19 +1,22 @@
 name: Release
 
+# Pushing a vX.Y.Z tag publishes that version as two prebuilt "dist tags" in this repository,
+# icons-vX.Y.Z and ui-vX.Y.Z, which product repositories install as git dependencies. See
+# scripts/publish-git-dist.mjs and the README.
+
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
 
 permissions:
-  contents: read
-  packages: write
+  contents: write
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -23,8 +26,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: "@konvotech"
 
       - name: Check the tag matches the package versions
         run: node scripts/set-version.mjs --check "${GITHUB_REF_NAME}"
@@ -40,7 +41,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Publish to GitHub Packages
-        run: npm publish --workspaces
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the dist tags from a local bare repository in a fresh app and build it
+        run: node scripts/smoke-consumer.mjs --git
+
+      - name: Push the icons and ui dist tags
+        run: node scripts/publish-git-dist.mjs "${GITHUB_REF_NAME}" --skip-build
