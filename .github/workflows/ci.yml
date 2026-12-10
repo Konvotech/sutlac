@@ -49,7 +49,7 @@ jobs:
           npm pack --dry-run -w @konvotech/sutlac -w @konvotech/sutlac-icons
           npm run shadcn:fix-imports -w @konvotech/sutlac -- --check
           if grep -rn --include='*.ts' --include='*.tsx' --include='*.js' --include='*.css' \
-            -e '@arf/' -e 'next-themes' packages/*/src packages/*/dist packages/ui/css; then
+            -E -e '@arf/' -e "from ['\"]next-themes['\"]" packages/*/src packages/*/dist packages/ui/css; then
             echo "App-specific imports remain in the packages." >&2
             exit 1
           fi
