@@ -33,9 +33,6 @@
       "default": "./dist/icons/*.js"
     }
   },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty false",

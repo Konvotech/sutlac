@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Sets the version of both published packages, and the UI package's dependency on the icons, in
-// one step. The release workflow publishes them together from a `v<version>` tag.
+// one step. The release workflow publishes them together, as the `icons-v<version>` and
+// `ui-v<version>` dist tags, from a `v<version>` tag.
 //
 //   node scripts/set-version.mjs 0.2.0
 //   node scripts/set-version.mjs --check v0.2.0   (CI: the tag must match every package)
