@@ -1,0 +1,131 @@
+"use client";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import * as React from "react";
+import { MessageScroller as MessageScrollerPrimitive, useMessageScroller as usePrimitiveMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility, } from "@shadcn/react/message-scroller";
+import { cn } from "../lib/utils.js";
+import { Button } from "./button.js";
+import { DownArrow as ArrowDown, ArrowUp } from "@konvotech/sutlac-icons";
+import { prefersReducedMotion } from "../lib/motion.js";
+/** What the styled parts need to know about their provider. */
+const MessageScrollerSettingsContext = React.createContext({
+    autoScroll: false,
+});
+function MessageScrollerProvider({ autoScroll = false, ...props }) {
+    const settings = React.useMemo(() => ({ autoScroll }), [autoScroll]);
+    return (_jsx(MessageScrollerSettingsContext.Provider, { value: settings, children: _jsx(MessageScrollerPrimitive.Provider, { autoScroll: autoScroll, ...props }) }));
+}
+/**
+ * The scroller's commands (`scrollToEnd`, `scrollToMessage`, `scrollToStart`) and `atEnd`: true
+ * when nothing is below the viewport, including while it follows new content at the end. A
+ * component that reads `atEnd` re-renders when it changes. Use inside `MessageScrollerProvider`.
+ */
+function useMessageScroller() {
+    const commands = usePrimitiveMessageScroller();
+    const atEnd = !useMessageScrollerScrollable().end;
+    return React.useMemo(() => ({ ...commands, atEnd }), [commands, atEnd]);
+}
+const TOWARDS_END_KEYS = new Set(["ArrowDown", "PageDown", "End"]);
+/** Whether a viewport is overscrolled past its end (the iOS rubber band), where a bounce must not be interrupted. */
+function isPastEnd({ scrollHeight, scrollTop, clientHeight }) {
+    return scrollTop > scrollHeight - clientHeight + 1;
+}
+/** Whether a key press scrolls a viewport towards its end (or not at all). */
+function scrollsTowardsEnd(key, shiftKey) {
+    return TOWARDS_END_KEYS.has(key) || (key === " " && !shiftKey);
+}
+/**
+ * Keeps an `autoScroll` scroller following new content when the user wheels, swipes or presses a
+ * key towards the end while already there.
+ *
+ * The headless scroller stops following on any wheel, touch move or scroll key, and only resumes
+ * on a scroll event that lands at the end. Scrolling down at the end moves nothing, so no such
+ * event comes: a trackpad's momentum, a second swipe or a press on End would leave a live
+ * transcript behind until the user jumps to the end. Here a gesture that does not move away from
+ * the end puts the scroller back in its following state, so only scrolling up stops following.
+ */
+function useFollowAtEnd(enabled) {
+    const { scrollToEnd } = usePrimitiveMessageScroller();
+    const { autoScroll } = React.useContext(MessageScrollerSettingsContext);
+    // The scroller's last word on whether there is more below, read when an event comes in: the
+    // headless handler has just stopped following by then, but the state is still from before.
+    const atEnd = !useMessageScrollerScrollable().end;
+    const atEndRef = React.useRef(atEnd);
+    React.useLayoutEffect(() => {
+        atEndRef.current = atEnd;
+    }, [atEnd]);
+    const touchY = React.useRef(null);
+    return React.useMemo(() => {
+        const follow = (viewport) => {
+            if (!enabled || !autoScroll || !atEndRef.current || isPastEnd(viewport))
+                return;
+            // A visible spacer means the scroller holds a message at the top (`scrollAnchor`) and the
+            // end is empty space below it; jumping to the end would collapse it, so leave that alone.
+            const spacer = viewport.querySelector("[data-message-scroller-spacer]");
+            if (spacer && !spacer.hidden)
+                return;
+            scrollToEnd({ behavior: "auto" });
+        };
+        return {
+            onWheel: (event) => {
+                if (event.deltaY >= 0)
+                    follow(event.currentTarget);
+            },
+            onKeyDown: (event) => {
+                if (scrollsTowardsEnd(event.key, event.shiftKey))
+                    follow(event.currentTarget);
+            },
+            onTouchStart: (event) => {
+                touchY.current = event.touches[0]?.clientY ?? null;
+            },
+            onTouchMove: (event) => {
+                const y = event.touches[0]?.clientY;
+                if (y === undefined)
+                    return;
+                // A finger moving down scrolls the content towards its start.
+                const towardsStart = touchY.current !== null && y > touchY.current;
+                touchY.current = y;
+                if (!towardsStart)
+                    follow(event.currentTarget);
+            },
+        };
+    }, [enabled, autoScroll, scrollToEnd]);
+}
+function MessageScroller({ className, ...props }) {
+    return (_jsx(MessageScrollerPrimitive.Root, { "data-slot": "message-scroller", className: cn("group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden", className), ...props }));
+}
+function MessageScrollerViewport({ className, scrollbar = "hidden", fade = true, followAtEnd = true, onWheel, onKeyDown, onTouchStart, onTouchMove, ...props }) {
+    const follow = useFollowAtEnd(followAtEnd);
+    return (_jsx(MessageScrollerPrimitive.Viewport, { "data-slot": "message-scroller-viewport", "data-scrollbar": scrollbar, "data-fade": fade ? "" : undefined, className: cn("size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain contain-content", fade && "scroll-fade-b", scrollbar === "hidden" && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className), onWheel: (event) => {
+            follow.onWheel(event);
+            onWheel?.(event);
+        }, onKeyDown: (event) => {
+            follow.onKeyDown(event);
+            onKeyDown?.(event);
+        }, onTouchStart: (event) => {
+            follow.onTouchStart(event);
+            onTouchStart?.(event);
+        }, onTouchMove: (event) => {
+            follow.onTouchMove(event);
+            onTouchMove?.(event);
+        }, ...props }));
+}
+const CONTENT_GAPS = {
+    none: "gap-0",
+    sm: "gap-3",
+    md: "gap-5",
+    lg: "gap-8",
+};
+function MessageScrollerContent({ className, gap = "lg", ...props }) {
+    return (_jsx(MessageScrollerPrimitive.Content, { "data-slot": "message-scroller-content", "data-gap": gap, className: cn("flex h-max min-h-full flex-col", CONTENT_GAPS[gap], className), ...props }));
+}
+function MessageScrollerItem({ className, contentVisibility = true, scrollAnchor = false, ...props }) {
+    return (_jsx(MessageScrollerPrimitive.Item, { "data-slot": "message-scroller-item", scrollAnchor: scrollAnchor, className: cn("min-w-0 shrink-0", contentVisibility && "[contain-intrinsic-size:auto_10rem] [content-visibility:auto]", className), ...props }));
+}
+const BUTTON_LABELS = { end: "Jump to latest", start: "Jump to start" };
+function MessageScrollerButton({ direction = "end", behavior = prefersReducedMotion() ? "auto" : "smooth", className, children, render, appearance = "icon", label, variant = appearance === "label" ? "outline" : "secondary", size = appearance === "label" ? "sm" : "icon-sm", ...props }) {
+    const text = label ?? BUTTON_LABELS[direction];
+    const icon = direction === "end" ? (_jsx(ArrowDown, { "aria-hidden": "true", "data-icon-state": "end" })) : (_jsx(ArrowUp, { "aria-hidden": "true", "data-icon-state": "start" }));
+    return (_jsx(MessageScrollerPrimitive.Button, { "data-slot": "message-scroller-button", "data-direction": direction, "data-variant": variant, "data-size": size, "data-appearance": appearance, direction: direction, behavior: behavior, className: cn(appearance === "label" && "z-10 rounded-full shadow-md dark:bg-card dark:hover:bg-muted", "absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 motion-reduce:transition-none hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2", className), render: render ?? _jsx(Button, { variant: variant, size: size }), ...props, children: children ??
+            (appearance === "label" ? (_jsxs(_Fragment, { children: [icon, text] })) : (_jsxs(_Fragment, { children: [icon, _jsx("span", { className: "sr-only", children: label ?? (direction === "end" ? "Scroll to end" : "Scroll to start") })] }))) }));
+}
+export { MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton, useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility, };
