@@ -130,25 +130,12 @@ import { Input } from "@konvotech/sutlac/components/input";
 import { Label } from "@konvotech/sutlac/components/label";
 import { Marker, MarkerContent, MarkerIcon } from "@konvotech/sutlac/components/marker";
 import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-} from "@konvotech/sutlac/components/message-scroller";
-import {
   Message,
   MessageContent,
   MessageFooter,
   MessageGroup,
   MessageHeader,
 } from "@konvotech/sutlac/components/message";
-import {
-  ModelPicker,
-  type ModelPickerCapability,
-  type ModelPickerSelection,
-} from "@konvotech/sutlac/components/model-picker";
 import {
   Popover,
   PopoverContent,
@@ -206,8 +193,6 @@ import {
 } from "@konvotech/sutlac/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@konvotech/sutlac/components/tabs";
 import { Textarea } from "@konvotech/sutlac/components/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@konvotech/sutlac/components/toggle-group";
-import { Toggle } from "@konvotech/sutlac/components/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@konvotech/sutlac/components/tooltip";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 import { Row } from "./demos/row.js";
@@ -233,6 +218,8 @@ import { InputOtpDemo } from "./demos/input-otp.js";
 import { ItemDemo } from "./demos/item.js";
 import { KbdDemo } from "./demos/kbd.js";
 import { MenubarDemo } from "./demos/menubar.js";
+import { MessageScrollerDemo } from "./demos/message-scroller.js";
+import { ModelPickerDemo } from "./demos/model-picker.js";
 import { NativeSelectDemo } from "./demos/native-select.js";
 import { NavigationMenuDemo } from "./demos/navigation-menu.js";
 import { PageDemo } from "./demos/page.js";
@@ -241,6 +228,7 @@ import { QuestionnaireDemo } from "./demos/questionnaire.js";
 import { RadioGroupDemo } from "./demos/radio-group.js";
 import { ResizableDemo } from "./demos/resizable.js";
 import { SliderDemo } from "./demos/slider.js";
+import { ToggleDemo, ToggleGroupDemo } from "./demos/toggle.js";
 import { TraceDemo } from "./demos/trace.js";
 
 function AlertDialogDemo() {
@@ -272,6 +260,13 @@ function AlertDemo() {
         <InformationCircleContained />
         <AlertTitle>Heads up</AlertTitle>
         <AlertDescription>Tokens can be overridden after importing the theme.</AlertDescription>
+      </Alert>
+      <Alert variant="warning">
+        <AlertTriangle />
+        <AlertTitle>Sandbox expires in 10 minutes</AlertTitle>
+        <AlertDescription>
+          Push your branch or extend the sandbox to keep your work.
+        </AlertDescription>
       </Alert>
       <Alert variant="destructive">
         <AlertTriangle />
@@ -601,27 +596,6 @@ function MarkerDemo() {
   );
 }
 
-function MessageScrollerDemo() {
-  return (
-    <MessageScrollerProvider>
-      <MessageScroller className="h-64 rounded-lg border">
-        <MessageScrollerViewport>
-          <MessageScrollerContent className="gap-3 p-4">
-            {Array.from({ length: 20 }, (_, index) => (
-              <MessageScrollerItem key={index}>
-                <Bubble variant={index % 2 ? "secondary" : "default"}>
-                  <BubbleContent>Message {index + 1}</BubbleContent>
-                </Bubble>
-              </MessageScrollerItem>
-            ))}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton direction="end" aria-label="Scroll to latest" />
-      </MessageScroller>
-    </MessageScrollerProvider>
-  );
-}
-
 function MessageDemo() {
   return (
     <MessageGroup>
@@ -635,46 +609,6 @@ function MessageDemo() {
         <MessageFooter>10:42</MessageFooter>
       </Message>
     </MessageGroup>
-  );
-}
-
-const pickerModels = [
-  { id: "fast-1", displayName: "Fast" },
-  { id: "smart-2", displayName: "Smart" },
-  { id: "fixed-3", displayName: "Fixed" },
-];
-const pickerCapabilities: ModelPickerCapability[] = [
-  { modelId: "fast-1", reasoning: { mode: "none" } },
-  {
-    modelId: "smart-2",
-    reasoning: { mode: "selectable", levels: ["low", "medium", "high"], defaultLevel: "medium" },
-  },
-  { modelId: "fixed-3", reasoning: { mode: "fixed" } },
-];
-
-function ModelPickerDemo() {
-  const [selection, setSelection] = React.useState<ModelPickerSelection>({
-    modelId: "smart-2",
-    reasoningLevel: "medium",
-  });
-  return (
-    <Row>
-      <ModelPicker
-        models={pickerModels}
-        capabilities={pickerCapabilities}
-        value={selection.modelId}
-        defaultValue="fast-1"
-        {...(selection.reasoningLevel ? { reasoningLevel: selection.reasoningLevel } : {})}
-        onSelectionChange={async (next) => {
-          await new Promise((resolve) => setTimeout(resolve, 400));
-          setSelection(next);
-        }}
-      />
-      <span className="text-sm text-muted-foreground">
-        {selection.modelId}
-        {selection.reasoningLevel ? ` · ${selection.reasoningLevel}` : ""}
-      </span>
-    </Row>
   );
 }
 
@@ -827,7 +761,10 @@ function SidebarDemo() {
         <SidebarInset className="p-3">
           <Row>
             <SidebarTrigger />
-            <span className="text-sm text-muted-foreground">useIsMobile(): {String(isMobile)}</span>
+            <span className="text-sm text-muted-foreground">
+              useIsMobile(): {String(isMobile)}
+              {isMobile ? " · a Drawer: swipe it left to close" : ""}
+            </span>
           </Row>
         </SidebarInset>
       </SidebarProvider>
@@ -929,31 +866,6 @@ function TabsDemo() {
 
 function TextareaDemo() {
   return <Textarea className="max-w-sm" placeholder="Write a message…" />;
-}
-
-function ToggleGroupDemo() {
-  return (
-    <ToggleGroup multiple variant="outline">
-      <ToggleGroupItem value="bold" aria-label="Bold">
-        <Bold01 />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Italic">
-        <Italics01 />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Underline">
-        <Underline01 />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  );
-}
-
-function ToggleDemo() {
-  return (
-    <Toggle aria-label="Star" variant="outline">
-      <Star01 />
-      Star
-    </Toggle>
-  );
 }
 
 function TooltipDemo() {

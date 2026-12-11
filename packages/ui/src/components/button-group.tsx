@@ -15,9 +15,29 @@ const buttonGroupVariants = cva(
         vertical:
           "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
       },
+      /** `pill` rounds the group's outer ends fully; the inner corners stay square. */
+      shape: {
+        default: "",
+        pill: "",
+      },
     },
+    compoundVariants: [
+      {
+        orientation: "horizontal",
+        shape: "pill",
+        className:
+          "*:data-slot:rounded-l-full [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full!",
+      },
+      {
+        orientation: "vertical",
+        shape: "pill",
+        className:
+          "*:data-slot:rounded-t-2xl [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-2xl!",
+      },
+    ],
     defaultVariants: {
       orientation: "horizontal",
+      shape: "default",
     },
   },
 );
@@ -25,6 +45,7 @@ const buttonGroupVariants = cva(
 function ButtonGroup({
   className,
   orientation,
+  shape,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
   return (
@@ -32,7 +53,8 @@ function ButtonGroup({
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      data-shape={shape ?? "default"}
+      className={cn(buttonGroupVariants({ orientation, shape }), className)}
       {...props}
     />
   );

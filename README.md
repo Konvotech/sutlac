@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.3.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.4.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.3.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.4.0`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.3.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.4.0"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.3.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.4.0"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.3.0` → `#ui-v0.4.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.4.0` → `#ui-v0.5.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -108,7 +108,7 @@ import { HarnessIcon, VendorIcon } from "@konvotech/sutlac/components/brand-icon
 <VendorIcon vendor="moonshotai" label="Moonshot AI" /> // unknown id: an "MA" monogram
 ```
 
-- `harness`: `claude-code`, `opencode`, `arf`.
+- `harness`: `claude-code` (also as `claude`, golem's id for it), `opencode`, `arf`.
 - `vendor`: `anthropic`, `openai`, `google` (Gemini), `openrouter`, `ollama`, `xai`, `deepseek`,
   `mistral`, `meta` (Llama), `qwen`; also OpenRouter's model id prefixes `x-ai`, `meta-llama`,
   `mistralai`, and `gemini`. Ids are case-insensitive.
@@ -176,7 +176,8 @@ of them **after** the import. Set both themes when the value should differ:
 
 Tokens: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`,
 `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`,
-`accent`, `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1` … `chart-5`,
+`accent`, `accent-foreground`, `destructive`, `warning`, `warning-foreground`, `toggle-active` (the
+pressed Toggle, translucent so it shows on any surface), `border`, `input`, `ring`, `chart-1` … `chart-5`,
 `radius` (the `rounded-sm` … `rounded-4xl` scale derives from it), `sidebar`, `sidebar-foreground`,
 `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`,
 `sidebar-border`, `sidebar-ring`, `scrollbar-*` and `icon-swap-*`.
@@ -216,6 +217,102 @@ The components are baklava's, with only these changes:
   (iOS scroll chaining).
 - Imports between components are relative (`./button.js`); the published layout is flat
   (`components/button`, not `components/ui/button`).
+
+## Additions to the components
+
+Generic features added for the apps (golem web first); every one is optional and the 0.3 APIs keep
+working.
+
+### MessageScroller (0.4.0)
+
+- **Follows at the end.** With `autoScroll`, a wheel, swipe or scroll key towards the end while
+  the viewport is already at the end no longer stops following new content (trackpad momentum
+  used to stop it); only scrolling away from the end does. `followAtEnd={false}` on the viewport
+  restores the old behaviour. A spacer held by a `scrollAnchor` item and the iOS rubber band are
+  left alone.
+- `useMessageScroller()` also returns `atEnd` (true when nothing is below the viewport, including
+  while it follows the end).
+- Look props instead of class overrides:
+
+```tsx
+<MessageScrollerProvider autoScroll>
+  <MessageScroller>
+    <MessageScrollerViewport scrollbar="visible" fade={false}>
+      <MessageScrollerContent gap="none">{items}</MessageScrollerContent>
+    </MessageScrollerViewport>
+    <MessageScrollerButton appearance="label" /> {/* the "Jump to latest" pill */}
+  </MessageScroller>
+</MessageScrollerProvider>
+```
+
+`scrollbar`: `hidden` (default) or `visible`. `fade`: the bottom fade, default `true`. `gap`:
+`none`, `sm`, `md` or `lg` (default, 2rem). `appearance`: `icon` (default) or `label`, with
+`label` for the text ("Jump to latest" / "Jump to start" by default).
+
+### ModelPicker (0.4.0)
+
+```tsx
+<ModelPicker
+  groups={[
+    {
+      id: "claude",
+      label: "Claude Code",
+      icon: <HarnessIcon harness="claude" />,
+      defaultValue: "opus",
+      preferredValue: lastModelUsedWithClaude, // picked when the user switches to this group
+      models: [
+        { id: "opus", displayName: "Opus", icon: <VendorIcon vendor="anthropic" />, reasoning },
+        { id: "haiku", displayName: "Haiku", reasoning: { mode: "none" } },
+      ],
+    },
+    {
+      id: "arf",
+      label: "ARF",
+      disabled: true,
+      disabledReason: "Not set up. Ask an admin.",
+      models: [],
+    },
+  ]}
+  group={choice.harness}
+  value={choice.model}
+  reasoningLevel={choice.reasoning}
+  labels={{ title: "Agent", group: "Harness" }}
+  onSelectionChange={async ({ groupId, modelId, reasoningLevel }) =>
+    save(groupId, modelId, reasoningLevel)
+  }
+/>
+```
+
+- `icon` per model, before its name in the list and in the trigger (the group's icon stands in
+  for a model without one in the trigger). Where some models have an icon, the others keep an
+  empty slot so the names line up.
+- `groups` instead of `models`: a header (label and icon) per group in the menu, search across
+  groups, and `groupId` in the selection. `group` names the applied group (default: the first
+  that lists `value`). A `disabled` group shows its `disabledReason` and no models; a `disabled`
+  model is listed greyed out with its `disabledReason` instead of its id. The trigger names the
+  group when there are several (`showGroupInTrigger` overrides that).
+- `reasoning` on a model replaces its `capabilities` entry, so `capabilities` is now optional (and
+  the same id can have different levels in two groups).
+- `layout`: `auto` (default) is a bottom `Drawer` on phones (`useIsMobile`) and the popover
+  elsewhere; `drawer` and `popover` force one. The drawer has the groups as a `ToggleGroup`, the
+  models as radio rows and the reasoning levels as a `ToggleGroup` below; each change is applied
+  at once and the drawer stays open until Done. Switching group selects its `preferredValue`,
+  else `defaultValue`, else its first model, keeping the reasoning level when the model offers it.
+- `labels` overrides the strings (`title`, also the start of the trigger's accessible name, `description`, `group`, `model`, `reasoning`, `done`,
+  `search`, `list`, `empty`, `default`, `fixed`, `placeholder`).
+
+### Smaller additions (0.4.0)
+
+- **ButtonGroup** `shape="pill"`: rounded-full outer ends, square inner corners
+  (`<ButtonGroup shape="pill">…</ButtonGroup>`).
+- **Alert** `variant="warning"`: amber in both themes, on the `--warning` and
+  `--warning-foreground` tokens.
+- **Toggle / ToggleGroup**: the pressed state uses `--toggle-active`, a translucent foreground, so
+  it is as visible on popovers and drawers in the dark theme as on the page.
+- **Sidebar** on phones is a `Drawer` from its side (`swipeDirection="left"`, or `"right"` for
+  `side="right"`), so it can be swiped closed. The desktop sidebar is unchanged.
+- **HarnessIcon** takes `claude` as an alias of `claude-code`.
+- **useIsMobile** works where `window.matchMedia` is missing (jsdom): it reads the width once.
 
 ## Add a shadcn component
 

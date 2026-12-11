@@ -100,6 +100,7 @@ function ThemePanel({ theme }: { theme: "light" | "dark" }) {
           {harnessIds.map((id) => (
             <BrandRow key={id} kind="harness" id={id} name={getHarnessIcon(id)?.label ?? id} />
           ))}
+          <BrandRow kind="harness" id="claude" name="Alias of claude-code" />
           <tr>
             <td colSpan={5} className="pt-3 pb-1 text-xs font-medium text-muted-foreground">
               VendorIcon

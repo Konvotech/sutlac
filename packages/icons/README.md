@@ -5,7 +5,7 @@ from the `icons-v<version>` git tag of that repository (`@konvotech/sutlac` brin
 the matching tag); see the repository README.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#icons-v0.3.0"
+npm install "git+https://github.com/Konvotech/sutlac.git#icons-v0.4.0"
 ```
 
 Typed React components generated from the

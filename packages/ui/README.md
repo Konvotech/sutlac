@@ -11,7 +11,7 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 `@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.3.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.4.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
@@ -70,10 +70,18 @@ next-themes, and measures its `offset` / `mobileOffset` from the safe area
 (`env(safe-area-inset-*)`), so toasts clear the notch in an installed PWA; `safeArea={false}` turns
 that off.
 
-`components/brand-icon` has `HarnessIcon` (`harness="claude-code" | "opencode" | "arf"`) and
+`components/brand-icon` has `HarnessIcon` (`harness="claude-code" | "opencode" | "arf"`, and
+`"claude"` as an alias of `"claude-code"`) and
 `VendorIcon` (`vendor="anthropic" | "openai" | "google" | …`): the brand's logo from
 `@konvotech/sutlac-icons/brands` in its brand colour, or in `text-foreground` when it has none or
 with `colored={false}`, and a monogram for unknown ids.
+
+0.4.0 added, all optional: `MessageScroller` follows new content when the user scrolls towards
+the end while already there, `useMessageScroller().atEnd`, and `scrollbar`, `fade`, `gap` and
+`appearance="label"` props; `ModelPicker` model `icon`s, `groups` with disabled entries and a
+`Drawer` layout on phones; `ButtonGroup shape="pill"`; `Alert variant="warning"`; a pressed
+`Toggle` state that shows on every surface; the phone `Sidebar` as a swipeable `Drawer`. See the
+[repository README](https://github.com/Konvotech/sutlac#additions-to-the-components).
 
 ### App composites
 

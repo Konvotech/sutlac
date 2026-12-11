@@ -2,13 +2,24 @@
 
 import * as React from "react";
 import { Check01 as Check, ChevronDown } from "@konvotech/sutlac-icons";
+import { useIsMobile } from "../hooks/use-mobile.js";
 import { Button } from "./button.js";
 import { Command, CommandInput } from "./command.js";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "./drawer.js";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "./item.js";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { RadioGroup, RadioGroupItem } from "./radio-group.js";
 import { Spinner } from "./spinner.js";
+import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 import { cn } from "../lib/utils.js";
-
-export type ModelPickerOption = { id: string; displayName: string };
 
 /** Reasoning effort levels, in canonical order from least to most effort. */
 export type ReasoningLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
@@ -22,20 +33,115 @@ export type ModelReasoningCapability =
   | { mode: "fixed" }
   | { mode: "selectable"; levels: readonly ReasoningLevel[]; defaultLevel: ReasoningLevel };
 
+export type ModelPickerOption = {
+  id: string;
+  displayName: string;
+  /**
+   * Shown before the name in the list and in the trigger, e.g. `<VendorIcon vendor="openai" />`.
+   * In a list where some models have one, the others keep an empty slot so the names line up.
+   */
+  icon?: React.ReactNode;
+  /** The model is listed but can't be chosen. */
+  disabled?: boolean;
+  /** Why it can't be chosen; shown under its name instead of the id. */
+  disabledReason?: string;
+  /**
+   * Its reasoning capability, instead of the `capabilities` entry with its id. Needed when the
+   * same model id is offered by two groups with different levels.
+   */
+  reasoning?: ModelReasoningCapability;
+};
+
+/** A labelled set of models, e.g. the models of one agent harness. */
+export type ModelPickerGroup = {
+  id: string;
+  label: string;
+  /** Shown before the label, and in the trigger when the chosen model has no icon of its own. */
+  icon?: React.ReactNode;
+  models: readonly ModelPickerOption[];
+  /** The group's default model, marked "Default". */
+  defaultValue?: string;
+  /**
+   * The model chosen when the user switches to this group in the drawer layout, e.g. the one last
+   * used with it. Defaults to `defaultValue`, then the first model that can be chosen.
+   */
+  preferredValue?: string;
+  /** The group is listed but none of its models can be chosen. */
+  disabled?: boolean;
+  /** Why the group can't be chosen, e.g. "Not set up on this server. Ask an admin." */
+  disabledReason?: string;
+};
+
 /**
  * The capability record the picker needs for each model. Richer records (for example ones that
  * also carry `contextWindow` or input limits) can be passed as they are.
  */
 export type ModelPickerCapability = { modelId: string; reasoning: ModelReasoningCapability };
 
-/** What the picker reports when the user chooses a model and, optionally, a reasoning level. */
-export type ModelPickerSelection = { modelId: string; reasoningLevel?: ReasoningLevel };
+/**
+ * What the picker reports when the user chooses a model and, optionally, a reasoning level.
+ * `groupId` is set when the picker has `groups`.
+ */
+export type ModelPickerSelection = {
+  modelId: string;
+  reasoningLevel?: ReasoningLevel;
+  groupId?: string;
+};
+
+/** The picker's user-facing strings. */
+export type ModelPickerLabels = {
+  /** The drawer's title, and the start of the trigger's accessible name ("Model: Opus · High"). */
+  title: string;
+  /** The drawer's description, for screen readers. */
+  description: string;
+  /** The heading of the groups in the drawer, e.g. "Harness". */
+  group: string;
+  /** The heading of the model list in the drawer. */
+  model: string;
+  /** The heading of the reasoning levels in the drawer. */
+  reasoning: string;
+  /** The button that closes the drawer. */
+  done: string;
+  /** The search field's placeholder in the popover. */
+  search: string;
+  /** The heading of the ungrouped model list in the popover. */
+  list: string;
+  /** Shown when the search matches nothing. */
+  empty: string;
+  /** Marks a default model or level. */
+  default: string;
+  /** The trigger's level for a model with a fixed reasoning level. */
+  fixed: string;
+  /** The trigger's label when there is no model. */
+  placeholder: string;
+};
+
+const DEFAULT_LABELS: ModelPickerLabels = {
+  title: "Model",
+  description: "Choose a model and how hard it thinks.",
+  group: "Group",
+  model: "Model",
+  reasoning: "Reasoning",
+  done: "Done",
+  search: "Search allowed models…",
+  list: "Allowed models",
+  empty: "No allowed models found.",
+  default: "Default",
+  fixed: "Fixed",
+  placeholder: "Select model",
+};
 
 export type ModelPickerProps = {
-  models: readonly ModelPickerOption[];
+  /** The models, as one list. Ignored when `groups` is given. */
+  models?: readonly ModelPickerOption[];
+  /** The models in labelled groups (e.g. per harness), instead of `models`. */
+  groups?: readonly ModelPickerGroup[];
   value?: string;
+  /** With `groups`: the id of the group `value` belongs to. Defaults to the first group listing it. */
+  group?: string;
   defaultValue?: string;
-  capabilities: readonly ModelPickerCapability[];
+  /** One record per model, unless every model carries its own `reasoning`. */
+  capabilities?: readonly ModelPickerCapability[];
   reasoningLevel?: ReasoningLevel;
   disabled?: boolean;
   variant?: "outline" | "ghost";
@@ -45,6 +151,16 @@ export type ModelPickerProps = {
   align?: "start" | "end";
   /** Opens the picker each time the value changes, for the /model command. */
   openRequest?: number;
+  /**
+   * `popover`: a searchable menu with each model's reasoning levels in a submenu beside it.
+   * `drawer`: a bottom drawer with the models as radio rows and the levels as a toggle group below.
+   * `auto` (default): the drawer on phones (below 768px, `useIsMobile`), the popover elsewhere.
+   */
+  layout?: "auto" | "popover" | "drawer";
+  /** Name the group in the trigger ("Claude Code · Opus · High"). Default: when there are several groups. */
+  showGroupInTrigger?: boolean;
+  /** The user-facing strings, in English by default. */
+  labels?: Partial<ModelPickerLabels>;
   onSelectionChange(selection: ModelPickerSelection): Promise<void>;
 };
 
@@ -58,6 +174,9 @@ const REASONING_LEVEL_LABELS: Record<ReasoningLevel, string> = {
   max: "Max",
 };
 
+/** An implicit group for the flat `models` list: it has no header and reports no `groupId`. */
+const FLAT_GROUP_ID = "";
+
 function supportedReasoningLevel(
   capability: ModelReasoningCapability | undefined,
   level: ReasoningLevel | undefined,
@@ -66,11 +185,46 @@ function supportedReasoningLevel(
   return level && capability.levels.includes(level) ? level : capability.defaultLevel;
 }
 
+const selectable = (group: ModelPickerGroup, model: ModelPickerOption) =>
+  !group.disabled && !model.disabled;
+
+/** The model a group starts with when the user switches to it. */
+function preferredModel(group: ModelPickerGroup): ModelPickerOption | undefined {
+  const usable = group.models.filter((model) => selectable(group, model));
+  return (
+    usable.find((model) => model.id === group.preferredValue) ??
+    usable.find((model) => model.id === group.defaultValue) ??
+    usable[0]
+  );
+}
+
+/** A brand icon or other mark in a fixed square, so the names next to it line up. */
+function ModelIcon({ icon, small = false }: { icon: React.ReactNode; small?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="model-picker-icon"
+      className={cn(
+        "flex shrink-0 items-center justify-center *:max-h-full *:max-w-full [&_svg]:size-full!",
+        small ? "size-3.5" : "size-4",
+      )}
+    >
+      {icon}
+    </span>
+  );
+}
+
+function rowKey(groupId: string, modelId: string) {
+  return `${groupId}\u0000${modelId}`;
+}
+
 export function ModelPicker({
   models,
+  groups: groupsProp,
   value,
+  group: groupValue,
   defaultValue,
-  capabilities,
+  capabilities = [],
   reasoningLevel,
   disabled = false,
   variant = "outline",
@@ -78,45 +232,79 @@ export function ModelPicker({
   className,
   align = "start",
   openRequest = 0,
+  layout = "auto",
+  showGroupInTrigger,
+  labels: labelsProp,
   onSelectionChange,
 }: ModelPickerProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const grouped = groupsProp !== undefined;
+  const groups = React.useMemo<readonly ModelPickerGroup[]>(
+    () =>
+      groupsProp ?? [
+        {
+          id: FLAT_GROUP_ID,
+          label: "",
+          models: models ?? [],
+          ...(defaultValue !== undefined ? { defaultValue } : {}),
+        },
+      ],
+    [groupsProp, models, defaultValue],
+  );
   const capabilityByModel = React.useMemo(
     () => new Map(capabilities.map((capability) => [capability.modelId, capability.reasoning])),
     [capabilities],
   );
-  const appliedModelId =
-    (value && models.some((model) => model.id === value) ? value : undefined) ??
-    (defaultValue && models.some((model) => model.id === defaultValue)
-      ? defaultValue
-      : undefined) ??
-    models[0]?.id;
-  const appliedCapability = appliedModelId ? capabilityByModel.get(appliedModelId) : undefined;
-  if (appliedModelId && !appliedCapability)
-    throw new Error(`Missing capability for allowed model ${appliedModelId}.`);
+  const capabilityOf = (model: ModelPickerOption) => {
+    const capability = model.reasoning ?? capabilityByModel.get(model.id);
+    if (!capability) throw new Error(`Missing capability for allowed model ${model.id}.`);
+    return capability;
+  };
 
+  const isMobile = useIsMobile();
+  const useDrawer = layout === "drawer" || (layout === "auto" && isMobile);
+
+  // The group and model in use: `value` where it is offered, else the default, else the first.
+  const appliedGroup =
+    groups.find((group) => grouped && group.id === groupValue) ??
+    groups.find((group) => value !== undefined && group.models.some((m) => m.id === value)) ??
+    groups.find((group) => !group.disabled) ??
+    groups[0];
+  const groupModels = appliedGroup?.models ?? [];
+  const appliedModel =
+    groupModels.find((model) => model.id === value) ??
+    groupModels.find((model) => model.id === (appliedGroup?.defaultValue ?? defaultValue)) ??
+    groupModels[0];
+  const appliedModelId = appliedModel?.id;
+  const appliedCapability = appliedModel ? capabilityOf(appliedModel) : undefined;
   const appliedReasoningLevel = supportedReasoningLevel(appliedCapability, reasoningLevel);
+
   const [open, setOpen] = React.useState(false);
   const [openSubmenuId, setOpenSubmenuId] = React.useState<string>();
   const [query, setQuery] = React.useState("");
   const [pendingSelection, setPendingSelection] = React.useState<ModelPickerSelection>();
   const searchInputRef = React.useRef<HTMLInputElement>(null);
-  const selected = models.find((model) => model.id === appliedModelId);
-  const modelLabel = selected?.displayName ?? appliedModelId ?? "Select model";
+
+  const modelLabel = appliedModel?.displayName ?? appliedModelId ?? labels.placeholder;
   const appliedLevelLabel = appliedReasoningLevel
     ? REASONING_LEVEL_LABELS[appliedReasoningLevel]
     : appliedCapability?.mode === "fixed"
-      ? "Fixed"
+      ? labels.fixed
       : undefined;
-  const label = appliedLevelLabel ? `${modelLabel} · ${appliedLevelLabel}` : modelLabel;
+  const namesGroup =
+    grouped && appliedGroup !== undefined && (showGroupInTrigger ?? groups.length > 1);
+  const label = [namesGroup ? appliedGroup.label : undefined, modelLabel, appliedLevelLabel]
+    .filter(Boolean)
+    .join(" · ");
+  const triggerIcon = appliedModel?.icon ?? (grouped ? appliedGroup?.icon : undefined);
+  const choosableModels = groups.reduce(
+    (count, group) => count + group.models.filter((model) => selectable(group, model)).length,
+    0,
+  );
   const hasMultipleChoices =
-    models.length > 1 ||
+    choosableModels > 1 ||
     (appliedCapability?.mode === "selectable" && appliedCapability.levels.length > 1);
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const filteredModels = normalizedQuery
-    ? models.filter((model) =>
-        `${model.displayName} ${model.id}`.toLocaleLowerCase().includes(normalizedQuery),
-      )
-    : models;
+  const listHasIcons = groups.some((group) => group.models.some((model) => model.icon != null));
 
   React.useEffect(() => {
     if (disabled) setOpen(false);
@@ -127,13 +315,18 @@ export function ModelPicker({
     // Only a new request opens the picker; later choice changes must not reopen it.
   }, [openRequest]);
 
-  const apply = async (selection: ModelPickerSelection) => {
+  const withGroup = (selection: ModelPickerSelection, groupId: string): ModelPickerSelection =>
+    grouped ? { ...selection, groupId } : selection;
+
+  const apply = async (selection: ModelPickerSelection, { close = true } = {}) => {
     if (pendingSelection) return;
     setPendingSelection(selection);
     try {
       await onSelectionChange(selection);
-      setOpen(false);
-      setOpenSubmenuId(undefined);
+      if (close) {
+        setOpen(false);
+        setOpenSubmenuId(undefined);
+      }
     } catch {
       // The parent reports the error. Keep the menu open so the selection can be retried.
     } finally {
@@ -141,34 +334,211 @@ export function ModelPicker({
     }
   };
 
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen && pendingSelection) return;
-        setOpen(nextOpen);
-        if (!nextOpen) {
-          setQuery("");
-          setOpenSubmenuId(undefined);
-        }
-      }}
-    >
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant={variant}
-            size={size}
-            className={cn("min-w-0 gap-2 overflow-hidden justify-between", className)}
-            disabled={disabled || !hasMultipleChoices}
-            aria-label={`Model: ${label}`}
-            onClick={() => setOpen(true)}
+  const onOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && pendingSelection) return;
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setQuery("");
+      setOpenSubmenuId(undefined);
+    }
+  };
+
+  const trigger = (
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      className={cn("min-w-0 gap-2 overflow-hidden justify-between", className)}
+      disabled={disabled || !hasMultipleChoices}
+      aria-label={`${labels.title}: ${label}`}
+      onClick={() => setOpen(true)}
+    />
+  );
+  const triggerContent = (
+    <>
+      {triggerIcon != null ? <ModelIcon icon={triggerIcon} small={size === "xs"} /> : null}
+      <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+      <ChevronDown aria-hidden="true" data-icon="inline-end" />
+    </>
+  );
+
+  if (useDrawer) {
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
+        <DrawerTrigger render={trigger}>{triggerContent}</DrawerTrigger>
+        <DrawerContent aria-busy={pendingSelection ? true : undefined}>
+          <DrawerHeader className="text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle>{labels.title}</DrawerTitle>
+            <DrawerDescription className="sr-only">{labels.description}</DrawerDescription>
+          </DrawerHeader>
+          <ModelPickerPanel
+            grouped={grouped}
+            groups={groups}
+            appliedGroup={appliedGroup}
+            appliedModel={appliedModel}
+            appliedReasoningLevel={appliedReasoningLevel}
+            pendingSelection={pendingSelection}
+            labels={labels}
+            capabilityOf={capabilityOf}
+            onSelect={(selection) => void apply(selection, { close: false })}
           />
+          <DrawerFooter className="pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <Button type="button" onClick={() => onOpenChange(false)}>
+              {pendingSelection ? <Spinner data-icon="inline-start" /> : null}
+              {labels.done}
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matches = (model: ModelPickerOption) =>
+    !normalizedQuery ||
+    `${model.displayName} ${model.id}`.toLocaleLowerCase().includes(normalizedQuery);
+  const filteredGroups = groups
+    .map((group) => ({ group, models: group.models.filter(matches) }))
+    .filter(
+      ({ group, models }) => models.length > 0 || (grouped && group.disabled && !normalizedQuery),
+    );
+
+  const renderRow = (group: ModelPickerGroup, model: ModelPickerOption) => {
+    const capability = capabilityOf(model);
+    const key = rowKey(group.id, model.id);
+    const isApplied = group.id === appliedGroup?.id && model.id === appliedModelId;
+    const isPending =
+      pendingSelection?.modelId === model.id && (!grouped || pendingSelection.groupId === group.id);
+    const canChoose = selectable(group, model);
+    const isDefault = model.id === (group.defaultValue ?? defaultValue);
+    const row = (
+      <>
+        {listHasIcons ? <ModelIcon icon={model.icon} /> : null}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-xs font-medium">{model.displayName}</span>
+          <span className="truncate text-[11px] text-muted-foreground">
+            {!canChoose && model.disabledReason ? (
+              model.disabledReason
+            ) : (
+              <>
+                {model.id}
+                {isDefault ? ` · ${labels.default}` : ""}
+              </>
+            )}
+          </span>
+        </span>
+        {isPending ? (
+          <Spinner aria-label={`Applying ${model.displayName}`} className="size-3.5" />
+        ) : isApplied ? (
+          <Check aria-hidden="true" className="ml-auto size-3.5 shrink-0" />
+        ) : null}
+      </>
+    );
+    const rowClassName =
+      "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left outline-hidden focus:bg-accent disabled:opacity-50";
+
+    if (capability.mode !== "selectable" || !canChoose)
+      return (
+        <button
+          type="button"
+          role="menuitem"
+          key={key}
+          aria-label={`${model.displayName} ${model.id}`}
+          data-checked={isApplied}
+          disabled={Boolean(pendingSelection) || !canChoose}
+          aria-disabled={Boolean(pendingSelection) || !canChoose}
+          title={!canChoose ? model.disabledReason : undefined}
+          className={rowClassName}
+          onClick={() => void apply(withGroup({ modelId: model.id }, group.id))}
+        >
+          {row}
+        </button>
+      );
+
+    const currentLevel = supportedReasoningLevel(
+      capability,
+      isApplied ? reasoningLevel : undefined,
+    );
+    return (
+      <Popover
+        key={key}
+        open={openSubmenuId === key}
+        onOpenChange={(nextOpen) =>
+          setOpenSubmenuId((current) => (nextOpen ? key : current === key ? undefined : current))
         }
       >
-        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-        <ChevronDown aria-hidden="true" data-icon="inline-end" />
-      </PopoverTrigger>
+        <PopoverTrigger
+          aria-haspopup="menu"
+          render={
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={`${model.displayName} ${model.id}`}
+              data-checked={isApplied}
+              disabled={Boolean(pendingSelection)}
+              aria-disabled={Boolean(pendingSelection)}
+              className={rowClassName}
+              onClick={() => setOpenSubmenuId(key)}
+              onFocus={() => setOpenSubmenuId(key)}
+              onMouseEnter={() => setOpenSubmenuId(key)}
+            />
+          }
+        >
+          {row}
+          <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90" />
+        </PopoverTrigger>
+        <PopoverContent
+          initialFocus={false}
+          finalFocus={false}
+          side="right"
+          align="start"
+          className="min-w-36 gap-0 p-1"
+        >
+          <div role="menu" aria-label={`${model.displayName} reasoning`}>
+            {capability.levels.map((level) => (
+              <button
+                type="button"
+                role="menuitemradio"
+                key={level}
+                aria-checked={currentLevel === level}
+                disabled={Boolean(pendingSelection)}
+                className="flex w-full items-center gap-3 rounded-sm px-2 py-1 text-left text-xs outline-hidden focus:bg-accent disabled:opacity-50"
+                onClick={() =>
+                  void apply(withGroup({ modelId: model.id, reasoningLevel: level }, group.id))
+                }
+              >
+                <span className="flex-1">
+                  {REASONING_LEVEL_LABELS[level]}
+                  {/* The space stays outside the muted span so the accessible name
+                      reads "Low · Default", not "Low· Default". */}
+                  {level === capability.defaultLevel ? (
+                    <>
+                      {" "}
+                      <span className="text-muted-foreground">· {labels.default}</span>
+                    </>
+                  ) : null}
+                </span>
+                {/* The tick marks the level in use, which is not always the default. */}
+                {isApplied && currentLevel === level ? (
+                  <Check
+                    aria-hidden="true"
+                    data-reasoning-level-current=""
+                    className="size-3.5 shrink-0"
+                  />
+                ) : (
+                  <span aria-hidden="true" className="size-3.5 shrink-0" />
+                )}
+              </button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  };
+
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverTrigger render={trigger}>{triggerContent}</PopoverTrigger>
       <PopoverContent
         initialFocus={searchInputRef}
         align={align}
@@ -183,150 +553,280 @@ export function ModelPicker({
               setQuery(value);
               setOpenSubmenuId(undefined);
             }}
-            placeholder="Search allowed models…"
-            aria-label="Search allowed models"
+            placeholder={labels.search}
+            aria-label={labels.search.replace(/…$/, "")}
             className="text-xs"
           />
           <div className="no-scrollbar max-h-72 overflow-x-hidden overflow-y-auto py-0.5">
-            {filteredModels.length === 0 ? (
-              <div className="py-6 text-center text-xs text-muted-foreground">
-                No allowed models found.
-              </div>
+            {filteredGroups.length === 0 ? (
+              <div className="py-6 text-center text-xs text-muted-foreground">{labels.empty}</div>
             ) : (
-              <div role="menu" aria-label="Allowed models">
-                <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
-                  Allowed models
-                </div>
-                {filteredModels.map((model) => {
-                  const capability = capabilityByModel.get(model.id);
-                  if (!capability)
-                    throw new Error(`Missing capability for allowed model ${model.id}.`);
-                  const isApplied = model.id === appliedModelId;
-                  const isPending = pendingSelection?.modelId === model.id;
-                  const row = (
-                    <>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-xs font-medium">{model.displayName}</span>
-                        <span className="truncate text-[11px] text-muted-foreground">
-                          {model.id}
-                          {model.id === defaultValue ? " · Default" : ""}
-                        </span>
-                      </span>
-                      {isPending ? (
-                        <Spinner
-                          aria-label={`Applying ${model.displayName}`}
-                          className="size-3.5"
-                        />
-                      ) : isApplied ? (
-                        <Check aria-hidden="true" className="ml-auto size-3.5 shrink-0" />
-                      ) : null}
-                    </>
-                  );
-
-                  if (capability.mode !== "selectable")
-                    return (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        key={model.id}
-                        aria-label={`${model.displayName} ${model.id}`}
-                        data-checked={isApplied}
-                        disabled={Boolean(pendingSelection)}
-                        aria-disabled={Boolean(pendingSelection)}
-                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left outline-hidden focus:bg-accent disabled:opacity-50"
-                        onClick={() => void apply({ modelId: model.id })}
-                      >
-                        {row}
-                      </button>
-                    );
-
-                  const currentLevel = supportedReasoningLevel(
-                    capability,
-                    isApplied ? reasoningLevel : undefined,
-                  );
-                  return (
-                    <Popover
-                      key={model.id}
-                      open={openSubmenuId === model.id}
-                      onOpenChange={(nextOpen) =>
-                        setOpenSubmenuId((current) =>
-                          nextOpen ? model.id : current === model.id ? undefined : current,
-                        )
-                      }
-                    >
-                      <PopoverTrigger
-                        aria-haspopup="menu"
-                        render={
-                          <button
-                            type="button"
-                            role="menuitem"
-                            aria-label={`${model.displayName} ${model.id}`}
-                            data-checked={isApplied}
-                            disabled={Boolean(pendingSelection)}
-                            aria-disabled={Boolean(pendingSelection)}
-                            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left outline-hidden focus:bg-accent disabled:opacity-50"
-                            onClick={() => setOpenSubmenuId(model.id)}
-                            onFocus={() => setOpenSubmenuId(model.id)}
-                            onMouseEnter={() => setOpenSubmenuId(model.id)}
-                          />
-                        }
-                      >
-                        {row}
-                        <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90" />
-                      </PopoverTrigger>
-                      <PopoverContent
-                        initialFocus={false}
-                        finalFocus={false}
-                        side="right"
-                        align="start"
-                        className="min-w-36 gap-0 p-1"
-                      >
-                        <div role="menu" aria-label={`${model.displayName} reasoning`}>
-                          {capability.levels.map((level) => (
-                            <button
-                              type="button"
-                              role="menuitemradio"
-                              key={level}
-                              aria-checked={currentLevel === level}
-                              disabled={Boolean(pendingSelection)}
-                              className="flex w-full items-center gap-3 rounded-sm px-2 py-1 text-left text-xs outline-hidden focus:bg-accent disabled:opacity-50"
-                              onClick={() =>
-                                void apply({ modelId: model.id, reasoningLevel: level })
-                              }
-                            >
-                              <span className="flex-1">
-                                {REASONING_LEVEL_LABELS[level]}
-                                {/* The space stays outside the muted span so the accessible name
-                                    reads "Low · Default", not "Low· Default". */}
-                                {level === capability.defaultLevel ? (
-                                  <>
-                                    {" "}
-                                    <span className="text-muted-foreground">· Default</span>
-                                  </>
-                                ) : null}
-                              </span>
-                              {/* The tick marks the level in use, which is not always the default. */}
-                              {isApplied && currentLevel === level ? (
-                                <Check
-                                  aria-hidden="true"
-                                  data-reasoning-level-current=""
-                                  className="size-3.5 shrink-0"
-                                />
-                              ) : (
-                                <span aria-hidden="true" className="size-3.5 shrink-0" />
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  );
-                })}
+              <div role="menu" aria-label={labels.list}>
+                {grouped ? (
+                  filteredGroups.map(({ group, models: groupModels }) => (
+                    <ModelPickerGroupSection key={group.id} group={group}>
+                      {group.disabled ? null : groupModels.map((model) => renderRow(group, model))}
+                    </ModelPickerGroupSection>
+                  ))
+                ) : (
+                  <>
+                    <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
+                      {labels.list}
+                    </div>
+                    {filteredGroups[0]!.models.map((model) => renderRow(groups[0]!, model))}
+                  </>
+                )}
               </div>
             )}
           </div>
         </Command>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function ModelPickerGroupSection({
+  group,
+  children,
+}: {
+  group: ModelPickerGroup;
+  children: React.ReactNode;
+}) {
+  const id = React.useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      data-slot="model-picker-group"
+      data-disabled={group.disabled ? "" : undefined}
+      className="not-first:mt-1 not-first:border-t not-first:pt-1"
+    >
+      <div
+        id={id}
+        className={cn(
+          "flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-muted-foreground",
+          group.disabled && "opacity-50",
+        )}
+      >
+        {group.icon != null ? <ModelIcon icon={group.icon} small /> : null}
+        <span className="truncate">{group.label}</span>
+      </div>
+      {group.disabled && group.disabledReason ? (
+        <p className="px-2 pb-1.5 text-[11px] text-pretty text-muted-foreground">
+          {group.disabledReason}
+        </p>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function PanelSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: (labelId: string) => React.ReactNode;
+}) {
+  const id = React.useId();
+  return (
+    <section className="flex min-w-0 flex-col gap-2" aria-labelledby={id}>
+      <h3 id={id} className="text-xs font-medium text-muted-foreground">
+        {title}
+      </h3>
+      {children(id)}
+    </section>
+  );
+}
+
+/** The drawer layout's body: groups and reasoning levels as toggle groups, models as radio rows. */
+function ModelPickerPanel({
+  grouped,
+  groups,
+  appliedGroup,
+  appliedModel,
+  appliedReasoningLevel,
+  pendingSelection,
+  labels,
+  capabilityOf,
+  onSelect,
+}: {
+  grouped: boolean;
+  groups: readonly ModelPickerGroup[];
+  appliedGroup: ModelPickerGroup | undefined;
+  appliedModel: ModelPickerOption | undefined;
+  appliedReasoningLevel: ReasoningLevel | undefined;
+  pendingSelection: ModelPickerSelection | undefined;
+  labels: ModelPickerLabels;
+  capabilityOf: (model: ModelPickerOption) => ModelReasoningCapability;
+  onSelect: (selection: ModelPickerSelection) => void;
+}) {
+  // While a change is applied, show it: a refusal brings the applied one back.
+  const shownGroup =
+    (pendingSelection && grouped
+      ? groups.find((group) => group.id === pendingSelection.groupId)
+      : undefined) ?? appliedGroup;
+  const shownModel =
+    (pendingSelection
+      ? shownGroup?.models.find((model) => model.id === pendingSelection.modelId)
+      : undefined) ?? appliedModel;
+  const shownCapability = shownModel ? capabilityOf(shownModel) : undefined;
+  const shownLevel = pendingSelection
+    ? supportedReasoningLevel(shownCapability, pendingSelection.reasoningLevel)
+    : appliedReasoningLevel;
+  const busy = Boolean(pendingSelection);
+  const unavailable = groups.filter((group) => group.disabled);
+  // Only the shown group's models are listed, so only they need to line up.
+  const listHasIcons = shownGroup?.models.some((model) => model.icon != null) ?? false;
+
+  const select = (group: ModelPickerGroup, model: ModelPickerOption, level?: ReasoningLevel) => {
+    const reasoningLevel = supportedReasoningLevel(capabilityOf(model), level ?? shownLevel);
+    onSelect({
+      modelId: model.id,
+      ...(reasoningLevel ? { reasoningLevel } : {}),
+      ...(grouped ? { groupId: group.id } : {}),
+    });
+  };
+
+  return (
+    <div
+      data-slot="model-picker-panel"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
+    >
+      {grouped && groups.length > 1 ? (
+        <PanelSection title={labels.group}>
+          {(labelId) => (
+            <>
+              <ToggleGroup
+                aria-labelledby={labelId}
+                variant="outline"
+                size="sm"
+                spacing={0}
+                className="w-full"
+                disabled={busy}
+                value={shownGroup ? [shownGroup.id] : []}
+                onValueChange={(next) => {
+                  const group = groups.find((candidate) => candidate.id === next[0]);
+                  const model = group ? preferredModel(group) : undefined;
+                  if (group && model && group.id !== shownGroup?.id) select(group, model);
+                }}
+              >
+                {groups.map((group) => (
+                  <ToggleGroupItem
+                    key={group.id}
+                    value={group.id}
+                    disabled={group.disabled || !preferredModel(group)}
+                    className="min-w-0 flex-auto"
+                  >
+                    {group.icon != null ? <ModelIcon icon={group.icon} /> : null}
+                    <span className="truncate">{group.label}</span>
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              {unavailable.map((group) =>
+                group.disabledReason ? (
+                  <p key={group.id} className="text-xs text-pretty text-muted-foreground">
+                    <span className="font-medium">{group.label}:</span> {group.disabledReason}
+                  </p>
+                ) : null,
+              )}
+            </>
+          )}
+        </PanelSection>
+      ) : null}
+
+      {shownGroup && !shownGroup.disabled ? (
+        <PanelSection title={labels.model}>
+          {(labelId) => (
+            <RadioGroup
+              aria-labelledby={labelId}
+              className="gap-0.5"
+              disabled={busy}
+              value={shownModel?.id ?? null}
+              onValueChange={(next) => {
+                const model = shownGroup.models.find((candidate) => candidate.id === next);
+                if (model && model.id !== shownModel?.id) select(shownGroup, model);
+              }}
+            >
+              {shownGroup.models.map((model) => {
+                const canChoose = selectable(shownGroup, model);
+                const isPending =
+                  pendingSelection?.modelId === model.id &&
+                  (!grouped || pendingSelection.groupId === shownGroup.id);
+                const isDefault = model.id === shownGroup.defaultValue;
+                return (
+                  <Item
+                    key={model.id}
+                    size="xs"
+                    render={<label />}
+                    className="cursor-pointer flex-nowrap has-data-checked:bg-toggle-active has-data-disabled:cursor-default has-data-disabled:opacity-50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                  >
+                    <ItemMedia>
+                      <RadioGroupItem
+                        value={model.id}
+                        disabled={!canChoose}
+                        className="focus-visible:ring-0"
+                      />
+                    </ItemMedia>
+                    {listHasIcons ? (
+                      <ItemMedia>
+                        <ModelIcon icon={model.icon} />
+                      </ItemMedia>
+                    ) : null}
+                    <ItemContent className="min-w-0">
+                      <ItemTitle className="w-full">
+                        <span className="truncate">{model.displayName}</span>
+                      </ItemTitle>
+                      {!canChoose && model.disabledReason ? (
+                        <ItemDescription className="text-pretty">
+                          {model.disabledReason}
+                        </ItemDescription>
+                      ) : model.id !== model.displayName ? (
+                        <ItemDescription className="truncate font-mono">{model.id}</ItemDescription>
+                      ) : null}
+                    </ItemContent>
+                    {isPending ? (
+                      <ItemActions>
+                        <Spinner aria-label={`Applying ${model.displayName}`} />
+                      </ItemActions>
+                    ) : isDefault ? (
+                      <ItemActions>
+                        <span className="text-xs text-muted-foreground">{labels.default}</span>
+                      </ItemActions>
+                    ) : null}
+                  </Item>
+                );
+              })}
+            </RadioGroup>
+          )}
+        </PanelSection>
+      ) : null}
+
+      {shownGroup && shownModel && shownCapability?.mode === "selectable" ? (
+        <PanelSection title={labels.reasoning}>
+          {(labelId) => (
+            <ToggleGroup
+              aria-labelledby={labelId}
+              variant="outline"
+              size="sm"
+              spacing={0}
+              className="w-full"
+              disabled={busy || !selectable(shownGroup, shownModel)}
+              value={shownLevel ? [shownLevel] : []}
+              onValueChange={(next) => {
+                const level = shownCapability.levels.find((candidate) => candidate === next[0]);
+                if (level && level !== shownLevel) select(shownGroup, shownModel, level);
+              }}
+            >
+              {shownCapability.levels.map((level) => (
+                <ToggleGroupItem key={level} value={level} className="min-w-0 flex-auto px-1.5">
+                  <span className="truncate">{REASONING_LEVEL_LABELS[level]}</span>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        </PanelSection>
+      ) : null}
+    </div>
   );
 }
