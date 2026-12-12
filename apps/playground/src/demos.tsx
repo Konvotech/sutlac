@@ -231,6 +231,11 @@ import { ResizableDemo } from "./demos/resizable.js";
 import { SliderDemo } from "./demos/slider.js";
 import { ToggleDemo, ToggleGroupDemo } from "./demos/toggle.js";
 import { TraceDemo } from "./demos/trace.js";
+import { ButtonDemo } from "./demos/button.js";
+import { TabsDemo } from "./demos/tabs.js";
+import { TooltipDemo } from "./demos/tooltip.js";
+import { CommandDemo } from "./demos/command.js";
+import { MarkerDemo } from "./demos/marker.js";
 
 function AlertDialogDemo() {
   return (
@@ -332,33 +337,6 @@ function BubbleDemo() {
   );
 }
 
-function ButtonDemo() {
-  return (
-    <div className="grid gap-3">
-      <Row>
-        <Button>Default</Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
-        <Button variant="ghost">Ghost</Button>
-        <Button variant="destructive">Destructive</Button>
-        <Button variant="link">Link</Button>
-      </Row>
-      <Row>
-        <Button size="xs">Extra small</Button>
-        <Button size="sm">Small</Button>
-        <Button size="lg">Large</Button>
-        <Button size="icon" aria-label="Add">
-          <Plus01 />
-        </Button>
-        <Button disabled>
-          <Spinner />
-          Saving
-        </Button>
-      </Row>
-    </div>
-  );
-}
-
 function CardDemo() {
   return (
     <Card className="max-w-sm">
@@ -386,21 +364,32 @@ const chartData = [
 ];
 const chartConfig = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
-  mobile: { label: "Mobile", color: "var(--chart-3)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
 function ChartDemo() {
   return (
-    <ChartContainer config={chartConfig} className="h-56 w-full">
-      <BarChart accessibilityLayer data={chartData}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-        <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-      </BarChart>
-    </ChartContainer>
+    <div className="grid grid-cols-1 gap-4">
+      {/* The categorical palette, in order: each at least 3:1 on the page and the card. */}
+      <Row>
+        {[1, 2, 3, 4, 5].map((slot) => (
+          <span key={slot} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-4 rounded-sm" style={{ background: `var(--chart-${slot})` }} />
+            chart-{slot}
+          </span>
+        ))}
+      </Row>
+      <ChartContainer config={chartConfig} className="h-56 w-full">
+        <BarChart accessibilityLayer data={chartData}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
+          <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
+        </BarChart>
+      </ChartContainer>
+    </div>
   );
 }
 
@@ -414,35 +403,6 @@ function CollapsibleDemo() {
         Collapsible content built on Base UI.
       </CollapsibleContent>
     </Collapsible>
-  );
-}
-
-function CommandDemo() {
-  return (
-    <Command className="max-w-sm rounded-lg border">
-      <CommandInput placeholder="Type a command or search…" />
-      <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>
-            <Mail01 />
-            Inbox
-          </CommandItem>
-          <CommandItem>
-            <Folder />
-            Projects
-          </CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            <Settings />
-            Preferences
-            <CommandShortcut>⌘,</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>
   );
 }
 
@@ -577,22 +537,6 @@ function LabelDemo() {
     <div className="grid max-w-sm gap-2">
       <Label htmlFor="label-demo">Project name</Label>
       <Input id="label-demo" placeholder="sutlac" />
-    </div>
-  );
-}
-
-function MarkerDemo() {
-  return (
-    <div className="grid gap-3">
-      <Marker>
-        <MarkerIcon>
-          <Star01 />
-        </MarkerIcon>
-        <MarkerContent>Pinned by the team</MarkerContent>
-      </Marker>
-      <Marker variant="separator">
-        <MarkerContent>Today</MarkerContent>
-      </Marker>
     </div>
   );
 }
@@ -879,34 +823,8 @@ function TableDemo() {
   );
 }
 
-function TabsDemo() {
-  return (
-    <Tabs defaultValue="account" className="max-w-sm">
-      <TabsList>
-        <TabsTrigger value="account">Account</TabsTrigger>
-        <TabsTrigger value="password">Password</TabsTrigger>
-      </TabsList>
-      <TabsContent value="account" className="text-sm">
-        Manage your account.
-      </TabsContent>
-      <TabsContent value="password" className="text-sm">
-        Change your password.
-      </TabsContent>
-    </Tabs>
-  );
-}
-
 function TextareaDemo() {
   return <Textarea className="max-w-sm" placeholder="Write a message…" />;
-}
-
-function TooltipDemo() {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={<Button variant="outline" />}>Hover me</TooltipTrigger>
-      <TooltipContent>Tooltips use Base UI.</TooltipContent>
-    </Tooltip>
-  );
 }
 
 export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.ComponentType }> = [
