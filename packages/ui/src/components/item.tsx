@@ -12,7 +12,9 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
       role="list"
       data-slot="item-group"
       className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        // The gap follows the size of the items through a variable, so a plain `gap-*` class on
+        // the group replaces it (`gap-0` for a list with separators, `gap-0.5` for dense rows).
+        "group/item-group flex w-full flex-col gap-(--item-group-gap) [--item-group-gap:--spacing(4)] has-data-[size=sm]:[--item-group-gap:--spacing(2.5)] has-data-[size=xs]:[--item-group-gap:--spacing(2)]",
         className,
       )}
       {...props}
@@ -32,7 +34,9 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-md border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
+  // With an ItemLink inside, the whole row is that link's target: the row is its containing
+  // block, shows its hover and wears its focus ring.
+  "group/item flex w-full flex-wrap items-center rounded-md border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[slot=item-link]:relative has-data-[slot=item-link]:hover:bg-muted has-[[data-slot=item-link]:focus-visible]:border-ring has-[[data-slot=item-link]:focus-visible]:ring-[3px] has-[[data-slot=item-link]:focus-visible]:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
   {
     variants: {
       variant: {
@@ -122,12 +126,20 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+function ItemTitle({
+  className,
+  clamp = true,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** `false` lets the title wrap instead of cutting it to one line. */
+  clamp?: boolean;
+}) {
   return (
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        clamp && "line-clamp-1",
         className,
       )}
       {...props}
@@ -135,12 +147,20 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
+function ItemDescription({
+  className,
+  clamp = true,
+  ...props
+}: React.ComponentProps<"p"> & {
+  /** `false` shows the whole description instead of cutting it to two lines. */
+  clamp?: boolean;
+}) {
   return (
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        clamp && "line-clamp-2",
         className,
       )}
       {...props}
@@ -148,9 +168,41 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
+/**
+ * Makes the whole `Item` one link ("stretched link"): put it around the title's text, with the
+ * anchor or router link in `render`. Its `::after` covers the row, so a click anywhere follows
+ * it, while the row stays a plain element that can hold other controls. `ItemActions` sits above
+ * the link by itself; give any other control in the row `relative z-10`.
+ */
+function ItemLink({ className, render, ...props }: useRender.ComponentProps<"a">) {
+  return useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
+      {
+        className: cn(
+          "min-w-0 rounded-[inherit] outline-none after:absolute after:inset-0 after:rounded-[inherit]",
+          className,
+        ),
+      },
+      props,
+    ),
+    render,
+    state: {
+      slot: "item-link",
+    },
+  });
+}
+
 function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />
+    <div
+      data-slot="item-actions"
+      className={cn(
+        "flex items-center gap-2 group-has-data-[slot=item-link]/item:relative group-has-data-[slot=item-link]/item:z-10",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -183,6 +235,7 @@ export {
   ItemSeparator,
   ItemTitle,
   ItemDescription,
+  ItemLink,
   ItemHeader,
   ItemFooter,
 };

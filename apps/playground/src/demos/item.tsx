@@ -1,11 +1,13 @@
 import { ChevronRight, Inbox01, ShieldCheck } from "@konvotech/sutlac-icons";
 import { Button } from "@konvotech/sutlac/components/button";
+import { toast } from "@konvotech/sutlac/components/sonner";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemLink,
   ItemMedia,
   ItemSeparator,
   ItemTitle,
@@ -47,6 +49,34 @@ export function ItemDemo() {
             <ItemDescription>The latest one arrived a minute ago.</ItemDescription>
           </ItemContent>
         </Item>
+      </ItemGroup>
+      {/* Stretched links: each row is one link, and its button still works. gap-0.5 on the group. */}
+      <ItemGroup className="gap-0.5">
+        {["Fix the flaky login test", "Upgrade to React 19"].map((title, index) => (
+          <Item key={title} size="sm">
+            <ItemMedia variant="icon">
+              <Inbox01 />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle clamp={false}>
+                <ItemLink href="#item">{title}</ItemLink>
+              </ItemTitle>
+              <ItemDescription clamp={false}>
+                Run {index + 12} · the whole row is the link, and this description is not cut off
+                after two lines however long it gets.
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => toast(`Stopped run ${index + 12}`)}
+              >
+                Stop
+              </Button>
+            </ItemActions>
+          </Item>
+        ))}
       </ItemGroup>
     </div>
   );
