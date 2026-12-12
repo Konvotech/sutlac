@@ -176,7 +176,11 @@ function MessageScrollerViewport({
       data-scrollbar={scrollbar}
       data-fade={fade ? "" : undefined}
       className={cn(
-        "size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain contain-content",
+        // A transcript scrolls up and down only. `overflow-y-auto` alone would compute
+        // `overflow-x` to `auto` too, so anything wider than the column (a long unbroken line,
+        // a hidden label past a truncated title) would let a diagonal swipe pan the feed
+        // sideways, and on iOS it stays panned.
+        "size-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain contain-content",
         fade && "scroll-fade-b",
         scrollbar === "hidden" && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
@@ -224,7 +228,14 @@ function MessageScrollerContent({
     <MessageScrollerPrimitive.Content
       data-slot="message-scroller-content"
       data-gap={gap}
-      className={cn("flex h-max min-h-full flex-col", CONTENT_GAPS[gap], className)}
+      // `clip`, not `hidden`: it creates no scroll container, so nothing can scroll it sideways
+      // and `position: sticky` inside still works. It clips at the padding box, so focus rings
+      // and shadows inside the column's padding stay visible.
+      className={cn(
+        "flex h-max min-h-full min-w-0 flex-col overflow-x-clip",
+        CONTENT_GAPS[gap],
+        className,
+      )}
       {...props}
     />
   );

@@ -223,6 +223,17 @@ The components are baklava's, with only these changes:
 Generic features added for the apps (golem web first); every one is optional and the earlier APIs
 keep working.
 
+### 0.5.1
+
+The gaps golem web still worked around on 0.5.0. All additive; one change an app may notice is
+listed last.
+
+- **MessageScroller never scrolls sideways.** `MessageScrollerViewport` is `overflow-x-hidden`
+  and `MessageScrollerContent` is `min-w-0 overflow-x-clip`, so a row wider than the column (a
+  hidden label past a truncated title, a long unbroken line) can't make the feed pan sideways on
+  iOS. `clip` makes no scroll container, so `position: sticky` inside still works, and it clips at
+  the content's padding box, so focus rings inside its padding stay visible.
+
 ### 0.5.0
 
 Found while rebuilding golem web on 0.4.0: what the app had to work around is now in the
