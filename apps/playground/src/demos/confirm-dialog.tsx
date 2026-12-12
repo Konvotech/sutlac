@@ -30,13 +30,13 @@ export function ConfirmDialogDemo() {
       <ConfirmDialog
         trigger={<Button variant="outline">Archive (fails)</Button>}
         title="Archive this project?"
-        description="The dialog stays open when the action fails."
+        description="The dialog stays open when the action fails: onConfirm returns false."
         confirmLabel="Archive"
         variant="default"
         onConfirm={async () => {
           await wait(600);
           toast.error("Could not archive the project");
-          throw new Error("Could not archive the project");
+          return false;
         }}
       />
       <Button variant="ghost" onClick={() => setOpen(true)}>

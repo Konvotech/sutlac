@@ -30,8 +30,9 @@ type ConfirmDialogProps = {
   variant?: ComponentProps<typeof Button>["variant"];
   /**
    * Runs when the member confirms. May be async: the confirm button stays disabled until it
-   * settles, then the dialog closes. If it throws or rejects, the dialog stays open so the member
-   * can try again; report the error from `onConfirm` (a toast, for example).
+   * settles, then the dialog closes. To keep the dialog open after a failure, so the member can
+   * try again, return (or resolve to) `false`; throwing or rejecting does the same. Report the
+   * error from `onConfirm` (a toast, for example). Any other result closes the dialog.
    */
   onConfirm: () => unknown;
   open?: boolean;
@@ -62,14 +63,16 @@ function ConfirmDialog({
   const [pending, setPending] = useState(false);
   const confirm = async () => {
     setPending(true);
+    let result: unknown;
     try {
-      await onConfirm();
+      result = await onConfirm();
     } catch {
       // Stay open so the member can retry or cancel; onConfirm reports its own errors.
       return;
     } finally {
       setPending(false);
     }
+    if (result === false) return;
     setOpen(false);
   };
   return (
