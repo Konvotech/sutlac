@@ -14,6 +14,9 @@ const markerVariants = cva(
         separator:
           "before:mr-1 before:h-px before:min-w-0 before:flex-1 before:bg-border after:ml-1 after:h-px after:min-w-0 after:flex-1 after:bg-border",
         border: "border-b border-border pb-2",
+        // A card of its own in the conversation: a linked issue, a notice. As a link or a button
+        // (`render`) it gets a hover fill and a focus ring, and no underline.
+        card: "w-fit max-w-full rounded-lg border bg-card px-3 py-2 shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [a]:no-underline [a,button]:cursor-pointer [a,button]:transition-colors [a,button]:hover:bg-muted/60",
       },
       size: {
         default: "text-xs",

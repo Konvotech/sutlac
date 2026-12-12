@@ -54,4 +54,32 @@ describe("Trace", () => {
       "trace-collapsible-content-inner",
     );
   });
+
+  it('sets its lines a size smaller with size="sm"', () => {
+    const { container, rerender } = render(
+      <Trace>
+        <TraceLine>
+          <TraceIcon>i</TraceIcon>
+          <TraceTitle>Read 3 files</TraceTitle>
+        </TraceLine>
+      </Trace>,
+    );
+    const trace = container.querySelector<HTMLElement>('[data-slot="trace"]')!;
+    expect(trace.dataset.size).toBe("default");
+
+    rerender(
+      <Trace size="sm">
+        <TraceLine>
+          <TraceIcon>i</TraceIcon>
+          <TraceTitle>Read 3 files</TraceTitle>
+        </TraceLine>
+      </Trace>,
+    );
+    expect(trace.dataset.size).toBe("sm");
+    expect(trace.className.split(" ")).toContain("group/trace");
+    const line = container.querySelector('[data-slot="trace-line"]')!;
+    expect(line.className.split(" ")).toContain("group-data-[size=sm]/trace:text-xs");
+    const icon = container.querySelector('[data-slot="trace-icon"]')!;
+    expect(icon.className.split(" ")).toContain("group-data-[size=sm]/trace:size-3.5");
+  });
 });
