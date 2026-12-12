@@ -84,4 +84,98 @@ describe("CodeBlock", () => {
     );
     expect(container.textContent).toContain("console.log(greeting);");
   });
+
+  it("colours the code with the highlight function once it answers", async () => {
+    const highlight = vi.fn(async (code: string, language: string) =>
+      code.split("\n").map((line) => (
+        <span key={line} data-testid="token" data-language={language}>
+          {line}
+        </span>
+      )),
+    );
+    const { container } = render(
+      <CodeBlock>
+        <CodeBlockContent language="ts" highlight={highlight}>
+          {source}
+        </CodeBlockContent>
+      </CodeBlock>,
+    );
+    const content = container.querySelector<HTMLElement>('[data-slot="code-block-content"]')!;
+    // Plain until the highlighter answers.
+    expect(content.textContent).toBe(source);
+    expect(content.hasAttribute("data-highlighted")).toBe(false);
+    expect(content.dataset.language).toBe("ts");
+
+    const tokens = await screen.findAllByTestId("token");
+    // One line per node, without a line for the trailing newline.
+    expect(tokens.map((token) => token.textContent)).toEqual([
+      'const greeting = "hello";',
+      "console.log(greeting);",
+    ]);
+    expect(container.querySelectorAll('[data-slot="code-block-line"]')).toHaveLength(2);
+    expect(content.hasAttribute("data-highlighted")).toBe(true);
+    expect(highlight).toHaveBeenCalledTimes(1);
+    expect(highlight).toHaveBeenCalledWith(source.trimEnd(), "ts");
+  });
+
+  it("stays plain without a language, for a language the highlighter does not know, when it fails and for long code", async () => {
+    const unknown = vi.fn(() => null);
+    const failing = vi.fn(() => Promise.reject(new Error("no grammar")));
+    const never = vi.fn(() => [<b key="0">x</b>]);
+    const { container } = render(
+      <>
+        <CodeBlock>
+          <CodeBlockContent highlight={never}>{source}</CodeBlockContent>
+        </CodeBlock>
+        <CodeBlock>
+          <CodeBlockContent language="brainfuck" highlight={unknown}>
+            {source}
+          </CodeBlockContent>
+        </CodeBlock>
+        <CodeBlock>
+          <CodeBlockContent language="ts" highlight={failing}>
+            {source}
+          </CodeBlockContent>
+        </CodeBlock>
+        <CodeBlock>
+          <CodeBlockContent language="ts" highlight={never} highlightMaxLength={10}>
+            {source}
+          </CodeBlockContent>
+        </CodeBlock>
+      </>,
+    );
+    await waitFor(() => expect(failing).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(never).not.toHaveBeenCalled();
+    expect(unknown).toHaveBeenCalledTimes(1);
+    for (const content of container.querySelectorAll('[data-slot="code-block-content"]')) {
+      expect(content.textContent).toBe(source);
+      expect(content.hasAttribute("data-highlighted")).toBe(false);
+    }
+  });
+
+  it("does not run the highlighter again for a new function with the same code", async () => {
+    const calls = vi.fn();
+    function Block({ tick }: { tick: number }) {
+      return (
+        <CodeBlock data-tick={tick}>
+          <CodeBlockContent
+            language="ts"
+            highlight={(code) => {
+              calls();
+              return code.split("\n");
+            }}
+          >
+            {source}
+          </CodeBlockContent>
+        </CodeBlock>
+      );
+    }
+    const view = render(<Block tick={0} />);
+    await waitFor(() => expect(view.container.querySelector("[data-highlighted]")).not.toBeNull());
+    view.rerender(<Block tick={1} />);
+    view.rerender(<Block tick={2} />);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(calls).toHaveBeenCalledTimes(1);
+  });
 });

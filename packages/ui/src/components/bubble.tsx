@@ -28,6 +28,9 @@ const bubbleVariants = cva(
           "*:data-[slot=bubble-content]:bg-muted/60 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted",
         tinted:
           "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
+        // Not sent or not picked up yet: a queued message, a prompt waiting for its run.
+        pending:
+          "*:data-[slot=bubble-content]:border-dashed *:data-[slot=bubble-content]:border-foreground/15 *:data-[slot=bubble-content]:bg-muted/60 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted",
         outline:
           "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-card *:data-[slot=bubble-content]:shadow-xs [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
         ghost:

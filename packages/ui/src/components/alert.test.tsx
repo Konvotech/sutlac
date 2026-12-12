@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Alert, AlertDescription, AlertTitle, alertVariants } from "./alert.js";
+import { Alert, AlertAction, AlertDescription, AlertTitle, alertVariants } from "./alert.js";
 
 const theme = readFileSync(join(__dirname, "../../css/theme.css"), "utf8");
 
@@ -60,5 +60,62 @@ describe("Alert", () => {
     }
     expect(theme).toContain("--color-warning: var(--warning);");
     expect(theme).toContain("--color-warning-foreground: var(--warning-foreground);");
+  });
+
+  it("keeps the action in the corner by default and reserves room for it", () => {
+    render(
+      <Alert>
+        <AlertTitle>Update available</AlertTitle>
+        <AlertAction>
+          <button type="button">Update</button>
+        </AlertAction>
+      </Alert>,
+    );
+    const action = screen.getByRole("button", { name: "Update" }).parentElement!;
+    expect(action.getAttribute("data-slot")).toBe("alert-action");
+    expect(action.getAttribute("data-placement")).toBe("corner");
+    expect(action.className.split(" ")).toEqual(expect.arrayContaining(["absolute", "right-3"]));
+    expect(screen.getByRole("alert").className).toContain(
+      "has-[[data-slot=alert-action]:not([data-placement=below])]:pr-18",
+    );
+  });
+
+  it('puts the action in the flow, under the description, with placement="below"', () => {
+    render(
+      <Alert>
+        <svg />
+        <AlertTitle>The run failed</AlertTitle>
+        <AlertDescription>The sandbox ran out of memory.</AlertDescription>
+        <AlertAction placement="below">
+          <button type="button">Retry</button>
+          <button type="button">Open logs</button>
+        </AlertAction>
+      </Alert>,
+    );
+    const alert = screen.getByRole("alert");
+    const action = screen.getByRole("button", { name: "Retry" }).parentElement!;
+    expect(action.getAttribute("data-placement")).toBe("below");
+    expect(action.className.split(" ")).not.toContain("absolute");
+    expect(action.className.split(" ")).toEqual(
+      expect.arrayContaining(["flex", "flex-wrap", "mt-2", "group-has-[>svg]/alert:col-start-2"]),
+    );
+    // Last in the alert, after the description.
+    expect(alert.lastElementChild).toBe(action);
+    // The padding for a corner action only applies to a corner action.
+    expect(alert.className).not.toContain("has-data-[slot=alert-action]:pr-18");
+  });
+
+  it("renders the title as a heading through render", () => {
+    render(
+      <Alert>
+        <AlertTitle render={<h3 />}>Build failed</AlertTitle>
+        <AlertTitle>Plain</AlertTitle>
+      </Alert>,
+    );
+    const heading = screen.getByRole("heading", { level: 3, name: "Build failed" });
+    expect(heading.getAttribute("data-slot")).toBe("alert-title");
+    expect(heading.className).toContain("font-medium");
+    expect(screen.getByText("Plain").tagName).toBe("DIV");
+    expect(screen.getByText("Plain").getAttribute("data-slot")).toBe("alert-title");
   });
 });

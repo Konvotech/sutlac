@@ -86,13 +86,18 @@ function Transcript({
   count,
   followAtEnd,
   onAtEnd,
+  defaultScrollPosition,
 }: {
   count: number;
   followAtEnd?: boolean;
   onAtEnd?: (atEnd: boolean) => void;
+  defaultScrollPosition?: "start" | "end";
 }) {
   return (
-    <MessageScrollerProvider autoScroll>
+    <MessageScrollerProvider
+      autoScroll
+      {...(defaultScrollPosition ? { defaultScrollPosition } : {})}
+    >
       <MessageScroller>
         <MessageScrollerViewport followAtEnd={followAtEnd}>
           <MessageScrollerContent>
@@ -215,6 +220,39 @@ describe("MessageScroller follow-at-end", () => {
     fireEvent.touchStart(viewport, { touches: [{ clientY: 1 }] });
     fireEvent.touchMove(viewport, { touches: [{ clientY: 0 }] });
     expect(calls).toEqual(["wheel", "key", "touchstart", "touchmove"]);
+  });
+});
+
+describe("MessageScroller defaultScrollPosition", () => {
+  it('opens at the start with defaultScrollPosition="start", and follows once the end is reached', async () => {
+    const view = render(<Transcript count={0} defaultScrollPosition="start" />);
+    const viewport = viewportOf(view.container);
+    const metrics = fakeScrolling(viewport);
+    await act(async () => {
+      view.rerender(<Transcript count={8} defaultScrollPosition="start" />);
+    });
+    expect(metrics.max()).toBeGreaterThan(0);
+    expect(viewport.scrollTop).toBe(0);
+
+    // More content does not pull a reader at the top down to the end.
+    await act(async () => {
+      view.rerender(<Transcript count={10} defaultScrollPosition="start" />);
+    });
+    expect(viewport.scrollTop).toBe(0);
+
+    // At the end it follows, as a transcript opened there does.
+    await act(async () => {
+      viewport.scrollTo({ top: metrics.max() });
+    });
+    await act(async () => {
+      view.rerender(<Transcript count={12} defaultScrollPosition="start" />);
+    });
+    await waitFor(() => expect(viewport.scrollTop).toBe(metrics.max()));
+  });
+
+  it("opens at the end by default", async () => {
+    const { viewport, metrics } = await renderAtEnd(8);
+    expect(viewport.scrollTop).toBe(metrics.max());
   });
 });
 

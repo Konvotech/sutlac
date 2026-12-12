@@ -1,5 +1,6 @@
 import * as React from "react";
 import { HarnessIcon, VendorIcon } from "@konvotech/sutlac/components/brand-icon";
+import { Button } from "@konvotech/sutlac/components/button";
 import { ButtonGroup, ButtonGroupText } from "@konvotech/sutlac/components/button-group";
 import {
   ModelPicker,
@@ -192,6 +193,58 @@ function PillPicker() {
   );
 }
 
+/**
+ * A chat whose harness is fixed: one group, its mark as `triggerPrefix`. The trigger shows the
+ * model only, and is still named "Agent: opencode · GPT-5 · Medium" for screen readers.
+ */
+function LockedGroupPicker() {
+  const opencode = agentGroups[1]!;
+  const [selection, setSelection] = React.useState<ModelPickerSelection>({
+    groupId: "opencode",
+    modelId: "openai/gpt-5",
+    reasoningLevel: "medium",
+  });
+  return (
+    <Row>
+      <ModelPicker
+        groups={[opencode]}
+        group="opencode"
+        value={selection.modelId}
+        {...(selection.reasoningLevel ? { reasoningLevel: selection.reasoningLevel } : {})}
+        variant="ghost"
+        size="xs"
+        className="rounded-full"
+        triggerPrefix={<HarnessIcon harness="opencode" size={14} decorative />}
+        labels={{ title: "Agent", group: "Harness" }}
+        onSelectionChange={async (next) => {
+          await wait();
+          setSelection(next);
+        }}
+      />
+      <Selection selection={selection} />
+    </Row>
+  );
+}
+
+/** One model, nothing to choose: the trigger is disabled, and `openRequest` still shows the list. */
+function SingleChoicePicker() {
+  const [openRequest, setOpenRequest] = React.useState(0);
+  return (
+    <Row>
+      <ModelPicker
+        models={[{ id: "haiku", displayName: "Haiku", reasoning: { mode: "none" } }]}
+        value="haiku"
+        openRequest={openRequest}
+        layout="popover"
+        onSelectionChange={async () => {}}
+      />
+      <Button variant="outline" size="sm" onClick={() => setOpenRequest((count) => count + 1)}>
+        /model
+      </Button>
+    </Row>
+  );
+}
+
 export function ModelPickerDemo() {
   return (
     <div className="grid gap-4 text-sm">
@@ -222,6 +275,18 @@ export function ModelPickerDemo() {
           In a pill-shaped ButtonGroup
         </span>
         <PillPicker />
+      </div>
+      <div className="grid gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          <code className="font-mono">triggerPrefix</code>: one group, its mark before the model
+        </span>
+        <LockedGroupPicker />
+      </div>
+      <div className="grid gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          One choice: <code className="font-mono">openRequest</code> opens the disabled picker
+        </span>
+        <SingleChoicePicker />
       </div>
     </div>
   );

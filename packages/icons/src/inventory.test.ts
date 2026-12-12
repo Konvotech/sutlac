@@ -20,10 +20,11 @@ const iconFiles = readdirSync(iconDirectory).filter(
 );
 
 // Icons that golem web drew locally because @konvotech/sutlac-icons had no icon by that name.
-const EXTRA_ICONS = ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "Zap"];
+const EXTRA_ICONS = ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "IssueOpen", "Zap"];
 const ALIASES = {
   DotsHorizontal: "DotHorizontal",
   FilterLines: "Filter",
+  IssueClosed: "CheckContained",
   ListBullet: "List",
   PanelLeft: "LayoutLeft",
   RefreshCw: "ArrowRotateRight01",

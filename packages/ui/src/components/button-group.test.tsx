@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Button } from "./button.js";
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "./button-group.js";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu.js";
 
 describe("ButtonGroup", () => {
   afterEach(cleanup);
@@ -80,5 +86,57 @@ describe("ButtonGroup", () => {
     expect(classes).toContain("*:data-slot:rounded-t-2xl");
     expect(classes).toContain("[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-2xl!");
     expect(classes).not.toContain("rounded-l-full");
+  });
+
+  it("builds a split button: an action, a line in the buttons' colour and a menu trigger", async () => {
+    const { container } = render(
+      <ButtonGroup aria-label="Fix">
+        <Button size="sm">Fix</Button>
+        <ButtonGroupSeparator variant="primary" />
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button size="icon-sm" aria-label="Ways to fix" />}>
+            v
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem>Ask in the chat</DropdownMenuItem>
+            <DropdownMenuItem>Start a run</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </ButtonGroup>,
+    );
+    const group = screen.getByRole("group", { name: "Fix" });
+    // The menu's root adds no element: the three parts are the group's own children, so the
+    // group squares their inner corners.
+    expect(Array.from(group.children).map((child) => child.getAttribute("data-slot"))).toEqual([
+      "button",
+      "button-group-separator",
+      "dropdown-menu-trigger",
+    ]);
+    const separator = container.querySelector('[data-slot="button-group-separator"]')!;
+    expect(separator.getAttribute("data-variant")).toBe("primary");
+    expect(separator.className).toContain("var(--primary)");
+    expect(separator.className.split(" ")).not.toContain("bg-input");
+
+    const trigger = screen.getByRole("button", { name: "Ways to fix" });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    await act(async () => {
+      fireEvent.click(trigger);
+    });
+    expect(await screen.findByRole("menuitem", { name: "Start a run" })).toBeTruthy();
+  });
+
+  it("has a ghost text segment, without a border, fill or shadow", () => {
+    render(
+      <ButtonGroup aria-label="Agent">
+        <ButtonGroupText>Bordered</ButtonGroupText>
+        <ButtonGroupText variant="ghost">Ghost</ButtonGroupText>
+      </ButtonGroup>,
+    );
+    const bordered = screen.getByText("Bordered").className.split(" ");
+    expect(bordered).toEqual(expect.arrayContaining(["border", "bg-muted", "shadow-xs"]));
+    const ghost = screen.getByText("Ghost").className.split(" ");
+    expect(ghost).toEqual(expect.arrayContaining(["border-transparent", "bg-transparent"]));
+    expect(ghost).not.toContain("bg-muted");
+    expect(ghost).not.toContain("shadow-xs");
   });
 });

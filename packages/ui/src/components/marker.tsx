@@ -14,6 +14,9 @@ const markerVariants = cva(
         separator:
           "before:mr-1 before:h-px before:min-w-0 before:flex-1 before:bg-border after:ml-1 after:h-px after:min-w-0 after:flex-1 after:bg-border",
         border: "border-b border-border pb-2",
+        // A card of its own in the conversation: a linked issue, a notice. As a link or a button
+        // (`render`) it gets a hover fill and a focus ring, and no underline.
+        card: "w-fit max-w-full rounded-lg border bg-card px-3 py-2 shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [a]:no-underline [a,button]:cursor-pointer [a,button]:transition-colors [a,button]:hover:bg-muted/60",
       },
       size: {
         default: "text-xs",
@@ -50,11 +53,23 @@ function Marker({
   });
 }
 
-function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
+function MarkerIcon({
+  className,
+  label,
+  ...props
+}: React.ComponentProps<"span"> & {
+  /**
+   * What the icon says, when it says something the text beside it does not (a state such as
+   * "Open issue"). The icon is then an image with this name; without it (and without an
+   * `aria-label`) the icon is decoration and hidden from screen readers.
+   */
+  label?: string;
+}) {
+  const name = label ?? props["aria-label"];
   return (
     <span
       data-slot="marker-icon"
-      aria-hidden="true"
+      {...(name ? { role: "img", "aria-label": name } : { "aria-hidden": true })}
       className={cn("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     />

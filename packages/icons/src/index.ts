@@ -503,6 +503,7 @@ export { InfoSquare01Contained } from "./icons/info-square01-contained.js";
 export { InfoSquare02ContainedFilled } from "./icons/info-square02-contained-filled.js";
 export { Intersect } from "./icons/intersect.js";
 export { Iphone02 } from "./icons/iphone02.js";
+export { IssueOpen } from "./icons/issue-open.js";
 export { Italics01 } from "./icons/italics01.js";
 export { Italics02 } from "./icons/italics02.js";
 export { Key01 } from "./icons/key01.js";
@@ -885,6 +886,7 @@ export { ZoomOut } from "./icons/zoom-out.js";
 // Aliases: other names for the icons above, from extra-icons/aliases.json.
 export { DotHorizontal as DotsHorizontal } from "./icons/dot-horizontal.js";
 export { Filter as FilterLines } from "./icons/filter.js";
+export { CheckContained as IssueClosed } from "./icons/check-contained.js";
 export { List as ListBullet } from "./icons/list.js";
 export { LayoutLeft as PanelLeft } from "./icons/layout-left.js";
 export { ArrowRotateRight01 as RefreshCw } from "./icons/arrow-rotate-right01.js";

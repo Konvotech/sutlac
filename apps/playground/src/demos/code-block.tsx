@@ -1,5 +1,6 @@
 import { Terminal } from "@konvotech/sutlac-icons";
 import {
+  type CodeBlockHighlighter,
   CodeBlock,
   CodeBlockActions,
   CodeBlockContent,
@@ -18,6 +19,19 @@ export function Greeting({ name }: { name: string }) {
   return <Button>Hello, {name}!</Button>;
 }
 `;
+
+const config = `{
+  "name": "acme-web",
+  "private": true,
+  "scripts": { "build": "vite build", "test": "vitest run" }
+}
+`;
+
+/** shiki and its grammars load the first time a block asks for them, apart from the app's bundle. */
+const highlight: CodeBlockHighlighter = (code, language) =>
+  import("@konvotech/sutlac/lib/highlighter").then(({ highlightCode }) =>
+    highlightCode(code, language),
+  );
 
 export function CodeBlockDemo() {
   const lines = useHighlightedCode(source, "tsx");
@@ -50,6 +64,20 @@ export function CodeBlockDemo() {
           </CodeBlockActions>
         </CodeBlockHeader>
         <CodeBlockContent>{install}</CodeBlockContent>
+      </CodeBlock>
+      {/* `highlight` colours a string of code once the highlighter answers; plain until then. */}
+      <CodeBlock size="sm">
+        <CodeBlockHeader>
+          <CodeBlockTitle className="font-mono font-normal text-muted-foreground">
+            json
+          </CodeBlockTitle>
+          <CodeBlockActions>
+            <CodeBlockCopyButton value={config} />
+          </CodeBlockActions>
+        </CodeBlockHeader>
+        <CodeBlockContent language="json" highlight={highlight}>
+          {config}
+        </CodeBlockContent>
       </CodeBlock>
     </div>
   );

@@ -1,6 +1,7 @@
 {
   "DotsHorizontal": "DotHorizontal",
   "FilterLines": "Filter",
+  "IssueClosed": "CheckContained",
   "ListBullet": "List",
   "PanelLeft": "LayoutLeft",
   "RefreshCw": "ArrowRotateRight01",

@@ -28,7 +28,7 @@ Additional icons:
 
   The icons whose metadata has origin "extra" (see iconMetadata in
   @konvotech/sutlac-icons/metadata; ArrowDown, BarChart, GitMerge,
-  GitPullRequest and Zap at the time of writing) are not part of Stratis UI
+  GitPullRequest, IssueOpen and Zap at the time of writing) are not part of Stratis UI
   Icons. They were drawn by Konvotech in the same style and are distributed
   under the same license as the rest of this package.
 
@@ -48,8 +48,8 @@ Brand logos:
   - GeminiIcon, XaiIcon, DeepSeekIcon, MistralIcon and MetaIcon, from
     lobe-icons (https://github.com/lobehub/lobe-icons), MIT License,
     Copyright (c) 2023 LobeHub.
-  - OpencodeIcon, AnthropicIcon, OpenRouterIcon, OllamaIcon and QwenIcon, from
-    simple-icons (https://github.com/simple-icons/simple-icons), CC0 1.0
+  - OpencodeIcon, AnthropicIcon, OpenRouterIcon, OllamaIcon, QwenIcon and
+    GitHubIcon, from simple-icons (https://github.com/simple-icons/simple-icons), CC0 1.0
     Universal.
   - ArfIcon, Konvotech's own logo, from Konvotech/baklava. Copyright (c) 2026
     Konvotech, all rights reserved.

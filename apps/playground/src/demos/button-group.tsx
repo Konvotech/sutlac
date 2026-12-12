@@ -1,4 +1,12 @@
-import { ArrowLeft, ArrowRight, ChevronDown, Plus01, Search01 } from "@konvotech/sutlac-icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Edit02,
+  MessageSquare,
+  Plus01,
+  Search01,
+} from "@konvotech/sutlac-icons";
 import { HarnessIcon } from "@konvotech/sutlac/components/brand-icon";
 import { Button } from "@konvotech/sutlac/components/button";
 import {
@@ -6,6 +14,12 @@ import {
   ButtonGroupSeparator,
   ButtonGroupText,
 } from "@konvotech/sutlac/components/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@konvotech/sutlac/components/dropdown-menu";
 import { Input } from "@konvotech/sutlac/components/input";
 import { Row } from "./row.js";
 
@@ -24,10 +38,55 @@ export function ButtonGroupDemo() {
           </Button>
         </ButtonGroup>
         <ButtonGroup>
-          <Button>Save</Button>
+          <Button variant="secondary">Save</Button>
           <ButtonGroupSeparator />
-          <Button size="icon" aria-label="More options">
+          <Button variant="secondary" size="icon" aria-label="More options">
             <Plus01 />
+          </Button>
+        </ButtonGroup>
+      </Row>
+      {/* The split button: an action, a line in the buttons' colour, and a menu of its variants. */}
+      <Row>
+        <ButtonGroup aria-label="Fix">
+          <Button size="sm">Fix</Button>
+          <ButtonGroupSeparator variant="primary" />
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button size="icon-sm" aria-label="Ways to fix" />}>
+              <ChevronDown />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem>
+                <MessageSquare />
+                Ask in the chat
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Edit02 />
+                Start a run
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+        <ButtonGroup shape="pill" aria-label="Merge">
+          <Button>Merge pull request</Button>
+          <ButtonGroupSeparator variant="primary" />
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button size="icon" aria-label="Merge options" />}>
+              <ChevronDown />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem>Squash and merge</DropdownMenuItem>
+              <DropdownMenuItem>Rebase and merge</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+        {/* A ghost text segment: a label or a mark next to ghost buttons, with no box of its own. */}
+        <ButtonGroup shape="pill" aria-label="Agent" className="items-center">
+          <ButtonGroupText variant="ghost" className="h-6 pr-0 pl-2">
+            <HarnessIcon harness="claude" size={14} label="Claude Code" />
+          </ButtonGroupText>
+          <Button variant="ghost" size="xs">
+            Opus · High
+            <ChevronDown data-icon="inline-end" />
           </Button>
         </ButtonGroup>
       </Row>

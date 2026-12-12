@@ -3,7 +3,9 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useMediaQuery } from "../hooks/use-media-query.js";
 import { useIsMobile } from "../hooks/use-mobile.js";
+import { isEditableTarget } from "../lib/dom.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
@@ -17,7 +19,7 @@ import {
 } from "@konvotech/sutlac-icons";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
@@ -44,26 +46,76 @@ function useSidebar() {
   return context;
 }
 
+/** The remembered state in `document.cookie`, or `null` (no cookie, no document, or `false`). */
+function readSidebarCookie(name: string | false): boolean | null {
+  if (name === false || typeof document === "undefined") return null;
+  for (const part of document.cookie.split(";")) {
+    const [key, value] = part.trim().split("=");
+    if (key === name && (value === "true" || value === "false")) return value === "true";
+  }
+  return null;
+}
+
+const subscribeToNothing = () => () => {};
+const noCookie = () => null;
+
+type SidebarProviderProps = React.ComponentProps<"div"> & {
+  /**
+   * Whether the desktop sidebar starts expanded, when nothing is remembered: a boolean (default
+   * `true`), or `{ minWidth }` to start expanded only in windows at least that many pixels wide
+   * (it follows the width until the user toggles the sidebar).
+   */
+  defaultOpen?: boolean | { minWidth: number };
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * The cookie that remembers the state for a year (default `"sidebar_state"`). The provider
+   * writes it on every toggle and, when uncontrolled, starts from it in preference to
+   * `defaultOpen`. `false` neither reads nor writes a cookie.
+   */
+  cookieName?: string | false;
+  /**
+   * The key that toggles the sidebar with ⌘ or Ctrl (default `"b"`); `false` turns the shortcut
+   * off, for apps that handle it themselves. Keys typed in a text field are always left alone.
+   */
+  keyboardShortcut?: string | boolean;
+};
+
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  cookieName = SIDEBAR_COOKIE_NAME,
+  keyboardShortcut = true,
   className,
   style,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
-  defaultOpen?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) {
+}: SidebarProviderProps) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
 
-  // This is the internal state of the sidebar.
+  // The default: a boolean, or by the window's width. The server and hydration assume a wide
+  // window; the client corrects that right after hydrating.
+  const minWidth = typeof defaultOpen === "object" ? defaultOpen.minWidth : 0;
+  const wideEnough = useMediaQuery(
+    `(min-width: ${minWidth}px)`,
+    () => window.innerWidth >= minWidth,
+  );
+  const initialOpen = typeof defaultOpen === "object" ? wideEnough : defaultOpen;
+
+  // What the cookie remembers. Read through a store so that hydration starts from the server's
+  // markup (`defaultOpen`) and a client render starts from the cookie, with no flash.
+  const remembered = React.useSyncExternalStore(
+    subscribeToNothing,
+    () => readSidebarCookie(cookieName),
+    noCookie,
+  );
+
+  // This is the internal state of the sidebar: null until it is toggled.
   // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen);
-  const open = openProp ?? _open;
+  const [_open, _setOpen] = React.useState<boolean | null>(null);
+  const open = openProp ?? _open ?? remembered ?? initialOpen;
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value;
@@ -74,9 +126,11 @@ function SidebarProvider({
       }
 
       // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+      if (cookieName !== false) {
+        document.cookie = `${cookieName}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+      }
     },
-    [setOpenProp, open],
+    [setOpenProp, open, cookieName],
   );
 
   // Helper to toggle the sidebar.
@@ -85,17 +139,26 @@ function SidebarProvider({
   }, [isMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
+  const shortcutKey =
+    keyboardShortcut === true
+      ? SIDEBAR_KEYBOARD_SHORTCUT
+      : keyboardShortcut === false
+        ? null
+        : keyboardShortcut.toLowerCase();
   React.useEffect(() => {
+    if (!shortcutKey) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        toggleSidebar();
-      }
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== shortcutKey) return;
+      if (!(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
+      // Typing: Ctrl+B moves the caret back on a Mac, and ⌘B is bold in a rich text editor.
+      if (isEditableTarget(event.target)) return;
+      event.preventDefault();
+      toggleSidebar();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [toggleSidebar]);
+  }, [toggleSidebar, shortcutKey]);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
@@ -143,6 +206,7 @@ function Sidebar({
   variant = "sidebar",
   collapsible = "offcanvas",
   className,
+  style,
   children,
   dir,
   ...props
@@ -183,11 +247,15 @@ function Sidebar({
           data-slot="sidebar"
           data-mobile="true"
           data-side={side}
-          className="bg-sidebar p-0 text-sidebar-foreground [--drawer-bleed-background:var(--color-sidebar)]"
+          className={cn(
+            "bg-sidebar p-0 text-sidebar-foreground [--drawer-bleed-background:var(--color-sidebar)]",
+            className,
+          )}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
               "--drawer-content-width": "min(var(--sidebar-width), calc(100vw - 3rem))",
+              ...style,
             } as React.CSSProperties
           }
         >
@@ -195,7 +263,18 @@ function Sidebar({
             <DrawerTitle>Sidebar</DrawerTitle>
             <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
           </DrawerHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          {/* The drawer covers the notch, the home indicator and its own edge of a landscape phone. */}
+          <div
+            data-slot="sidebar-inner"
+            className={cn(
+              "flex h-full w-full flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
+              side === "right"
+                ? "pr-[env(safe-area-inset-right,0px)]"
+                : "pl-[env(safe-area-inset-left,0px)]",
+            )}
+          >
+            {children}
+          </div>
         </DrawerContent>
       </Drawer>
     );
@@ -233,6 +312,7 @@ function Sidebar({
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
           className,
         )}
+        style={style}
         {...props}
       >
         <div
@@ -247,7 +327,12 @@ function Sidebar({
   );
 }
 
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+function SidebarTrigger({
+  className,
+  onClick,
+  children,
+  ...props
+}: React.ComponentProps<typeof Button>) {
   const { isMobile, openMobile, state, toggleSidebar } = useSidebar();
   const isOpen = isMobile ? openMobile : state === "expanded";
   const label = isOpen ? "Collapse sidebar" : "Open sidebar";
@@ -258,7 +343,8 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
-      className={cn(className)}
+      data-state={isOpen ? "open" : "closed"}
+      className={cn("relative", className)}
       aria-label={label}
       onClick={(event) => {
         onClick?.(event);
@@ -266,21 +352,23 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       }}
       {...props}
     >
-      <span className="t-icon-swap" data-state={isOpen ? "a" : "b"}>
-        <SidebarCollapseLeft
-          aria-hidden="true"
-          className="t-icon"
-          data-icon="a"
-          data-icon-state="collapse"
-        />
-        <SidebarOpenLeft
-          aria-hidden="true"
-          className="t-icon"
-          data-icon="b"
-          data-icon-state="open"
-        />
-      </span>
-      <span className="sr-only">{label}</span>
+      {children ?? (
+        <span className="t-icon-swap" data-state={isOpen ? "a" : "b"}>
+          <SidebarCollapseLeft
+            aria-hidden="true"
+            className="t-icon"
+            data-icon="a"
+            data-icon-state="collapse"
+          />
+          <SidebarOpenLeft
+            aria-hidden="true"
+            className="t-icon"
+            data-icon="b"
+            data-icon-state="open"
+          />
+        </span>
+      )}
+      <span className="sr-only">{props["aria-label"] ?? label}</span>
     </Button>
   );
 }
@@ -373,7 +461,8 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-content"
       data-sidebar="content"
       className={cn(
-        "no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        // The icon rail scrolls too (a long list of rows), without a horizontal scrollbar.
+        "no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-x-hidden",
         className,
       )}
       {...props}
@@ -483,8 +572,9 @@ const sidebarMenuButtonVariants = cva(
           "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
       size: {
-        default: "h-8 text-sm",
-        sm: "h-7 text-xs",
+        // Rows a thumb can hit on touch screens (40px), except on the icon rail.
+        default: "h-8 text-sm pointer-coarse:h-10",
+        sm: "h-7 text-xs pointer-coarse:h-9",
         lg: "h-12 text-sm group-data-[collapsible=icon]:p-0!",
       },
     },
@@ -563,7 +653,7 @@ function SidebarMenuAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground/80 ring-sidebar-ring outline-hidden transition-[background-color,color,opacity] duration-150 group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          "absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground/80 ring-sidebar-ring outline-hidden transition-[background-color,color,opacity] duration-150 group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 pointer-coarse:peer-data-[size=default]/menu-button:top-2.5 pointer-coarse:peer-data-[size=sm]/menu-button:top-2 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
           className,
@@ -579,13 +669,50 @@ function SidebarMenuAction({
   });
 }
 
-function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"div">) {
+const sidebarMenuBadgeVariants = cva("pointer-events-none absolute select-none", {
+  variants: {
+    variant: {
+      // Vertically centred on the row's button at every size, also the 40px touch rows.
+      default:
+        "right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:text-sidebar-accent-foreground pointer-coarse:peer-data-[size=default]/menu-button:top-2.5 pointer-coarse:peer-data-[size=sm]/menu-button:top-2",
+      dot: "top-1 right-1 size-2 rounded-full bg-sidebar-primary ring-2 ring-sidebar",
+    },
+    collapsed: {
+      hidden: "group-data-[collapsible=icon]:hidden",
+      // On the icon rail there is no room for a number: shrink to a dot on the icon's corner.
+      dot: "group-data-[collapsible=icon]:top-1! group-data-[collapsible=icon]:right-1 group-data-[collapsible=icon]:size-2 group-data-[collapsible=icon]:min-w-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:rounded-full group-data-[collapsible=icon]:bg-sidebar-primary group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:text-[0px] group-data-[collapsible=icon]:ring-2 group-data-[collapsible=icon]:ring-sidebar",
+      visible: "",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+});
+
+function SidebarMenuBadge({
+  className,
+  variant = "default",
+  collapsed,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** `default`: a count at the row's end. `dot`: an 8px dot on the row's top corner. */
+  variant?: "default" | "dot";
+  /**
+   * On the collapsed icon rail: `hidden` (default for a count), `dot` (the count becomes a dot)
+   * or `visible` (default for a dot).
+   */
+  collapsed?: "hidden" | "dot" | "visible";
+}) {
   return (
     <div
       data-slot="sidebar-menu-badge"
       data-sidebar="menu-badge"
+      data-variant={variant}
       className={cn(
-        "pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:text-sidebar-accent-foreground",
+        sidebarMenuBadgeVariants({
+          variant,
+          collapsed: collapsed ?? (variant === "dot" ? "visible" : "hidden"),
+        }),
         className,
       )}
       {...props}
@@ -609,7 +736,7 @@ function SidebarMenuSkeleton({
     <div
       data-slot="sidebar-menu-skeleton"
       data-sidebar="menu-skeleton"
-      className={cn("flex h-8 items-center gap-2 rounded-md px-2", className)}
+      className={cn("flex h-8 items-center gap-2 rounded-md px-2 pointer-coarse:h-10", className)}
       {...props}
     >
       {showIcon && <Skeleton className="size-4 rounded-md" data-sidebar="menu-skeleton-icon" />}
@@ -667,7 +794,7 @@ function SidebarMenuSubButton({
     props: mergeProps<"a">(
       {
         className: cn(
-          "flex h-7 w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-left text-sidebar-foreground ring-sidebar-ring outline-hidden transition-colors duration-150 group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-foreground/80",
+          "flex h-7 w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 pointer-coarse:h-9 text-left text-sidebar-foreground ring-sidebar-ring outline-hidden transition-colors duration-150 group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-foreground/80",
           className,
         ),
       },

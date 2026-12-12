@@ -11,7 +11,7 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 `@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.4.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
@@ -57,13 +57,15 @@ import { cn } from "@konvotech/sutlac/utils";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 ```
 
-accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, brand-icon, breadcrumb, bubble, button,
-button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible, combobox, command,
-context-menu, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input,
-input-group, input-otp, item, kbd, label, marker, menubar, message, message-scroller, model-picker,
-native-select, navigation-menu, pagination, popover, profile-avatar, progress, questionnaire,
-radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner,
-spinner, switch, table, tabs, textarea, toggle, toggle-group, tooltip, trace.
+accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, brand-icon, breadcrumb,
+bubble, button, button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible,
+combobox, command, context-menu, copy-value, description-list, dialog, direction, drawer,
+dropdown-menu, empty, field, hover-card, input, input-group, input-otp, item, kbd, label, marker,
+menubar, message, message-scroller, model-picker, native-select, navigation-menu, pagination,
+popover, profile-avatar, progress, questionnaire, radio-group, resizable, responsive-picker,
+scroll-area, search-field, select, separator, sheet, sidebar, skeleton, slider, sonner, spinner,
+status-glyph, switch, table, tabs, textarea, toggle, toggle-group, tooltip, trace,
+typing-indicator.
 
 `<Toaster />` takes the sonner `theme` prop (`"system"` by default) instead of reading
 next-themes, and measures its `offset` / `mobileOffset` from the safe area
@@ -75,6 +77,15 @@ that off.
 `VendorIcon` (`vendor="anthropic" | "openai" | "google" | …`): the brand's logo from
 `@konvotech/sutlac-icons/brands` in its brand colour, or in `text-foreground` when it has none or
 with `colored={false}`, and a monogram for unknown ids.
+
+0.5.0 added, all optional: the `description-list`, `copy-value`, `search-field`,
+`responsive-picker`, `typing-indicator` and `status-glyph` components; `SidebarProvider` cookie,
+`defaultOpen={{ minWidth }}` and shortcut options; `useMediaQuery`; `TabsList scrollable`;
+`DrawerContent fitSnapPoint` and `DrawerBody`; tooltips that open on tap; a five-hue chart
+palette; `ToggleGroup type="single"`; `ItemLink`; status `Badge`s with a `dot`; `SheetContent size`;
+`ResizablePanel open` / `maximized`; `QueryState loading` / `queries`; `CodeBlockContent highlight`;
+and more. See the
+[repository README](https://github.com/Konvotech/sutlac#050).
 
 0.4.0 added, all optional: `MessageScroller` follows new content when the user scrolls towards
 the end while already there, `useMessageScroller().atEnd`, and `scrollbar`, `fade`, `gap` and
