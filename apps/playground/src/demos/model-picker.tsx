@@ -194,11 +194,12 @@ function PillPicker() {
 }
 
 /**
- * A chat whose harness is fixed: one group, its mark as `triggerPrefix`. The trigger shows the
- * model only, and is still named "Agent: opencode · GPT-5 · Medium" for screen readers.
+ * A chat whose harness is fixed: `groupLocked` offers only its models, with its mark as
+ * `triggerPrefix`. The trigger shows the model only (it is still named "Agent: opencode · GPT-5 ·
+ * Medium" for screen readers); hovering or focusing it shows why the harness can't change, and the
+ * list and drawer say so under the harness.
  */
-function LockedGroupPicker() {
-  const opencode = agentGroups[1]!;
+function LockedGroupPicker({ layout }: { layout: "popover" | "drawer" }) {
   const [selection, setSelection] = React.useState<ModelPickerSelection>({
     groupId: "opencode",
     modelId: "openai/gpt-5",
@@ -207,13 +208,16 @@ function LockedGroupPicker() {
   return (
     <Row>
       <ModelPicker
-        groups={[opencode]}
+        groups={agentGroups}
         group="opencode"
+        groupLocked
+        groupLockedReason="A chat keeps the harness it started with. Start a new chat to use another one."
         value={selection.modelId}
         {...(selection.reasoningLevel ? { reasoningLevel: selection.reasoningLevel } : {})}
         variant="ghost"
         size="xs"
         className="rounded-full"
+        layout={layout}
         triggerPrefix={<HarnessIcon harness="opencode" size={14} decorative />}
         labels={{ title: "Agent", group: "Harness" }}
         onSelectionChange={async (next) => {
@@ -278,9 +282,16 @@ export function ModelPickerDemo() {
       </div>
       <div className="grid gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">
-          <code className="font-mono">triggerPrefix</code>: one group, its mark before the model
+          <code className="font-mono">groupLocked</code> with a reason and{" "}
+          <code className="font-mono">triggerPrefix</code>: the harness can't change
         </span>
-        <LockedGroupPicker />
+        <LockedGroupPicker layout="popover" />
+      </div>
+      <div className="grid gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          The locked harness in the drawer
+        </span>
+        <LockedGroupPicker layout="drawer" />
       </div>
       <div className="grid gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">

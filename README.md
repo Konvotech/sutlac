@@ -263,6 +263,25 @@ listed last.
   <Badge size="lg" variant="warm" dot>Sandbox warm</Badge>
   ```
 
+- **ModelPicker** `groupLocked` and `groupLockedReason`: the group in use can't change, so only
+  its models are offered and the other groups are not listed. The reason is shown with the
+  group's name in a tooltip on the trigger (which stays focusable and hoverable when it has
+  nothing to choose), under the group's header (with a lock) in the list, in place of the group
+  switcher in the drawer, and is the trigger's accessible description. With `triggerPrefix` this
+  replaces a separate segment with its own tooltip.
+
+  ```tsx
+  <ModelPicker
+    groups={harnessGroups}
+    group={chat.harness}
+    groupLocked
+    groupLockedReason="A chat keeps the harness it started with. Start a new chat to use another one."
+    triggerPrefix={<HarnessIcon harness={chat.harness} decorative />}
+    value={chat.model}
+    onSelectionChange={save}
+  />
+  ```
+
 ### 0.5.0
 
 Found while rebuilding golem web on 0.4.0: what the app had to work around is now in the
