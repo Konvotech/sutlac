@@ -240,6 +240,16 @@ listed last.
   that clips the line. `not-sr-only` is `position: static`, which ignores the insets. The rule is
   in `styles.css`, not `theme.css` (which holds only tokens); an app that assembles Tailwind
   itself can copy the four-line `@utility sr-only` block.
+- **`Page` without its own header.** `header={false}` renders only the body, for an app whose
+  shell already has the screen's header (and `h1`); a string `title` still names the tab.
+  `header={<AppHeader />}` puts the app's header in place of the page's. `className` styles the
+  frame. TypeScript rejects `description` and `actions` without the page's own header.
+
+  ```tsx
+  <Page header={false} title="Overview" className="p-4 md:p-6">
+    <OverviewCharts />
+  </Page>
+  ```
 
 ### 0.5.0
 

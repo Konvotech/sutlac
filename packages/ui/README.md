@@ -98,14 +98,14 @@ the end while already there, `useMessageScroller().atEnd`, and `scrollbar`, `fad
 
 Built from the components above, for app pages and forms (ported from lahmacun):
 
-| Entry                          | Exports                                                                      |
-| ------------------------------ | ---------------------------------------------------------------------------- |
-| `components/page`              | `Page` (header with title, description, actions), `EmptyState`, `QueryState` |
-| `components/error-state`       | `ErrorState` (a message and an optional Retry button)                        |
-| `components/confirm-dialog`    | `ConfirmDialog` (alert dialog; async `onConfirm`, optional `trigger`)        |
-| `components/form-field`        | `TextField`, `TextAreaField`, `FormError`                                    |
-| `components/full-page-spinner` | `FullPageSpinner`                                                            |
-| `hooks/use-document-title`     | `useDocumentTitle`, `DocumentTitleProvider`, `formatDocumentTitle`           |
+| Entry                          | Exports                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `components/page`              | `Page` (header with title, description, actions, or `header={false}`), `EmptyState`, `QueryState` |
+| `components/error-state`       | `ErrorState` (a message and an optional Retry button)                                             |
+| `components/confirm-dialog`    | `ConfirmDialog` (alert dialog; async `onConfirm`, optional `trigger`)                             |
+| `components/form-field`        | `TextField`, `TextAreaField`, `FormError`                                                         |
+| `components/full-page-spinner` | `FullPageSpinner`                                                                                 |
+| `hooks/use-document-title`     | `useDocumentTitle`, `DocumentTitleProvider`, `formatDocumentTitle`                                |
 
 `Page` names the browser tab after a string `title`. Wrap the app in
 `<DocumentTitleProvider suffix="Acme">` to get "Files · Acme"; without it the tab shows the bare
