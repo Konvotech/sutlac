@@ -89,28 +89,95 @@ type QueryLike<T> = {
   refetch?: () => unknown;
 };
 
+/** The data of each query of a tuple of queries, in the same order. */
+type QueryData<Q extends readonly QueryLike<unknown>[]> = {
+  [K in keyof Q]: Q[K] extends QueryLike<infer T> ? T : never;
+};
+
 /**
- * Renders the loading and error states of a query (TanStack Query's result fits), and the content
- * once data is there. A failed query shows `ErrorState`, with a Retry button when it has
- * `refetch`.
+ * Several queries as one, for a view built from more than one of them. There is data once every
+ * query has some: the tuple of their data, or what `merge` makes of it. Until then the result
+ * is pending while a query without data still loads, and failed with the first error otherwise.
+ * `refetch` reloads all of them.
  */
-function QueryState<T>({
-  query,
-  children,
-  loadingLabel = "Loading",
-  errorTitle = "Couldn’t load this view",
-  fallbackErrorMessage = "Something went wrong.",
-  retryLabel = "Retry",
-}: {
-  query: QueryLike<T>;
-  children: (data: T) => ReactNode;
+function mergeQueries<const Q extends readonly QueryLike<unknown>[]>(
+  queries: Q,
+): QueryLike<QueryData<Q>>;
+function mergeQueries<const Q extends readonly QueryLike<unknown>[], R>(
+  queries: Q,
+  merge: (...data: QueryData<Q>) => R,
+): QueryLike<R>;
+function mergeQueries(
+  queries: readonly QueryLike<unknown>[],
+  merge?: (...data: unknown[]) => unknown,
+): QueryLike<unknown> {
+  const refetch = () => Promise.all(queries.map((query) => query.refetch?.()));
+  if (queries.every((query) => query.data !== undefined)) {
+    const data = queries.map((query) => query.data);
+    return { data: merge ? merge(...data) : data, error: undefined, isPending: false, refetch };
+  }
+  const isPending = queries.some((query) => query.data === undefined && query.isPending);
+  const failed = queries.find((query) => query.data === undefined && Boolean(query.error));
+  return { data: undefined, error: isPending ? undefined : failed?.error, isPending, refetch };
+}
+
+type QueryStateStrings = {
   /** Screen reader text while the query is pending. */
   loadingLabel?: string;
+  /**
+   * Shown while the query is pending instead of the spinner: the view's own skeleton. The
+   * `loadingLabel` is still announced.
+   */
+  loading?: ReactNode;
   errorTitle?: ReactNode;
   /** Shown when the error is not an `Error` with a message. */
   fallbackErrorMessage?: ReactNode;
   retryLabel?: ReactNode;
+};
+
+type QueryStateProps<T> = QueryStateStrings & {
+  query: QueryLike<T>;
+  queries?: undefined;
+  children: (data: T) => ReactNode;
+};
+
+type QueriesStateProps<Q extends readonly QueryLike<unknown>[]> = QueryStateStrings & {
+  /**
+   * Several queries the view needs: it loads until each has data, fails with the first error,
+   * and Retry reloads all of them. The children get the data in the same order.
+   */
+  queries: Q;
+  query?: undefined;
+  children: (...data: QueryData<Q>) => ReactNode;
+};
+
+/**
+ * Renders the loading and error states of a query (TanStack Query's result fits), and the content
+ * once data is there. A failed query shows `ErrorState`, with a Retry button when it has
+ * `refetch`. Pass `loading` for a skeleton instead of the spinner, and `queries` instead of
+ * `query` for a view built from several.
+ */
+function QueryState<T>(props: QueryStateProps<T>): ReactNode;
+function QueryState<const Q extends readonly QueryLike<unknown>[]>(
+  props: QueriesStateProps<Q>,
+): ReactNode;
+function QueryState({
+  query: single,
+  queries,
+  children,
+  loading,
+  loadingLabel = "Loading",
+  errorTitle = "Couldn’t load this view",
+  fallbackErrorMessage = "Something went wrong.",
+  retryLabel = "Retry",
+}: QueryStateStrings & {
+  query?: QueryLike<unknown> | undefined;
+  queries?: readonly QueryLike<unknown>[] | undefined;
+  children: (...data: never[]) => ReactNode;
 }) {
+  const query: QueryLike<unknown> = queries
+    ? mergeQueries(queries)
+    : (single ?? { data: undefined, error: undefined, isPending: true });
   if (query.error) {
     const { refetch } = query;
     return (
@@ -127,6 +194,16 @@ function QueryState<T>({
     );
   }
   if (query.isPending || query.data === undefined) {
+    if (loading != null) {
+      return (
+        <>
+          <span data-slot="query-state-loading" role="status" className="sr-only">
+            {loadingLabel}
+          </span>
+          {loading}
+        </>
+      );
+    }
     return (
       <div
         data-slot="query-state-loading"
@@ -138,7 +215,8 @@ function QueryState<T>({
       </div>
     );
   }
-  return <>{children(query.data)}</>;
+  const render = children as (...data: unknown[]) => ReactNode;
+  return <>{queries ? render(...(query.data as unknown[])) : render(query.data)}</>;
 }
 
-export { EmptyState, Page, QueryState, type QueryLike };
+export { EmptyState, mergeQueries, Page, QueryState, type QueryData, type QueryLike };
