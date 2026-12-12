@@ -124,6 +124,58 @@ function CodeBlockCopyButton({
   );
 }
 
+/**
+ * Colours code: gets the text and its language, returns one node per line (or a promise of
+ * them), or `null` for a language it does not know. `highlightCode` from
+ * `@konvotech/sutlac/lib/highlighter` is one (it needs the `shiki` peer); any other
+ * highlighter that returns React nodes per line fits as well.
+ */
+type CodeBlockHighlighter = (
+  code: string,
+  language: string,
+) => readonly React.ReactNode[] | null | Promise<readonly React.ReactNode[] | null>;
+
+/** Code longer than this stays plain by default: colouring it would hold the page up. */
+const HIGHLIGHT_MAX_LENGTH = 40_000;
+
+/** `code` coloured by `highlight`, one node per line; `null` until that is ready, or when it is not wanted. */
+function useHighlightedLines(
+  code: string | null,
+  language: string | undefined,
+  highlight: CodeBlockHighlighter | undefined,
+  maxLength: number,
+): readonly React.ReactNode[] | null {
+  const [done, setDone] = React.useState<{
+    code: string;
+    language: string;
+    lines: readonly React.ReactNode[];
+  } | null>(null);
+  // The latest function, without re-running the effect for one that is created on every render.
+  const highlightRef = React.useRef(highlight);
+  React.useEffect(() => {
+    highlightRef.current = highlight;
+  });
+  const enabled = highlight !== undefined;
+
+  React.useEffect(() => {
+    const run = highlightRef.current;
+    if (!enabled || !run || !code || !language || code.length > maxLength) return;
+    let stale = false;
+    // Without colours the code is still all there, so a highlighter that fails is ignored.
+    Promise.resolve()
+      .then(() => run(code, language))
+      .then((lines) => {
+        if (!stale && lines) setDone({ code, language, lines });
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [enabled, code, language, maxLength]);
+
+  return enabled && done && done.code === code && done.language === language ? done.lines : null;
+}
+
 function CodeBlockContent({
   className,
   children,
@@ -131,17 +183,36 @@ function CodeBlockContent({
   wrap = false,
   lineNumbers = false,
   startLine = 1,
+  language,
+  highlight,
+  highlightMaxLength = HIGHLIGHT_MAX_LENGTH,
   ...props
 }: React.ComponentProps<"pre"> & {
   wrap?: boolean;
   lineNumbers?: boolean;
   startLine?: number;
+  /** The code's language, for `highlight` (and as `data-language`). */
+  language?: string | undefined;
+  /**
+   * Colours the code when the children are a string and `language` is set. The code shows
+   * plain until the highlighter answers, and stays plain when it returns `null` or fails.
+   * Pass `highlightCode` from `@konvotech/sutlac/lib/highlighter` (shiki, loaded on first use),
+   * or your own. sutlac does not import a highlighter by itself.
+   */
+  highlight?: CodeBlockHighlighter | undefined;
+  /** Code longer than this many characters is not highlighted. Default 40 000. */
+  highlightMaxLength?: number;
 }) {
+  // A trailing newline would render as an extra empty line.
+  const text = typeof children === "string" ? children.replace(/\n$/, "") : null;
+  const highlighted = useHighlightedLines(text, language, highlight, highlightMaxLength);
   return (
     <pre
       data-slot="code-block-content"
       data-wrap={wrap || undefined}
       data-numbered={lineNumbers || undefined}
+      data-language={language}
+      data-highlighted={highlighted ? "" : undefined}
       dir="ltr"
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
@@ -155,12 +226,13 @@ function CodeBlockContent({
         data-slot="code-block-code"
         className="grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
       >
-        {lineNumbers && typeof children === "string"
-          ? children
-              .replace(/\n$/, "")
-              .split("\n")
-              .map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)
-          : children}
+        {highlighted
+          ? highlighted.map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)
+          : lineNumbers && text !== null
+            ? text
+                .split("\n")
+                .map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)
+            : children}
       </code>
     </pre>
   );
@@ -224,6 +296,7 @@ function CodeBlockFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export {
+  type CodeBlockHighlighter,
   CodeBlock,
   CodeBlockHeader,
   CodeBlockTitle,
