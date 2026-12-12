@@ -42,6 +42,10 @@
   --color-destructive: var(--destructive);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning: var(--warning);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
   --color-toggle-active: var(--toggle-active);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -85,6 +89,11 @@
   /* Amber, for the Alert warning variant: --warning tints, --warning-foreground is the text. */
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.473 0.137 46.201);
+  /* Green and blue, for the Badge success and info tones: the tint and its text colour. */
+  --success: #16a34a;
+  --success-foreground: #166534;
+  --info: #2563eb;
+  --info-foreground: #1d4ed8;
   --border: #dbd8d3;
   --input: #dbd8d3;
   --ring: #8f8b85;
@@ -148,6 +157,10 @@
   --destructive: oklch(0.704 0.191 22.216);
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.879 0.169 91.605);
+  --success: #22c55e;
+  --success-foreground: #86efac;
+  --info: #3b82f6;
+  --info-foreground: #93c5fd;
   --border: #363432;
   --input: #3b3936;
   --ring: #878480;
