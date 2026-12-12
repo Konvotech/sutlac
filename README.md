@@ -176,7 +176,9 @@ of them **after** the import. Set both themes when the value should differ:
 
 Tokens: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`,
 `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`,
-`accent`, `accent-foreground`, `destructive`, `warning`, `warning-foreground`, `toggle-active` (the
+`accent`, `accent-foreground`, `destructive`, `warning`, `warning-foreground`, `success`,
+`success-foreground`, `info`, `info-foreground`, `merged`, `merged-foreground`, `warm`,
+`warm-foreground`, `toggle-active` (the
 pressed Toggle, translucent so it shows on any surface), `border`, `input`, `ring`, `chart-1` … `chart-5`,
 `radius` (the `rounded-sm` … `rounded-4xl` scale derives from it), `sidebar`, `sidebar-foreground`,
 `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`,
@@ -249,6 +251,16 @@ listed last.
   <Page header={false} title="Overview" className="p-4 md:p-6">
     <OverviewCharts />
   </Page>
+  ```
+
+- **Badge** `size="lg"` (24px, `px-2.5`, 14px icons) and `variant="merged"` (purple) and
+  `variant="warm"` (orange) on the new `--merged` / `--merged-foreground` and `--warm` /
+  `--warm-foreground` tokens, set for both themes (the text keeps 4.5:1 on its tint). The
+  default size is unchanged.
+
+  ```tsx
+  <Badge size="lg" variant="merged"><GitMerge data-icon="inline-start" />Merged</Badge>
+  <Badge size="lg" variant="warm" dot>Sandbox warm</Badge>
   ```
 
 ### 0.5.0

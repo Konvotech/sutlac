@@ -40,7 +40,7 @@ function Glyph({ status }: { status: StatusGlyphStatus }) {
     case "warm":
       // Alive but not working: a dot with a steady glow that slowly breathes.
       return (
-        <span className="relative block size-2 text-warning">
+        <span className="relative block size-2 text-warm">
           <span className="absolute -inset-0.5 animate-pulse rounded-full bg-current opacity-40 blur-[2px] motion-reduce:animate-none" />
           <span className="relative block size-full rounded-full bg-current" />
         </span>

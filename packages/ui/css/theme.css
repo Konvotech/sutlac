@@ -46,6 +46,10 @@
   --color-success: var(--success);
   --color-info-foreground: var(--info-foreground);
   --color-info: var(--info);
+  --color-merged-foreground: var(--merged-foreground);
+  --color-merged: var(--merged);
+  --color-warm-foreground: var(--warm-foreground);
+  --color-warm: var(--warm);
   --color-toggle-active: var(--toggle-active);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -94,6 +98,11 @@
   --success-foreground: #166534;
   --info: #2563eb;
   --info-foreground: #1d4ed8;
+  /* Purple and orange, for the Badge merged and warm tones. */
+  --merged: #9333ea;
+  --merged-foreground: #6b21a8;
+  --warm: #ea580c;
+  --warm-foreground: #9a3412;
   --border: #dbd8d3;
   --input: #dbd8d3;
   --ring: #8f8b85;
@@ -161,6 +170,10 @@
   --success-foreground: #86efac;
   --info: #3b82f6;
   --info-foreground: #93c5fd;
+  --merged: #a855f7;
+  --merged-foreground: #d8b4fe;
+  --warm: #f97316;
+  --warm-foreground: #fdba74;
   --border: #363432;
   --input: #3b3936;
   --ring: #878480;
