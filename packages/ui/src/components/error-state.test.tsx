@@ -29,4 +29,23 @@ describe("ErrorState", () => {
     expect(screen.getByText("Fehler")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Nochmal" })).toBeTruthy();
   });
+
+  it("has a border by default and none with bordered={false}", () => {
+    const { container, rerender } = render(<ErrorState message="No network." />);
+    const state = () => container.querySelector('[data-slot="error-state"]')!;
+    expect(state().className.split(" ")).toContain("border");
+    expect(state().getAttribute("data-size")).toBe("default");
+    rerender(<ErrorState message="No network." bordered={false} />);
+    expect(state().className.split(" ")).not.toContain("border");
+  });
+
+  it("has a compact size for panels", () => {
+    const { container } = render(<ErrorState size="sm" message="No network." retry={() => {}} />);
+    const state = container.querySelector('[data-slot="error-state"]')!;
+    expect(state.getAttribute("data-size")).toBe("sm");
+    expect(state.className.split(" ")).toEqual(
+      expect.arrayContaining(["data-[size=sm]:p-6", "data-[size=sm]:gap-3"]),
+    );
+    expect(screen.getByRole("button", { name: "Retry" }).className.split(" ")).toContain("h-8");
+  });
 });

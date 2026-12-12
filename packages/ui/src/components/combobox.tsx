@@ -6,9 +6,107 @@ import { cn } from "../lib/utils.js";
 
 import { Button } from "./button.js";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
+import { Spinner } from "./spinner.js";
 import { Check02, ChevronDown, X01 as X } from "@konvotech/sutlac-icons";
 
-const Combobox = ComboboxPrimitive.Root;
+type ComboboxProps<
+  Value,
+  Multiple extends boolean | undefined = false,
+> = ComboboxPrimitive.Root.Props<Value, Multiple> & {
+  /**
+   * Escape with the list closed clears the field (the ARIA combobox pattern, and the default).
+   * `false` keeps the value and the typed text.
+   */
+  clearOnEscape?: boolean;
+};
+
+/**
+ * Base UI's combobox root. Escape with the list closed is not stopped here: there is nothing of
+ * the combobox left to close, so the key goes on to the popover, drawer or dialog around it.
+ */
+function Combobox<Value, Multiple extends boolean | undefined = false>({
+  clearOnEscape = true,
+  onInputValueChange,
+  onValueChange,
+  ...props
+}: ComboboxProps<Value, Multiple>) {
+  type RootProps = ComboboxPrimitive.Root.Props<Value, Multiple>;
+  const handleInputValueChange: RootProps["onInputValueChange"] = (value, details) => {
+    if (details.reason === "escape-key") {
+      details.allowPropagation();
+      if (!clearOnEscape) {
+        details.cancel();
+        return;
+      }
+    }
+    onInputValueChange?.(value, details);
+  };
+  const handleValueChange: RootProps["onValueChange"] = (value, details) => {
+    if (details.reason === "escape-key") {
+      details.allowPropagation();
+      if (!clearOnEscape) {
+        details.cancel();
+        return;
+      }
+    }
+    onValueChange?.(value, details);
+  };
+  return (
+    <ComboboxPrimitive.Root
+      {...props}
+      onInputValueChange={handleInputValueChange}
+      onValueChange={handleValueChange}
+    />
+  );
+}
+
+const IMPLICIT_SUBMIT_BLOCKERS = new Set([
+  "text",
+  "search",
+  "url",
+  "tel",
+  "email",
+  "password",
+  "date",
+  "month",
+  "week",
+  "time",
+  "datetime-local",
+  "number",
+]);
+
+/**
+ * Enter in a form's only text field submits the form, also without a submit button ("implicit
+ * submission"). Base UI keeps a second, visually hidden `<input>` per combobox for validation
+ * and autofill, and with two text fields browsers no longer do that. This handler, on an element
+ * around the combobox input, submits the form in exactly that case: Enter that the combobox did
+ * not use (no highlighted item), no submit button, and no other visible text field.
+ */
+function submitFormOnEnter(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || input.getAttribute("role") !== "combobox") return;
+  const form = input.form;
+  if (!form) return;
+  let visibleTextFields = 0;
+  let hiddenTextFields = 0;
+  for (const element of form.elements) {
+    if (element instanceof HTMLButtonElement) {
+      if (element.type === "submit") return;
+    } else if (element instanceof HTMLInputElement) {
+      if (element.type === "submit" || element.type === "image") return;
+      if (!IMPLICIT_SUBMIT_BLOCKERS.has(element.type)) continue;
+      if (element.getAttribute("aria-hidden") === "true" && element.tabIndex === -1)
+        hiddenTextFields += 1;
+      else visibleTextFields += 1;
+    }
+  }
+  // With one text field in all the browser submits by itself; with several visible ones it
+  // should not submit at all.
+  if (visibleTextFields !== 1 || hiddenTextFields === 0) return;
+  form.requestSubmit();
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
@@ -31,11 +129,12 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label="Clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
     >
-      <X className="pointer-events-none" />
+      <X aria-hidden="true" className="pointer-events-none" />
     </ComboboxPrimitive.Clear>
   );
 }
@@ -46,15 +145,31 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  clearLabel = "Clear",
+  loading = false,
+  loadingLabel = "Loading",
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
   showClear?: boolean;
+  /** The clear button's accessible name. */
+  clearLabel?: string;
+  /** Shows a spinner before the trigger and clear buttons, e.g. while suggestions load. */
+  loading?: boolean;
+  /** The spinner's accessible name. */
+  loadingLabel?: string;
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup className={cn("w-auto", className)} onKeyDown={submitFormOnEnter}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
       <InputGroupAddon align="inline-end">
+        {loading && (
+          <Spinner
+            data-slot="combobox-loading"
+            aria-label={loadingLabel}
+            className="pointer-events-none size-3.5 text-muted-foreground"
+          />
+        )}
         {showTrigger && (
           <InputGroupButton
             size="icon-xs"
@@ -65,7 +180,7 @@ function ComboboxInput({
             disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {showClear && <ComboboxClear disabled={disabled} aria-label={clearLabel} />}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -189,11 +304,16 @@ function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.
 
 function ComboboxChips({
   className,
+  onKeyDown,
   ...props
 }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props) {
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        submitFormOnEnter(event);
+      }}
       className={cn(
         "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className,
@@ -250,6 +370,7 @@ function useComboboxAnchor() {
 
 export {
   Combobox,
+  ComboboxClear,
   ComboboxInput,
   ComboboxContent,
   ComboboxList,
@@ -266,3 +387,4 @@ export {
   ComboboxValue,
   useComboboxAnchor,
 };
+export type { ComboboxProps };

@@ -21,6 +21,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   );
 }
 
+type CommandProps = React.ComponentProps<typeof CommandPrimitive>;
+
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -28,6 +30,11 @@ function CommandDialog({
   className,
   showCloseButton = false,
   filter,
+  shouldFilter,
+  loop,
+  value,
+  onValueChange,
+  commandProps,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string;
@@ -35,21 +42,42 @@ function CommandDialog({
   className?: string;
   showCloseButton?: boolean;
   /** Replaces cmdk's fuzzy ranking, which also accepts letters scattered across an item. */
-  filter?: React.ComponentProps<typeof CommandPrimitive>["filter"];
+  filter?: CommandProps["filter"];
+  /**
+   * `false` turns cmdk's filtering and sorting off, for palettes that match and order their
+   * items themselves (render only the items that match).
+   */
+  shouldFilter?: CommandProps["shouldFilter"];
+  /** Arrow keys wrap around from the last item to the first. */
+  loop?: CommandProps["loop"];
+  /** The selected (highlighted) item's value, controlled. */
+  value?: CommandProps["value"];
+  onValueChange?: CommandProps["onValueChange"];
+  /** Any other prop of the inner `Command` (`vimBindings`, `disablePointerSelection`, …). */
+  commandProps?: Omit<CommandProps, "children">;
   children: React.ReactNode;
 }) {
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn("top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0", className)}
         showCloseButton={showCloseButton}
         instant
       >
-        <Command label={title} filter={filter}>
+        {/* Inside the popup, so the page has no stray "Command Palette" text while it is closed. */}
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <Command
+          label={title}
+          filter={filter}
+          shouldFilter={shouldFilter}
+          loop={loop}
+          value={value}
+          onValueChange={onValueChange}
+          {...commandProps}
+        >
           {children}
         </Command>
       </DialogContent>

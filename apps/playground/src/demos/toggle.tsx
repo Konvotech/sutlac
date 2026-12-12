@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Bold01, Italics01, Star01, Underline01 } from "@konvotech/sutlac-icons";
 import { Button } from "@konvotech/sutlac/components/button";
 import {
@@ -80,9 +81,35 @@ function Surfaces() {
   );
 }
 
+type Range = "day" | "week" | "month";
+
+/** type="single": one value (typed), and one item always stays pressed. */
+function SingleSelect() {
+  const [range, setRange] = React.useState<Range>("week");
+  return (
+    <Row>
+      <ToggleGroup<Range>
+        type="single"
+        variant="pill"
+        size="sm"
+        spacing={1.5}
+        aria-label="Range"
+        value={range}
+        onValueChange={setRange}
+      >
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+      </ToggleGroup>
+      <span className="text-sm text-muted-foreground">range: {range}</span>
+    </Row>
+  );
+}
+
 export function ToggleGroupDemo() {
   return (
     <div className="grid gap-4">
+      <SingleSelect />
       <Row>
         <Formatting />
         <Plain />
@@ -113,6 +140,17 @@ export function ToggleDemo() {
       <Toggle aria-label="Starred (plain)" defaultPressed>
         <Star01 />
         Starred
+      </Toggle>
+      {/* Toolbars: ghost shows the state by its colour only; pill fills when pressed. */}
+      <Toggle variant="ghost" size="sm" defaultPressed>
+        <Star01 />
+        Ghost
+      </Toggle>
+      <Toggle variant="pill" size="sm" defaultPressed>
+        Pill
+      </Toggle>
+      <Toggle variant="pill" size="sm">
+        Pill
       </Toggle>
     </Row>
   );

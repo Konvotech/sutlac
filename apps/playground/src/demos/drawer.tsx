@@ -1,6 +1,7 @@
 import { Button } from "@konvotech/sutlac/components/button";
 import {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -36,6 +37,26 @@ export function DrawerDemo() {
           </DrawerContent>
         </Drawer>
       ))}
+      {/* Snap points: the body scrolls within the visible part, the footer stays on screen. */}
+      <Drawer snapPoints={[0.5, 0.95]} showSwipeHandle>
+        <DrawerTrigger render={<Button variant="outline" />}>Snap points</DrawerTrigger>
+        <DrawerContent fitSnapPoint>
+          <DrawerHeader>
+            <DrawerTitle>Changed files</DrawerTitle>
+            <DrawerDescription>Drag up for more room.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            {Array.from({ length: 24 }, (_, index) => (
+              <div key={index} className="rounded-md bg-muted px-3 py-2 text-sm">
+                src/file-{index + 1}.ts
+              </div>
+            ))}
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button />}>Done</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Row>
   );
 }

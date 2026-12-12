@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import * as stratis from "../index.js";
 import { iconMetadata, iconNames } from "../metadata.js";
 import * as brands from "./index.js";
-import { brandIcons, harnessBrandIcons, vendorBrandIcons } from "./index.js";
+import { brandIcons, harnessBrandIcons, serviceBrandIcons, vendorBrandIcons } from "./index.js";
 
 // Paths, not URLs: under jsdom, URL is jsdom's class, which node:fs does not accept.
 const brandsDirectory = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +31,7 @@ const VENDORS = [
   "MetaIcon",
   "QwenIcon",
 ];
+const SERVICES = ["GitHubIcon"];
 const LICENSES = ["MIT", "CC0-1.0", "LicenseRef-Konvotech"];
 
 const brandFiles = readdirSync(brandsDirectory)
@@ -44,10 +45,11 @@ function fills(svg: SVGSVGElement): string[] {
 }
 
 describe("brand icons", () => {
-  it("exports the harness and vendor logos", () => {
+  it("exports the harness, vendor and service logos", () => {
     expect(harnessBrandIcons.map((icon) => icon.displayName)).toEqual(HARNESSES);
     expect(vendorBrandIcons.map((icon) => icon.displayName)).toEqual(VENDORS);
-    expect(brandIcons).toEqual([...harnessBrandIcons, ...vendorBrandIcons]);
+    expect(serviceBrandIcons.map((icon) => icon.displayName)).toEqual(SERVICES);
+    expect(brandIcons).toEqual([...harnessBrandIcons, ...vendorBrandIcons, ...serviceBrandIcons]);
     for (const icon of brandIcons) {
       expect(brands[icon.displayName as keyof typeof brands], icon.displayName).toBe(icon);
     }

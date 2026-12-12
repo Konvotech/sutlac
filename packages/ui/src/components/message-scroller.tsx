@@ -18,14 +18,33 @@ const MessageScrollerSettingsContext = React.createContext<{ autoScroll: boolean
   autoScroll: false,
 });
 
+type MessageScrollerProviderProps = Omit<
+  React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
+  "defaultScrollPosition"
+> & {
+  /**
+   * Where the scroller is when its first items come in. `end` (default): at the latest message,
+   * as a chat opens. `start`: at the first item, for a transcript that is read from the top (a
+   * finished run, a log); with `autoScroll` it starts following once the reader reaches the
+   * end. `last-anchor`: the last `scrollAnchor` item at the top, when what follows it does not
+   * fit the viewport.
+   */
+  defaultScrollPosition?: "start" | "end" | "last-anchor";
+};
+
 function MessageScrollerProvider({
   autoScroll = false,
+  defaultScrollPosition = "end",
   ...props
-}: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>) {
+}: MessageScrollerProviderProps) {
   const settings = React.useMemo(() => ({ autoScroll }), [autoScroll]);
   return (
     <MessageScrollerSettingsContext.Provider value={settings}>
-      <MessageScrollerPrimitive.Provider autoScroll={autoScroll} {...props} />
+      <MessageScrollerPrimitive.Provider
+        autoScroll={autoScroll}
+        defaultScrollPosition={defaultScrollPosition}
+        {...props}
+      />
     </MessageScrollerSettingsContext.Provider>
   );
 }

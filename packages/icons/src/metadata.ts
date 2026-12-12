@@ -513,6 +513,7 @@ export const iconNames = [
   "InfoSquare02ContainedFilled",
   "Intersect",
   "Iphone02",
+  "IssueOpen",
   "Italics01",
   "Italics02",
   "Key01",
@@ -4920,6 +4921,14 @@ export const iconMetadata = [
     origin: "stratis",
   },
   {
+    name: "IssueOpen",
+    sourceName: "issue-open",
+    figmaNodeId: null,
+    category: "general",
+    sourceHash: "50310d3709c46f80b7ba5bdebade4684ad072a4957c1e6aacc21c06b31d69593",
+    origin: "extra",
+  },
+  {
     name: "Italics01",
     sourceName: "italics01",
     figmaNodeId: null,
@@ -7957,6 +7966,7 @@ export const iconMetadata = [
 export const iconAliases = {
   DotsHorizontal: "DotHorizontal",
   FilterLines: "Filter",
+  IssueClosed: "CheckContained",
   ListBullet: "List",
   PanelLeft: "LayoutLeft",
   RefreshCw: "ArrowRotateRight01",

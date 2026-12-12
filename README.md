@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.4.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.4.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.0`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.4.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.0"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.4.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.0"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.4.0` → `#ui-v0.5.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.5.0` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -64,18 +64,18 @@ without `git`.
 
 Optional peers, only needed for the components that use them:
 
-| Peer                         | Needed by                                                              |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `cmdk`                       | `command`, `model-picker`                                              |
-| `recharts`                   | `chart`                                                                |
-| `@outpacelabs/avatars`       | `profile-avatar`                                                       |
-| `@shadcn/react`              | `message-scroller`, `questionnaire` (0.3 or later)                     |
-| `react-day-picker`           | `calendar`                                                             |
-| `embla-carousel-react`       | `carousel`                                                             |
-| `input-otp`                  | `input-otp`                                                            |
-| `react-resizable-panels`     | `resizable`                                                            |
-| `shiki`                      | `code-block` (through `hooks/use-highlighted-code`, `lib/highlighter`) |
-| `@fontsource-variable/inter` | `@konvotech/sutlac/fonts/inter.css`                                    |
+| Peer                         | Needed by                                                          |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `cmdk`                       | `command`, `model-picker`                                          |
+| `recharts`                   | `chart`                                                            |
+| `@outpacelabs/avatars`       | `profile-avatar`                                                   |
+| `@shadcn/react`              | `message-scroller`, `questionnaire` (0.3 or later)                 |
+| `react-day-picker`           | `calendar`                                                         |
+| `embla-carousel-react`       | `carousel`                                                         |
+| `input-otp`                  | `input-otp`                                                        |
+| `react-resizable-panels`     | `resizable`                                                        |
+| `shiki`                      | `hooks/use-highlighted-code`, `lib/highlighter` (for `code-block`) |
+| `@fontsource-variable/inter` | `@konvotech/sutlac/fonts/inter.css`                                |
 
 `sonner` is a required peer (not a dependency) so the app's `toast()` and the package's
 `<Toaster />` share one copy of sonner's toast store.
@@ -220,8 +220,110 @@ The components are baklava's, with only these changes:
 
 ## Additions to the components
 
-Generic features added for the apps (golem web first); every one is optional and the 0.3 APIs keep
-working.
+Generic features added for the apps (golem web first); every one is optional and the earlier APIs
+keep working.
+
+### 0.5.0
+
+Found while rebuilding golem web on 0.4.0: what the app had to work around is now in the
+components. New components:
+
+```tsx
+// Labelled facts as a <dl>: rows (default) or layout="stacked"; variant="card" for a card with rules.
+<DescriptionList variant="card">
+  <DescriptionItem>
+    <DescriptionTerm>Branch</DescriptionTerm>
+    <DescriptionDetails>
+      {/* A value that copies itself on click, with a toast and a check mark. */}
+      <CopyValue value={branch} label="Copy branch name" copiedMessage="Branch name copied" />
+    </DescriptionDetails>
+  </DescriptionItem>
+</DescriptionList>
+
+// A search landmark: icon, text, a clear button while there is text. Enter calls onSubmit.
+<SearchField value={query} onValueChange={setQuery} onSubmit={search} placeholder="Search runs…" />
+
+// A Popover next to its trigger; a bottom Drawer with a Done button on phones.
+<ResponsivePicker trigger={<Button variant="outline">Branch</Button>} title="Base branch"
+  description="The branch the run starts from." doneLabel={false}>
+  {options}
+</ResponsivePicker>
+
+<TypingIndicator label="The assistant is writing" />   {/* three soft dots, a status */}
+<StatusGlyph status="running" />   {/* running, failed, done, cancelled, idle, unread, warm */}
+```
+
+- **Sidebar.** `SidebarProvider` reads its cookie itself (`cookieName`, default `sidebar_state`;
+  `false` for none), takes `defaultOpen={{ minWidth: 1024 }}` (open from that width up, until the
+  user chooses) and `keyboardShortcut` (`"b"` by default, another key, or `false`); the shortcut
+  no longer fires while typing in a field. `SidebarTrigger` renders its `children` as the icon.
+  On phones the drawer gets `className`/`style` and pads itself for the safe area, and rows are
+  40px tall on touch screens. `SidebarMenuBadge` has `variant="dot"` and
+  `collapsed="hidden" | "dot" | "visible"` for the icon rail.
+- **Hooks.** `useMediaQuery(query, fallback?)` in `hooks/use-media-query`; `useIsMobile` is built
+  on it, so it is right on the first client render and safe on the server.
+  `isEditableTarget(target)` in `lib/dom`.
+- **CommandDialog** passes `shouldFilter`, `loop`, `value`, `onValueChange` and `commandProps` to
+  its `Command`, so a palette can filter on the server.
+- **Combobox.** `clearOnEscape={false}` lets Escape close the dialog around a closed combobox
+  instead of clearing its value; `ComboboxInput` has `loading` (a spinner), `clearLabel`, and
+  Enter submits the form around it; `ComboboxClear` is exported.
+- **Button.** A `Button` rendered as a link (`nativeButton={false}` with `render={<a />}` or a
+  router link) keeps the link role. `size="inline"` has no box, for `variant="link"` in running
+  text. An `aria-disabled` button looks disabled.
+- **Tabs.** `orientation="vertical"` reaches Base UI, so the arrow keys follow it.
+  `<TabsList scrollable>` scrolls sideways instead of wrapping or overflowing.
+- **Drawer.** `<DrawerContent fitSnapPoint>` keeps the content above the fold at every snap point
+  (the footer stays visible, the body scrolls); `DrawerBody` is the scrolling middle;
+  `DrawerFooter` pads for the home indicator; `useDrawer()` is exported.
+- **Brand icons and markers.** `HarnessIcon` / `VendorIcon` announce `label`; `decorative` hides
+  one next to a visible name. `MarkerIcon label="Open issue"` is an image with that name, and
+  decoration without it.
+- **Tooltip** opens on a tap on touch screens where the trigger does nothing else (a disabled
+  button, a plain icon or text): `openOnTap` is `"auto"` (default), `true` or `false`, on
+  `Tooltip` or `TooltipProvider`. For a disabled button, use
+  `<TooltipTrigger render={<Button disabled focusableWhenDisabled />}>`.
+- **Chart palette.** `--chart-1` to `--chart-5` are five distinct hues (blue, orange, teal,
+  violet, pink) chosen to stay apart for colour-blind readers and to have 3:1 contrast on the
+  card, in both themes, instead of an amber ramp.
+- **ToggleGroup** `type="single"`: one value, always one item pressed, typed by the items
+  (`value: Size`, `onValueChange(size: Size)`). **Toggle** `variant="ghost" | "pill"`.
+- **Item.** `ItemGroup` spacing is `--item-group-gap` (`className="[--item-group-gap:--spacing(1)]"`);
+  `ItemTitle` / `ItemDescription` take `clamp={false}`; `ItemLink` makes the whole row its link
+  target while `ItemActions` stay clickable.
+- **Badge** `variant="success" | "warning" | "info"` on the new `--success` and `--info` tokens,
+  and `dot` (`true` or `"pulse"`) for a status dot.
+- **Alert.** `<AlertAction placement="below">` puts the action in the flow under the text;
+  `AlertTitle render={<h3 />}`.
+- **Empty** `size="sm"`; **ErrorState** `bordered={false}` and `size="sm"`.
+- **Sheet.** `<SheetContent size="sm" | "md" | "lg" | "xl" | "full">`, and `SheetCloseButton` to
+  place the close button yourself (with `showCloseButton={false}`).
+- **Progress** `tone="success" | "warning" | "destructive" | "muted"`, `indicatorClassName`,
+  `trackClassName`.
+- **ConfirmDialog.** `onConfirm` that returns (or resolves to) `false` keeps the dialog open
+  without throwing.
+- **ModelPicker.** `triggerPrefix` (a mark before the model's icon), `openRequest` also opens a
+  picker with one choice, and the trigger's accessible name always names the group.
+- **ButtonGroup.** `<ButtonGroupSeparator variant="primary" />` between two filled buttons makes
+  a split button; `<ButtonGroupText variant="ghost">` has no border or fill.
+- **Bubble** `variant="pending"` (dashed), **Marker** `variant="card"`, **Trace** `size="sm"`.
+- **MessageScroller.** `<MessageScrollerProvider defaultScrollPosition="start">` opens at the
+  first item.
+- **Resizable.** `<ResizablePanel open={open} onOpenChange={setOpen}>` is a collapsible panel a
+  button controls (it reopens at its last size, or `defaultSize`); `maximized` lays a panel over
+  its group while the others keep their state.
+- **QueryState** takes `loading` (a skeleton instead of the spinner) and `queries` (several
+  queries, their data in order); `mergeQueries` does the same outside it.
+- **CodeBlock.** `<CodeBlockContent language="ts" highlight={highlightCode}>` colours a string of
+  code with any function that returns a node per line; `highlightCode` from `lib/highlighter` is
+  one. sutlac imports no highlighter by itself.
+- **Icons.** `GitHubIcon` in `@konvotech/sutlac-icons/brands`; `IssueOpen` and `IssueClosed`.
+
+Changes an app may notice when it upgrades: the chart colours; the group in `ModelPicker`'s
+accessible name; `Tabs` orientation styles are on the list and triggers themselves
+(`data-vertical:` instead of `group-data-vertical/tabs:` in overrides); a brand icon with a
+`label` is announced (pass `decorative` next to a visible name); `Sidebar`'s `className` now also
+reaches the phone drawer; Escape in a closed `Combobox` also reaches a dialog around it.
 
 ### MessageScroller (0.4.0)
 

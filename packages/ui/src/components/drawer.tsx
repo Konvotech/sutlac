@@ -90,7 +90,20 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<"div">)
   );
 }
 
-function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.Props) {
+function DrawerContent({
+  className,
+  children,
+  fitSnapPoint = false,
+  ...props
+}: DrawerPrimitive.Popup.Props & {
+  /**
+   * With `snapPoints`: end the content at the edge of the screen instead of at the end of the
+   * full-height drawer. A drawer resting on a lower snap point is pushed partly off screen (by
+   * `--drawer-snap-point-offset`, which every child can read); this pads that part away, so a
+   * `DrawerBody` scrolls within what is visible and a `DrawerFooter` stays on screen.
+   */
+  fitSnapPoint?: boolean;
+}) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer();
   const swipeAxis = swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
 
@@ -106,6 +119,7 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
           data-slot="drawer-popup"
           data-swipe-axis={swipeAxis}
           data-snap-points={hasSnapPoints ? "" : undefined}
+          data-fit-snap-point={fitSnapPoint && hasSnapPoints ? "" : undefined}
           className={cn(
             // Base.
             "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b",
@@ -131,6 +145,10 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
             "data-[swipe-direction=left]:left-0 data-[swipe-direction=left]:origin-left data-[swipe-direction=left]:[--closed-transform:translate3d(calc(-100%-var(--drawer-inset,0px)-2px),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
             // Direction: right.
             "data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:origin-right data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
+            // Fit to the visible snap point: the padding follows the snap, not the finger.
+            fitSnapPoint &&
+              hasSnapPoints &&
+              "transition-[transform,height,opacity,filter,padding] data-[swipe-direction=down]:pb-(--drawer-snap-point-offset,0px) data-[swipe-direction=up]:pt-[calc(var(--drawer-snap-point-offset,0px)*-1)]",
             className,
           )}
           {...props}
@@ -163,11 +181,32 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * The scrolling part of a drawer, between the header and the footer. As the last child of a
+ * bottom drawer it keeps clear of the home indicator.
+ */
+function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="drawer-body"
+      className={cn(
+        "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 group-data-[swipe-direction=down]/drawer-popup:last:pb-[max(--spacing(4),env(safe-area-inset-bottom,0px))]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
+      className={cn(
+        // A bottom drawer's footer sits on the home indicator: at least the safe area below it.
+        "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0 group-data-[swipe-direction=down]/drawer-popup:pb-[max(--spacing(4),env(safe-area-inset-bottom,0px))]",
+        className,
+      )}
       {...props}
     />
   );
@@ -201,8 +240,10 @@ export {
   DrawerTrigger,
   DrawerClose,
   DrawerContent,
+  DrawerBody,
   DrawerHeader,
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  useDrawer,
 };

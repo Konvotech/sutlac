@@ -10,9 +10,9 @@ import {
   TraceTitle,
 } from "@konvotech/sutlac/components/trace";
 
-export function TraceDemo() {
+function Steps({ size }: { size?: "sm" }) {
   return (
-    <Trace className="max-w-md">
+    <Trace className="max-w-md" {...(size ? { size } : {})}>
       <TraceLine>
         <TraceIcon>
           <Search01 />
@@ -51,5 +51,20 @@ export function TraceDemo() {
         <TraceTitle>Running the build</TraceTitle>
       </TraceLine>
     </Trace>
+  );
+}
+
+export function TraceDemo() {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <Steps />
+      <div className="grid content-start gap-2">
+        <p className="text-sm">
+          The agent's prose is at the usual size; with <code className="font-mono">size="sm"</code>{" "}
+          its steps are a size under it.
+        </p>
+        <Steps size="sm" />
+      </div>
+    </div>
   );
 }

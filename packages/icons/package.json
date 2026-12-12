@@ -1,7 +1,7 @@
 {
   "name": "@konvotech/sutlac-icons",
-  "version": "0.4.0",
-  "description": "Typed React icon components generated from the Stratis UI Icons set, plus brand logos for agent harnesses and model vendors.",
+  "version": "0.5.0",
+  "description": "Typed React icon components generated from the Stratis UI Icons set, plus brand logos for agent harnesses, model vendors and services.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",

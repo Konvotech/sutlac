@@ -1,21 +1,14 @@
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
-  AlertTriangle,
-  Bold01,
   FileAttach01,
   Folder,
   Home01,
   Inbox01,
-  InformationCircleContained,
-  Italics01,
-  Mail01,
-  Plus01,
+  Menu01,
   Search01,
-  Settings,
   Star01,
   Trash01,
-  Underline01,
   X01 as X,
 } from "@konvotech/sutlac-icons";
 import {
@@ -29,7 +22,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@konvotech/sutlac/components/alert-dialog";
-import { Alert, AlertDescription, AlertTitle } from "@konvotech/sutlac/components/alert";
 import {
   Attachment,
   AttachmentAction,
@@ -66,16 +58,6 @@ import {
   CollapsibleTrigger,
 } from "@konvotech/sutlac/components/collapsible";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut,
-} from "@konvotech/sutlac/components/command";
-import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -105,14 +87,6 @@ import {
   DropdownMenuTrigger,
 } from "@konvotech/sutlac/components/dropdown-menu";
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@konvotech/sutlac/components/empty";
-import {
   Field,
   FieldDescription,
   FieldGroup,
@@ -128,7 +102,6 @@ import {
 } from "@konvotech/sutlac/components/input-group";
 import { Input } from "@konvotech/sutlac/components/input";
 import { Label } from "@konvotech/sutlac/components/label";
-import { Marker, MarkerContent, MarkerIcon } from "@konvotech/sutlac/components/marker";
 import {
   Message,
   MessageContent,
@@ -145,7 +118,6 @@ import {
   PopoverTrigger,
 } from "@konvotech/sutlac/components/popover";
 import { ProfileAvatar } from "@konvotech/sutlac/components/profile-avatar";
-import { Progress, ProgressLabel, ProgressValue } from "@konvotech/sutlac/components/progress";
 import { ScrollArea } from "@konvotech/sutlac/components/scroll-area";
 import {
   Select,
@@ -155,14 +127,6 @@ import {
   SelectValue,
 } from "@konvotech/sutlac/components/select";
 import { Separator } from "@konvotech/sutlac/components/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@konvotech/sutlac/components/sheet";
 import {
   Sidebar,
   SidebarContent,
@@ -191,9 +155,7 @@ import {
   TableHeader,
   TableRow,
 } from "@konvotech/sutlac/components/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@konvotech/sutlac/components/tabs";
 import { Textarea } from "@konvotech/sutlac/components/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@konvotech/sutlac/components/tooltip";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 import { Row } from "./demos/row.js";
 import { AccordionDemo } from "./demos/accordion.js";
@@ -230,6 +192,22 @@ import { ResizableDemo } from "./demos/resizable.js";
 import { SliderDemo } from "./demos/slider.js";
 import { ToggleDemo, ToggleGroupDemo } from "./demos/toggle.js";
 import { TraceDemo } from "./demos/trace.js";
+import { ButtonDemo } from "./demos/button.js";
+import { TabsDemo } from "./demos/tabs.js";
+import { TooltipDemo } from "./demos/tooltip.js";
+import { CommandDemo } from "./demos/command.js";
+import { MarkerDemo } from "./demos/marker.js";
+import { BadgeDemo } from "./demos/badge.js";
+import { AlertDemo } from "./demos/alert.js";
+import { EmptyDemo } from "./demos/empty.js";
+import { SheetDemo } from "./demos/sheet.js";
+import { ProgressDemo } from "./demos/progress.js";
+import { DescriptionListDemo } from "./demos/description-list.js";
+import { CopyValueDemo } from "./demos/copy-value.js";
+import { SearchFieldDemo } from "./demos/search-field.js";
+import { ResponsivePickerDemo } from "./demos/responsive-picker.js";
+import { TypingIndicatorDemo } from "./demos/typing-indicator.js";
+import { StatusGlyphDemo } from "./demos/status-glyph.js";
 
 function AlertDialogDemo() {
   return (
@@ -250,30 +228,6 @@ function AlertDialogDemo() {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-function AlertDemo() {
-  return (
-    <div className="grid gap-3">
-      <Alert>
-        <InformationCircleContained />
-        <AlertTitle>Heads up</AlertTitle>
-        <AlertDescription>Tokens can be overridden after importing the theme.</AlertDescription>
-      </Alert>
-      <Alert variant="warning">
-        <AlertTriangle />
-        <AlertTitle>Sandbox expires in 10 minutes</AlertTitle>
-        <AlertDescription>
-          Push your branch or extend the sandbox to keep your work.
-        </AlertDescription>
-      </Alert>
-      <Alert variant="destructive">
-        <AlertTriangle />
-        <AlertTitle>Build failed</AlertTitle>
-        <AlertDescription>Check the logs for details.</AlertDescription>
-      </Alert>
-    </div>
   );
 }
 
@@ -307,17 +261,6 @@ function AttachmentDemo() {
   );
 }
 
-function BadgeDemo() {
-  return (
-    <Row>
-      <Badge>Default</Badge>
-      <Badge variant="secondary">Secondary</Badge>
-      <Badge variant="outline">Outline</Badge>
-      <Badge variant="destructive">Destructive</Badge>
-    </Row>
-  );
-}
-
 function BubbleDemo() {
   return (
     <BubbleGroup>
@@ -327,34 +270,11 @@ function BubbleDemo() {
       <Bubble variant="secondary" align="end" className="self-end">
         <BubbleContent>Sure, here are the three decisions we made.</BubbleContent>
       </Bubble>
+      {/* Not picked up yet: a queued message, a prompt waiting for its run. */}
+      <Bubble variant="pending" align="end" className="self-end">
+        <BubbleContent>Also list who owns each of them.</BubbleContent>
+      </Bubble>
     </BubbleGroup>
-  );
-}
-
-function ButtonDemo() {
-  return (
-    <div className="grid gap-3">
-      <Row>
-        <Button>Default</Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
-        <Button variant="ghost">Ghost</Button>
-        <Button variant="destructive">Destructive</Button>
-        <Button variant="link">Link</Button>
-      </Row>
-      <Row>
-        <Button size="xs">Extra small</Button>
-        <Button size="sm">Small</Button>
-        <Button size="lg">Large</Button>
-        <Button size="icon" aria-label="Add">
-          <Plus01 />
-        </Button>
-        <Button disabled>
-          <Spinner />
-          Saving
-        </Button>
-      </Row>
-    </div>
   );
 }
 
@@ -385,21 +305,32 @@ const chartData = [
 ];
 const chartConfig = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
-  mobile: { label: "Mobile", color: "var(--chart-3)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
 function ChartDemo() {
   return (
-    <ChartContainer config={chartConfig} className="h-56 w-full">
-      <BarChart accessibilityLayer data={chartData}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-        <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-      </BarChart>
-    </ChartContainer>
+    <div className="grid grid-cols-1 gap-4">
+      {/* The categorical palette, in order: each at least 3:1 on the page and the card. */}
+      <Row>
+        {[1, 2, 3, 4, 5].map((slot) => (
+          <span key={slot} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-4 rounded-sm" style={{ background: `var(--chart-${slot})` }} />
+            chart-{slot}
+          </span>
+        ))}
+      </Row>
+      <ChartContainer config={chartConfig} className="h-56 w-full">
+        <BarChart accessibilityLayer data={chartData}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
+          <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
+        </BarChart>
+      </ChartContainer>
+    </div>
   );
 }
 
@@ -413,35 +344,6 @@ function CollapsibleDemo() {
         Collapsible content built on Base UI.
       </CollapsibleContent>
     </Collapsible>
-  );
-}
-
-function CommandDemo() {
-  return (
-    <Command className="max-w-sm rounded-lg border">
-      <CommandInput placeholder="Type a command or search…" />
-      <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>
-            <Mail01 />
-            Inbox
-          </CommandItem>
-          <CommandItem>
-            <Folder />
-            Projects
-          </CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            <Settings />
-            Preferences
-            <CommandShortcut>⌘,</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>
   );
 }
 
@@ -488,6 +390,7 @@ function DialogDemo() {
 
 function DropdownMenuDemo() {
   const [showStatus, setShowStatus] = React.useState(true);
+  const [compact, setCompact] = React.useState(false);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
@@ -501,30 +404,17 @@ function DropdownMenuDemo() {
           <DropdownMenuItem>Billing</DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {/* A checkbox item keeps the menu open; with closeOnClick it closes like a plain item. */}
         <DropdownMenuCheckboxItem checked={showStatus} onCheckedChange={setShowStatus}>
           Show status bar
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={compact} onCheckedChange={setCompact} closeOnClick>
+          Compact rows (closes)
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-function EmptyDemo() {
-  return (
-    <Empty className="border border-dashed">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Inbox01 />
-        </EmptyMedia>
-        <EmptyTitle>No messages</EmptyTitle>
-        <EmptyDescription>New messages will show up here.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button size="sm">Compose</Button>
-      </EmptyContent>
-    </Empty>
   );
 }
 
@@ -580,22 +470,6 @@ function LabelDemo() {
   );
 }
 
-function MarkerDemo() {
-  return (
-    <div className="grid gap-3">
-      <Marker>
-        <MarkerIcon>
-          <Star01 />
-        </MarkerIcon>
-        <MarkerContent>Pinned by the team</MarkerContent>
-      </Marker>
-      <Marker variant="separator">
-        <MarkerContent>Today</MarkerContent>
-      </Marker>
-    </div>
-  );
-}
-
 function MessageDemo() {
   return (
     <MessageGroup>
@@ -634,26 +508,6 @@ function ProfileAvatarDemo() {
       <ProfileAvatar label="Grace Hopper" size={32} />
       <ProfileAvatar size={24} />
     </Row>
-  );
-}
-
-function ProgressDemo() {
-  const [value, setValue] = React.useState(35);
-  return (
-    <div className="grid max-w-sm gap-3">
-      <Progress value={value}>
-        <ProgressLabel>Upload</ProgressLabel>
-        <ProgressValue />
-      </Progress>
-      <Button
-        size="sm"
-        variant="outline"
-        className="w-fit"
-        onClick={() => setValue((v) => (v + 20) % 120)}
-      >
-        Advance
-      </Button>
-    </div>
   );
 }
 
@@ -708,27 +562,16 @@ function SeparatorDemo() {
   );
 }
 
-function SheetDemo() {
-  return (
-    <Sheet>
-      <SheetTrigger render={<Button variant="outline" />}>Open sheet</SheetTrigger>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>Settings</SheetTitle>
-          <SheetDescription>Adjust your workspace preferences.</SheetDescription>
-        </SheetHeader>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 function SidebarDemo() {
   const isMobile = useIsMobile();
   return (
     <div className="h-80 overflow-hidden rounded-lg border [transform:translateZ(0)]">
-      <SidebarProvider className="min-h-full">
-        <Sidebar collapsible="icon" className="absolute h-full">
-          <SidebarHeader className="px-3 py-2 text-sm font-semibold">Workspace</SidebarHeader>
+      {/* Expanded from 1024px unless the sidebar_state cookie says otherwise; ⌘B / Ctrl+B toggles. */}
+      <SidebarProvider className="min-h-full" defaultOpen={{ minWidth: 1024 }}>
+        <Sidebar collapsible="icon" className="md:absolute md:h-full">
+          <SidebarHeader className="px-3 py-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+            Workspace
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -741,31 +584,59 @@ function SidebarDemo() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Inbox">
+                    <SidebarMenuButton tooltip="Inbox (4 unread)">
                       <Inbox01 />
                       <span>Inbox</span>
                     </SidebarMenuButton>
-                    <SidebarMenuBadge>4</SidebarMenuBadge>
+                    <SidebarMenuBadge collapsed="dot">4</SidebarMenuBadge>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Trash">
-                      <Trash01 />
-                      <span>Trash</span>
+                    <SidebarMenuButton tooltip="Starred">
+                      <Star01 />
+                      <span>Starred</span>
                     </SidebarMenuButton>
+                    <SidebarMenuBadge variant="dot" />
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" tooltip="Projects">
+                      <Folder />
+                      <span>Projects (lg row)</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge>12</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                  {["Drafts", "Sent", "Archive", "Spam", "Trash"].map((label) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton tooltip={label}>
+                        <Trash01 />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
         </Sidebar>
-        <SidebarInset className="p-3">
+        <SidebarInset className="gap-3 p-3">
           <Row>
             <SidebarTrigger />
+            <SidebarTrigger aria-label="Menu, 4 unread" variant="outline">
+              <Menu01 aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="absolute top-1 right-1 size-2 rounded-full bg-primary ring-2 ring-background"
+              />
+            </SidebarTrigger>
             <span className="text-sm text-muted-foreground">
               useIsMobile(): {String(isMobile)}
               {isMobile ? " · a Drawer: swipe it left to close" : ""}
             </span>
           </Row>
+          <Input aria-label="Shortcut test" placeholder="Ctrl+B here does not toggle the sidebar" />
+          <p className="text-xs text-muted-foreground">
+            Rows are 40px on touch screens. The second trigger has custom children (icon and dot).
+            The rail scrolls, and the Inbox count becomes a dot on it.
+          </p>
         </SidebarInset>
       </SidebarProvider>
     </div>
@@ -847,34 +718,8 @@ function TableDemo() {
   );
 }
 
-function TabsDemo() {
-  return (
-    <Tabs defaultValue="account" className="max-w-sm">
-      <TabsList>
-        <TabsTrigger value="account">Account</TabsTrigger>
-        <TabsTrigger value="password">Password</TabsTrigger>
-      </TabsList>
-      <TabsContent value="account" className="text-sm">
-        Manage your account.
-      </TabsContent>
-      <TabsContent value="password" className="text-sm">
-        Change your password.
-      </TabsContent>
-    </Tabs>
-  );
-}
-
 function TextareaDemo() {
   return <Textarea className="max-w-sm" placeholder="Write a message…" />;
-}
-
-function TooltipDemo() {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={<Button variant="outline" />}>Hover me</TooltipTrigger>
-      <TooltipContent>Tooltips use Base UI.</TooltipContent>
-    </Tooltip>
-  );
 }
 
 export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.ComponentType }> = [
@@ -901,6 +746,8 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "command", title: "Command", Demo: CommandDemo },
   { id: "confirm-dialog", title: "Confirm dialog", Demo: ConfirmDialogDemo },
   { id: "context-menu", title: "Context menu", Demo: ContextMenuDemo },
+  { id: "copy-value", title: "Copy value", Demo: CopyValueDemo },
+  { id: "description-list", title: "Description list", Demo: DescriptionListDemo },
   { id: "dialog", title: "Dialog", Demo: DialogDemo },
   { id: "direction", title: "Direction", Demo: DirectionDemo },
   { id: "drawer", title: "Drawer", Demo: DrawerDemo },
@@ -932,7 +779,9 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
   { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
   { id: "resizable", title: "Resizable", Demo: ResizableDemo },
+  { id: "responsive-picker", title: "Responsive picker", Demo: ResponsivePickerDemo },
   { id: "scroll-area", title: "Scroll area", Demo: ScrollAreaDemo },
+  { id: "search-field", title: "Search field", Demo: SearchFieldDemo },
   { id: "select", title: "Select", Demo: SelectDemo },
   { id: "separator", title: "Separator", Demo: SeparatorDemo },
   { id: "sheet", title: "Sheet", Demo: SheetDemo },
@@ -941,6 +790,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "slider", title: "Slider", Demo: SliderDemo },
   { id: "sonner", title: "Sonner (toasts)", Demo: SonnerDemo },
   { id: "spinner", title: "Spinner", Demo: SpinnerDemo },
+  { id: "status-glyph", title: "Status glyph", Demo: StatusGlyphDemo },
   { id: "switch", title: "Switch", Demo: SwitchDemo },
   { id: "table", title: "Table", Demo: TableDemo },
   { id: "tabs", title: "Tabs", Demo: TabsDemo },
@@ -949,4 +799,5 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "toggle", title: "Toggle", Demo: ToggleDemo },
   { id: "tooltip", title: "Tooltip", Demo: TooltipDemo },
   { id: "trace", title: "Trace", Demo: TraceDemo },
+  { id: "typing-indicator", title: "Typing indicator", Demo: TypingIndicatorDemo },
 ];

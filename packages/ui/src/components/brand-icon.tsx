@@ -147,17 +147,40 @@ type BrandMarkProps = Omit<IconProps, "ref" | "children"> & {
    * use `text-foreground`. `false`: every mark is drawn in `text-foreground`.
    */
   colored?: boolean;
-  /** The name for the monogram shown for unknown ids; defaults to the id. */
+  /**
+   * The brand's name. It is the icon's accessible name (`role="img"` with `aria-label`), and the
+   * monogram for unknown ids takes its initials from it (default: the id). Without a label the
+   * icon is hidden from screen readers.
+   */
   label?: string;
+  /**
+   * Hide the icon from screen readers even with a `label`: for an icon next to the name it
+   * stands for, where the label only feeds the monogram.
+   */
+  decorative?: boolean;
 };
 
 function renderBrandMark(
   slot: string,
   id: string,
   BrandIcon: BrandIconComponent | null,
-  { colored = true, label, className, ...props }: BrandMarkProps,
+  { colored = true, label, decorative = false, className, ...rest }: BrandMarkProps,
   ref: React.ForwardedRef<SVGSVGElement>,
 ) {
+  let props = rest;
+  if (decorative) {
+    // No name of any kind: Icon then hides the svg.
+    const {
+      title: _title,
+      "aria-label": _label,
+      "aria-labelledby": _by,
+      role: _role,
+      ...bare
+    } = rest;
+    props = { ...bare, "aria-hidden": true };
+  } else if (label && !rest.title && !rest["aria-label"] && !rest["aria-labelledby"]) {
+    props = { ...rest, "aria-label": label };
+  }
   if (!BrandIcon) {
     return (
       <BrandMonogram

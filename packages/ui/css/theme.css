@@ -42,6 +42,10 @@
   --color-destructive: var(--destructive);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning: var(--warning);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
   --color-toggle-active: var(--toggle-active);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -85,14 +89,24 @@
   /* Amber, for the Alert warning variant: --warning tints, --warning-foreground is the text. */
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.473 0.137 46.201);
+  /* Green and blue, for the Badge success and info tones: the tint and its text colour. */
+  --success: #16a34a;
+  --success-foreground: #166534;
+  --info: #2563eb;
+  --info-foreground: #1d4ed8;
   --border: #dbd8d3;
   --input: #dbd8d3;
   --ring: #8f8b85;
-  --chart-1: oklch(0.879 0.169 91.605);
-  --chart-2: oklch(0.769 0.188 70.08);
-  --chart-3: oklch(0.666 0.179 58.318);
-  --chart-4: oklch(0.555 0.163 48.998);
-  --chart-5: oklch(0.473 0.137 46.201);
+  /*
+   * Categorical series colours: blue, orange, teal, violet, magenta, in this order. Each is at
+   * least 3:1 against the page and card surfaces, and neighbours stay apart for colour-blind
+   * readers (checked per theme; see src/theme.test.ts). Assign them in order, never by value.
+   */
+  --chart-1: #257de0;
+  --chart-2: #d95a1c;
+  --chart-3: #0c8f7c;
+  --chart-4: #6a4ce2;
+  --chart-5: #d1408a;
   --radius: 0.625rem;
   --sidebar: #ecebe7;
   --sidebar-foreground: #57544f;
@@ -143,14 +157,19 @@
   --destructive: oklch(0.704 0.191 22.216);
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.879 0.169 91.605);
+  --success: #22c55e;
+  --success-foreground: #86efac;
+  --info: #3b82f6;
+  --info-foreground: #93c5fd;
   --border: #363432;
   --input: #3b3936;
   --ring: #878480;
-  --chart-1: oklch(0.879 0.169 91.605);
-  --chart-2: oklch(0.769 0.188 70.08);
-  --chart-3: oklch(0.666 0.179 58.318);
-  --chart-4: oklch(0.555 0.163 48.998);
-  --chart-5: oklch(0.473 0.137 46.201);
+  /* The same five hues, stepped for the dark surfaces. */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #9887ef;
+  --chart-5: #e24d8b;
   --sidebar: #171615;
   --sidebar-foreground: #d2d0cb;
   --sidebar-primary: #edece9;

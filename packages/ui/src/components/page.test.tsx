@@ -4,7 +4,7 @@ import { Inbox01 } from "@konvotech/sutlac-icons";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DocumentTitleProvider } from "../hooks/use-document-title.js";
-import { EmptyState, Page, QueryState } from "./page.js";
+import { EmptyState, mergeQueries, Page, QueryState } from "./page.js";
 
 afterEach(() => cleanup());
 
@@ -153,5 +153,107 @@ describe("QueryState", () => {
     );
     expect(screen.getByText("Hello Ada")).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("shows a custom skeleton while pending, and still announces the status", () => {
+    render(
+      <QueryState
+        query={{ data: undefined, error: null, isPending: true }}
+        loading={<div data-testid="skeleton">rows</div>}
+        loadingLabel="Loading runs"
+      >
+        {() => <p>Loaded</p>}
+      </QueryState>,
+    );
+    expect(screen.getByTestId("skeleton")).toBeTruthy();
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Loading runs");
+    expect(status.querySelector("svg")).toBeNull();
+    expect(screen.queryByText("Loaded")).toBeNull();
+  });
+
+  it("waits for several queries and hands their data to the children in order", () => {
+    const chats = { data: undefined as string[] | undefined, error: null, isPending: true };
+    const runs = { data: [1, 2, 3], error: null, isPending: false };
+    const view = (
+      <QueryState queries={[chats, runs]}>
+        {(chatList, runList) => (
+          <p>
+            {chatList.join(", ")} · {runList.length} runs
+          </p>
+        )}
+      </QueryState>
+    );
+    const { rerender } = render(view);
+    expect(screen.getByRole("status")).toBeTruthy();
+
+    chats.data = ["Deploys", "Billing"];
+    chats.isPending = false;
+    rerender(
+      <QueryState queries={[chats, runs]}>
+        {(chatList, runList) => (
+          <p>
+            {chatList.join(", ")} · {runList.length} runs
+          </p>
+        )}
+      </QueryState>,
+    );
+    expect(screen.getByText("Deploys, Billing · 3 runs")).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("fails with the first error of several queries and retries all of them", () => {
+    const refetchChats = vi.fn();
+    const refetchRuns = vi.fn();
+    render(
+      <QueryState
+        queries={[
+          { data: ["Deploys"], error: null, isPending: false, refetch: refetchChats },
+          {
+            data: undefined,
+            error: new Error("Runs are down"),
+            isPending: false,
+            refetch: refetchRuns,
+          },
+        ]}
+      >
+        {() => <p>Loaded</p>}
+      </QueryState>,
+    );
+    expect(screen.getByText("Runs are down")).toBeTruthy();
+    expect(screen.queryByText("Loaded")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetchChats).toHaveBeenCalledTimes(1);
+    expect(refetchRuns).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("mergeQueries", () => {
+  const loaded = <T,>(data: T) => ({ data, error: null, isPending: false });
+
+  it("has data once every query has some, as a tuple or merged", () => {
+    const tuple = mergeQueries([loaded("a"), loaded(2)]);
+    expect(tuple).toMatchObject({ data: ["a", 2], isPending: false, error: undefined });
+    const merged = mergeQueries([loaded("a"), loaded(2)], (name, count) => ({ name, count }));
+    expect(merged.data).toEqual({ name: "a", count: 2 });
+  });
+
+  it("is pending while a query without data loads, and ignores the errors until then", () => {
+    const pending = { data: undefined, error: null, isPending: true };
+    const failed = { data: undefined, error: new Error("down"), isPending: false };
+    expect(mergeQueries([pending, failed])).toMatchObject({
+      data: undefined,
+      isPending: true,
+      error: undefined,
+    });
+    expect(mergeQueries([loaded(1), failed]).error).toBe(failed.error);
+  });
+
+  it("keeps the data on screen when a refetch of a loaded query fails", () => {
+    const stale = { data: [1], error: new Error("poll failed"), isPending: false };
+    expect(mergeQueries([stale, loaded("a")])).toMatchObject({
+      data: [[1], "a"],
+      error: undefined,
+    });
   });
 });

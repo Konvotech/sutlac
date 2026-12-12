@@ -153,6 +153,10 @@ function DropdownMenuSubContent({
   );
 }
 
+/**
+ * A checkbox item keeps the menu open when it is toggled, so several can be set in one go. Pass
+ * `closeOnClick` for one that acts at once and should close the menu, like a plain item.
+ */
 function DropdownMenuCheckboxItem({
   className,
   children,

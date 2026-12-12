@@ -20,7 +20,71 @@ const ToggleGroupContext = React.createContext<
   orientation: "horizontal",
 });
 
-function ToggleGroup({
+type ToggleGroupLook = VariantProps<typeof toggleVariants> & {
+  spacing?: number;
+  orientation?: "horizontal" | "vertical";
+};
+
+/** Base UI's API: `value` is the array of pressed values. */
+type ToggleGroupMultipleProps<Value extends string> = ToggleGroupPrimitive.Props<Value> &
+  ToggleGroupLook & { type?: "multiple" | undefined };
+
+/**
+ * `type="single"`: exactly one item is pressed, like a segmented control. `value` is that item's
+ * value, not an array; pressing the pressed item again keeps it. `null` (or leaving both `value`
+ * and `defaultValue` out) starts with none pressed, until the first choice.
+ */
+type ToggleGroupSingleProps<Value extends string> = Omit<
+  ToggleGroupPrimitive.Props<Value>,
+  "value" | "defaultValue" | "onValueChange" | "multiple"
+> &
+  ToggleGroupLook & {
+    type: "single";
+    value?: Value | null | undefined;
+    defaultValue?: Value | null | undefined;
+    onValueChange?: (
+      value: Value,
+      eventDetails: Parameters<NonNullable<ToggleGroupPrimitive.Props<Value>["onValueChange"]>>[1],
+    ) => void;
+  };
+
+type ToggleGroupProps<Value extends string = string> =
+  | ToggleGroupMultipleProps<Value>
+  | ToggleGroupSingleProps<Value>;
+
+function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Value>) {
+  if (props.type === "single") return <ToggleGroupSingle {...props} />;
+  const { type: _type, ...rest } = props;
+  return <ToggleGroupRoot {...rest} />;
+}
+
+function ToggleGroupSingle<Value extends string>({
+  type: _type,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  ...props
+}: ToggleGroupSingleProps<Value>) {
+  const [inner, setInner] = React.useState<Value | null>(defaultValue ?? null);
+  const value = valueProp === undefined ? inner : valueProp;
+  const pressed = React.useMemo(() => (value == null ? [] : [value]), [value]);
+  return (
+    <ToggleGroupRoot<Value>
+      {...props}
+      multiple={false}
+      value={pressed}
+      onValueChange={(next, details) => {
+        const chosen = next[0];
+        // Pressing the pressed item would leave none: one always stays on.
+        if (chosen === undefined || chosen === value) return;
+        setInner(chosen);
+        onValueChange?.(chosen, details);
+      }}
+    />
+  );
+}
+
+function ToggleGroupRoot<Value extends string>({
   className,
   variant,
   size,
@@ -28,11 +92,7 @@ function ToggleGroup({
   orientation = "horizontal",
   children,
   ...props
-}: ToggleGroupPrimitive.Props &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-    orientation?: "horizontal" | "vertical";
-  }) {
+}: ToggleGroupPrimitive.Props<Value> & ToggleGroupLook) {
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
@@ -54,13 +114,13 @@ function ToggleGroup({
   );
 }
 
-function ToggleGroupItem({
+function ToggleGroupItem<Value extends string = string>({
   className,
   children,
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: TogglePrimitive.Props<Value> & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext);
 
   return (
@@ -85,3 +145,4 @@ function ToggleGroupItem({
 }
 
 export { ToggleGroup, ToggleGroupItem };
+export type { ToggleGroupProps };

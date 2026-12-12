@@ -1,3 +1,4 @@
+import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -16,6 +17,10 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Status tones: a tint of the tone with its text colour, the way `destructive` is.
+        success: "bg-success/12 text-success-foreground [a]:hover:bg-success/20",
+        warning: "bg-warning/15 text-warning-foreground [a]:hover:bg-warning/25",
+        info: "bg-info/12 text-info-foreground [a]:hover:bg-info/20",
       },
     },
     defaultVariants: {
@@ -24,17 +29,57 @@ const badgeVariants = cva(
   },
 );
 
+/** The dot before a status badge's label, in the badge's text colour. */
+function BadgeDot({
+  className,
+  pulse = false,
+  ...props
+}: React.ComponentProps<"span"> & {
+  /** Pulses, for something in progress. Still under reduced motion. */
+  pulse?: boolean;
+}) {
+  return (
+    <span
+      data-slot="badge-dot"
+      aria-hidden="true"
+      className={cn(
+        "size-1.5 shrink-0 rounded-full bg-current",
+        pulse && "animate-pulse motion-reduce:animate-none",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function Badge({
   className,
   variant = "default",
+  dot = false,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
+}: useRender.ComponentProps<"span"> &
+  VariantProps<typeof badgeVariants> & {
+    /**
+     * A dot before the label, for a status (`"pulse"` animates it while something runs). The dot
+     * is decoration: the label carries the meaning.
+     */
+    dot?: boolean | "pulse";
+  }) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(badgeVariants({ variant }), className),
+        className: cn(badgeVariants({ variant }), dot && "gap-1.5", className),
+        children: dot ? (
+          <>
+            <BadgeDot pulse={dot === "pulse"} />
+            {children}
+          </>
+        ) : (
+          children
+        ),
       },
       props,
     ),
@@ -46,4 +91,4 @@ function Badge({
   });
 }
 
-export { Badge, badgeVariants };
+export { Badge, BadgeDot, badgeVariants };

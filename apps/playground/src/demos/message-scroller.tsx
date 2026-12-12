@@ -118,9 +118,29 @@ function DefaultScroller() {
   );
 }
 
+/** A finished transcript, read from the top: it opens at the first line. */
+function FromTheStart() {
+  return (
+    <MessageScrollerProvider defaultScrollPosition="start">
+      <MessageScroller className="h-64 rounded-lg border" data-testid="scroller-start">
+        <MessageScrollerViewport scrollbar="visible">
+          <MessageScrollerContent gap="none" className="px-4 py-3">
+            {Array.from({ length: 24 }, (_, index) => (
+              <MessageScrollerItem key={index} className="border-b py-2 text-sm last:border-b-0">
+                Step {index + 1}: {WORDS.slice(0, 6 + (index % 5)).join(" ")}
+              </MessageScrollerItem>
+            ))}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton appearance="label" />
+      </MessageScroller>
+    </MessageScrollerProvider>
+  );
+}
+
 export function MessageScrollerDemo() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="grid gap-2">
         <p className="text-sm text-muted-foreground">
           Default look: hidden scrollbar, bottom fade.
@@ -128,6 +148,12 @@ export function MessageScrollerDemo() {
         <DefaultScroller />
       </div>
       <LiveTranscript />
+      <div className="grid gap-2">
+        <p className="text-sm text-muted-foreground">
+          <code className="font-mono">defaultScrollPosition="start"</code>: opens at the first item.
+        </p>
+        <FromTheStart />
+      </div>
     </div>
   );
 }

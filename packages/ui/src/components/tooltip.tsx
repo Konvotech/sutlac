@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -19,16 +20,171 @@ const tooltipContentVariants = cva(
   },
 );
 
-function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
+type TooltipTapMode = boolean | "auto";
+
+type TooltipTapContextValue = {
+  openOnTap: TooltipTapMode;
+  isOpen: () => boolean;
+  setOpen: (open: boolean) => void;
+  triggerRef: React.RefObject<Element | null>;
+};
+
+const TooltipTapContext = React.createContext<TooltipTapContextValue | null>(null);
+/** The provider's default for `openOnTap`. */
+const TooltipTapDefaultContext = React.createContext<TooltipTapMode>("auto");
+
+function TooltipProvider({
+  delay = 0,
+  openOnTap = "auto",
+  ...props
+}: TooltipPrimitive.Provider.Props & {
+  /** The default `openOnTap` of the tooltips inside; see `Tooltip`. */
+  openOnTap?: TooltipTapMode;
+}) {
+  return (
+    <TooltipTapDefaultContext.Provider value={openOnTap}>
+      <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />
+    </TooltipTapDefaultContext.Provider>
+  );
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+/** Tapping it does something already: an enabled button, link or form control. */
+function isActionable(element: Element): boolean {
+  if (element.getAttribute("aria-disabled") === "true") return false;
+  if (element.matches("a[href], summary")) return true;
+  if (element.matches("button, input, select, textarea"))
+    return !(element as HTMLButtonElement).disabled;
+  const role = element.getAttribute("role");
+  return role != null && /^(button|link|menuitem|tab|switch|checkbox|radio|option)/.test(role);
 }
 
-function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+function Tooltip({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  openOnTap: openOnTapProp,
+  ...props
+}: TooltipPrimitive.Root.Props & {
+  /**
+   * Touch screens have no hover, so a tooltip never shows there by itself. `"auto"` (default)
+   * opens it on a tap when the tap does nothing else: the trigger is a disabled button
+   * (`aria-disabled`, see `Button focusableWhenDisabled`), a wrapper around one, or plain content
+   * such as an info icon. `true` also opens it on triggers that act on a tap; `false` never.
+   * Another tap, on the trigger or anywhere else, closes it.
+   */
+  openOnTap?: TooltipTapMode;
+}) {
+  const inherited = React.useContext(TooltipTapDefaultContext);
+  const openOnTap = openOnTapProp ?? inherited;
+  const [openState, setOpenState] = React.useState(defaultOpen);
+  const open = openProp ?? openState;
+  const openRef = React.useRef(open);
+  openRef.current = open;
+  const triggerRef = React.useRef<Element | null>(null);
+  const [openedByTap, setOpenedByTap] = React.useState(false);
+
+  const onOpenChangeRef = React.useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+  const context = React.useMemo<TooltipTapContextValue>(
+    () => ({
+      openOnTap,
+      isOpen: () => openRef.current,
+      setOpen: (next) => {
+        setOpenedByTap(next);
+        setOpenState(next);
+        // A tap is not one of Base UI's reasons to open or close: report it as `none`, with
+        // details of the same shape (nothing to cancel, the state is already set).
+        const details = {
+          reason: "none",
+          event: new Event("tap"),
+          trigger: triggerRef.current ?? undefined,
+          cancel() {},
+          allowPropagation() {},
+          isCanceled: false,
+          isPropagationAllowed: false,
+        };
+        (onOpenChangeRef.current as ((open: boolean, details: unknown) => void) | undefined)?.(
+          next,
+          details,
+        );
+      },
+      triggerRef,
+    }),
+    [openOnTap],
+  );
+
+  // A tooltip opened by a tap closes on the next tap anywhere else (one on the trigger toggles).
+  React.useEffect(() => {
+    if (!open || !openedByTap) return;
+    const close = (event: PointerEvent) => {
+      if (event.target instanceof Node && triggerRef.current?.contains(event.target)) return;
+      context.setOpen(false);
+    };
+    document.addEventListener("pointerdown", close, true);
+    return () => document.removeEventListener("pointerdown", close, true);
+  }, [open, openedByTap, context]);
+
+  return (
+    <TooltipTapContext.Provider value={context}>
+      <TooltipPrimitive.Root
+        data-slot="tooltip"
+        open={open}
+        onOpenChange={(next, details) => {
+          onOpenChange?.(next, details);
+          if (details.isCanceled) return;
+          if (!next) setOpenedByTap(false);
+          setOpenState(next);
+        }}
+        {...props}
+      />
+    </TooltipTapContext.Provider>
+  );
+}
+
+function TooltipTrigger({ ref, ...props }: TooltipPrimitive.Trigger.Props) {
+  const tap = React.useContext(TooltipTapContext);
+  const elementRef = React.useRef<Element | null>(null);
+  const setRef = React.useCallback(
+    (element: Element | null) => {
+      elementRef.current = element;
+      if (tap) tap.triggerRef.current = element;
+      if (typeof ref === "function") ref(element as never);
+      else if (ref) (ref as React.RefObject<Element | null>).current = element;
+    },
+    [ref, tap],
+  );
+
+  // Native listeners: a disabled Base UI button swallows the React click and pointerdown
+  // handlers that are passed to it, but the tap still has to reach the tooltip.
+  React.useEffect(() => {
+    const element = elementRef.current;
+    if (!element || !tap || tap.openOnTap === false) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Whether it was open when the finger went down: the press itself may close it (Base UI's
+    // closeOnClick) before the finger is lifted.
+    let wasOpen = false;
+    const isTouch = (event: Event) => (event as PointerEvent).pointerType === "touch";
+    const onPointerDown = (event: Event) => {
+      if (isTouch(event)) wasOpen = tap.isOpen();
+    };
+    const onPointerUp = (event: Event) => {
+      if (!isTouch(event)) return;
+      if (tap.openOnTap === "auto" && isActionable(element)) return;
+      const next = !wasOpen;
+      // After the click that follows, which also closes the tooltip.
+      clearTimeout(timer);
+      timer = setTimeout(() => tap.setOpen(next), 0);
+    };
+    element.addEventListener("pointerdown", onPointerDown);
+    element.addEventListener("pointerup", onPointerUp);
+    return () => {
+      clearTimeout(timer);
+      element.removeEventListener("pointerdown", onPointerDown);
+      element.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [tap]);
+
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" ref={setRef as never} {...props} />;
 }
 
 function TooltipContent({

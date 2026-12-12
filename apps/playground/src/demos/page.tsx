@@ -2,6 +2,8 @@ import * as React from "react";
 import { Inbox01, Plus01 } from "@konvotech/sutlac-icons";
 import { Button } from "@konvotech/sutlac/components/button";
 import { EmptyState, Page, QueryState } from "@konvotech/sutlac/components/page";
+import { Skeleton } from "@konvotech/sutlac/components/skeleton";
+import { Switch } from "@konvotech/sutlac/components/switch";
 import { DocumentTitleProvider } from "@konvotech/sutlac/hooks/use-document-title";
 import { Row } from "./row.js";
 
@@ -13,6 +15,7 @@ const files = ["report.pdf", "notes.md", "budget.xlsx"];
 
 export function PageDemo() {
   const [status, setStatus] = React.useState<Status>("data");
+  const [skeleton, setSkeleton] = React.useState(true);
   const query = {
     data: status === "data" ? files : status === "empty" ? [] : undefined,
     error: status === "error" ? new Error("The server did not answer in time.") : null,
@@ -34,6 +37,10 @@ export function PageDemo() {
               {value}
             </Button>
           ))}
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={skeleton} onCheckedChange={setSkeleton} />
+            Skeleton while pending
+          </label>
         </Row>
         <div className="rounded-lg border p-6">
           <Page
@@ -46,7 +53,21 @@ export function PageDemo() {
               </Button>
             }
           >
-            <QueryState query={query}>
+            <QueryState
+              query={query}
+              {...(skeleton
+                ? {
+                    loading: (
+                      <div className="grid gap-2" data-testid="files-skeleton">
+                        {files.map((file) => (
+                          <Skeleton key={file} className="h-9.5 rounded-md" />
+                        ))}
+                      </div>
+                    ),
+                    loadingLabel: "Loading files",
+                  }
+                : {})}
+            >
               {(data) =>
                 data.length === 0 ? (
                   <EmptyState
@@ -71,6 +92,22 @@ export function PageDemo() {
               }
             </QueryState>
           </Page>
+        </div>
+        {/* Several queries as one view: it loads until both have data, and Retry reloads both. */}
+        <div className="rounded-lg border p-6">
+          <QueryState
+            queries={[
+              query,
+              { data: status === "error" ? undefined : 2, error: null, isPending: false },
+            ]}
+            loadingLabel="Loading files and members"
+          >
+            {(data, members) => (
+              <p className="text-sm">
+                {data.length} files shared with {members} members.
+              </p>
+            )}
+          </QueryState>
         </div>
       </div>
     </DocumentTitleProvider>

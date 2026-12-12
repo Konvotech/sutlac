@@ -1,3 +1,5 @@
+import { IssueClosed, IssueOpen } from "@konvotech/sutlac-icons";
+import { GitHubIcon } from "@konvotech/sutlac-icons/brands";
 import {
   getHarnessIcon,
   getVendorIcon,
@@ -136,6 +138,22 @@ export function BrandIconsDemo() {
       <div className="flex flex-col gap-4 lg:flex-row">
         <ThemePanel theme="light" />
         <ThemePanel theme="dark" />
+      </div>
+      {/* Not a harness or a vendor: GitHub's mark, straight from the brands set, and the icons
+          for an issue's state. */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <span className="flex items-center gap-2">
+          <GitHubIcon size={18} />
+          <code className="font-mono text-xs">GitHubIcon</code>
+        </span>
+        <span className="flex items-center gap-2">
+          <IssueOpen className="size-4 text-success" title="Open issue" />
+          <code className="font-mono text-xs">IssueOpen</code>
+        </span>
+        <span className="flex items-center gap-2">
+          <IssueClosed className="size-4 text-chart-4" title="Closed issue" />
+          <code className="font-mono text-xs">IssueClosed</code>
+        </span>
       </div>
     </div>
   );

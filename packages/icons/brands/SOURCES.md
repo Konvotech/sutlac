@@ -21,6 +21,7 @@ hand. Each component also carries its source as `Icon.source` (`project`, `url`,
 | `MistralIcon`    | `mistral`     | `#FA500F`    | [lobe-icons `Mistral` `Color`](https://github.com/lobehub/lobe-icons/blob/7b99c6da401e58a966f9f6f3373b000be01b14ba/src/Mistral/components/Color.tsx) and `Mono`          | MIT                  |
 | `MetaIcon`       | `meta`        | `#0082FB`    | [lobe-icons `Meta` `Color`](https://github.com/lobehub/lobe-icons/blob/7b99c6da401e58a966f9f6f3373b000be01b14ba/src/Meta/components/Color.tsx) and `Mono`                | MIT                  |
 | `QwenIcon`       | `qwen`        | `#6950EF`    | [simple-icons 16.40.0 `qwen.svg`](https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/qwen.svg), in its simple-icons brand hex                               | CC0-1.0              |
+| `GitHubIcon`     | `github`      | none         | [simple-icons 16.40.0 `github.svg`](https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/github.svg) (the Invertocat mark)                                    | CC0-1.0              |
 
 Notes:
 
@@ -34,7 +35,9 @@ Notes:
   `mono`; DeepSeek's `mono` is its colour path in `currentColor` (the same path as lobe's `Mono`).
 - **simple-icons** (CC0-1.0): none of the icons used has its own `license` entry in
   simple-icons' data, so the project's CC0 dedication applies. Single-path marks in
-  `currentColor`; Qwen in its simple-icons hex.
+  `currentColor`; Qwen in its simple-icons hex. GitHub's mark is near-black (`#181717`) in
+  simple-icons; it is drawn in `currentColor` so it stays visible in the dark theme. GitHub's
+  [logo guidelines](https://github.com/logos) apply to its use.
 - **ARF** is Konvotech's own logo, copied from baklava; it is not licensed to third parties (see
   `../LICENSE`).
 - **Brand colours.** Marks without a distinctive colour have `brandColor: null` and draw in

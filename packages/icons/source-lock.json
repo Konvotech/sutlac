@@ -6,8 +6,8 @@
   "figmaVersion": null,
   "figmaLastModified": null,
   "pageId": "0:1",
-  "iconCount": 882,
-  "extraIcons": ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "Zap"],
+  "iconCount": 883,
+  "extraIcons": ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "IssueOpen", "Zap"],
   "icons": {
     "Activity": "6a34cd8b02c1fa3c3707164b29544f8d0270fa87f9d3937c7256a5a0582165d0",
     "AddSquare01": "0ab9b59cc0035073ddb48b38f35829c9955724fc28c701e76146f3116f123aa9",
@@ -512,6 +512,7 @@
     "InfoSquare02ContainedFilled": "a65c882d3bc0d3be1400dc7bf28082ffb5f505fbd39678982904603dd3bfc190",
     "Intersect": "9cb6c7d91b60161219117ba3334877ef72fa8167effc5eaa2e2cc560d92fb353",
     "Iphone02": "27242773dde8524c8f9316271fbaab4d0944749a0347e66d61d93e10cff91960",
+    "IssueOpen": "50310d3709c46f80b7ba5bdebade4684ad072a4957c1e6aacc21c06b31d69593",
     "Italics01": "d79138feac4155a666e633496a73ff5b108090408dffc58eadf22dcbe3302f2a",
     "Italics02": "ee806229ead6a66aa11c61927450bbc2eac103c9550d53c91d338c17fe5e9de4",
     "Key01": "1457750131c56598c6a29b96e324be81d1be7e8d46166bb55950793c073f5d01",
@@ -892,5 +893,5 @@
     "ZoomIn": "5a5690f3272010eaf6a7cbbdc220bea5a5cd94eba6cb348868f413aaf20e8b07",
     "ZoomOut": "b25cb1ccd33097e0656fe8664f64371b5b162b40739d8dce84cfae660f6235bb"
   },
-  "aggregateHash": "6dbe19411b1c77135806dc50f0cf2f6f58468ee45e6626063acfe296b2ac6966"
+  "aggregateHash": "7ef90de2cc1711f16c488940135c3908c0a85bb22ef9d962c302b1124d855d44"
 }

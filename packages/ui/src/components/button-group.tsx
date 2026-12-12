@@ -60,38 +60,74 @@ function ButtonGroup({
   );
 }
 
-function ButtonGroupText({ className, render, ...props }: useRender.ComponentProps<"div">) {
+const buttonGroupTextVariants = cva(
+  "flex items-center gap-2 rounded-md border px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-muted shadow-xs",
+        // No border, fill or shadow of its own: a label or a mark next to ghost buttons.
+        ghost: "border-transparent bg-transparent",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
+function ButtonGroupText({
+  className,
+  variant = "default",
+  render,
+  ...props
+}: useRender.ComponentProps<"div"> & VariantProps<typeof buttonGroupTextVariants>) {
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn(
-          "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-          className,
-        ),
+        className: cn(buttonGroupTextVariants({ variant }), className),
       },
       props,
     ),
     render,
     state: {
       slot: "button-group-text",
+      variant,
     },
   });
 }
 
+const buttonGroupSeparatorVariants = cva(
+  "relative self-stretch data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
+  {
+    variants: {
+      variant: {
+        default: "bg-input",
+        // Between two filled (`default`) buttons, a split button: a line in the buttons' own
+        // colour, so the two read as one control and not as two with a gap.
+        primary:
+          "bg-[color-mix(in_oklch,var(--primary),var(--primary-foreground)_25%)] data-horizontal:mx-0 data-vertical:my-0",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
 function ButtonGroupSeparator({
   className,
   orientation = "vertical",
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof Separator>) {
+}: React.ComponentProps<typeof Separator> & VariantProps<typeof buttonGroupSeparatorVariants>) {
   return (
     <Separator
       data-slot="button-group-separator"
+      data-variant={variant}
       orientation={orientation}
-      className={cn(
-        "relative self-stretch bg-input data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
-        className,
-      )}
+      className={cn(buttonGroupSeparatorVariants({ variant }), className)}
       {...props}
     />
   );

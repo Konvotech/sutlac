@@ -161,4 +161,32 @@ describe("ConfirmDialog", () => {
     rerender(<ConfirmDialog open={false} title="Remove it?" onConfirm={() => undefined} />);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
+
+  it("stays open when onConfirm returns or resolves to false, without throwing", async () => {
+    const onConfirm = vi
+      .fn<() => Promise<boolean | undefined> | boolean>()
+      .mockReturnValueOnce(false)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(undefined);
+    render(
+      <ConfirmDialog
+        trigger={<button type="button">Merge</button>}
+        title="Merge it?"
+        confirmLabel="Merge now"
+        onConfirm={onConfirm}
+      />,
+    );
+    await click(screen.getByRole("button", { name: "Merge" }));
+    const confirm = await screen.findByRole("button", { name: "Merge now" });
+    await click(confirm);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("alertdialog", { name: "Merge it?" })).toBeTruthy();
+    await click(confirm);
+    await waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("alertdialog", { name: "Merge it?" })).toBeTruthy();
+    // The third try succeeds (resolves to undefined) and closes the dialog.
+    await click(confirm);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
 });
