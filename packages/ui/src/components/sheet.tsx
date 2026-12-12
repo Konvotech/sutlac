@@ -34,14 +34,55 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   );
 }
 
+/** Widths of a left or right sheet from the `sm` breakpoint up (below it: 3/4 of the screen). */
+const SHEET_SIZES = {
+  sm: "",
+  md: "data-[side=left]:sm:max-w-md data-[side=right]:sm:max-w-md",
+  lg: "data-[side=left]:sm:max-w-2xl data-[side=right]:sm:max-w-2xl",
+  xl: "data-[side=left]:sm:max-w-4xl data-[side=right]:sm:max-w-4xl",
+  full: "data-[side=left]:w-full data-[side=left]:sm:max-w-full data-[side=right]:w-full data-[side=right]:sm:max-w-full",
+} as const;
+
+/**
+ * The sheet's close button (a ghost icon button with an X), to place in your own header when
+ * `SheetContent` has `showCloseButton={false}`.
+ */
+function SheetCloseButton({
+  className,
+  label = "Close",
+  children,
+  ...props
+}: SheetPrimitive.Close.Props & {
+  /** The button's accessible name. */
+  label?: string;
+}) {
+  return (
+    <SheetPrimitive.Close
+      data-slot="sheet-close"
+      render={<Button variant="ghost" size="icon-sm" />}
+      className={className}
+      {...props}
+    >
+      {children ?? <X aria-hidden="true" />}
+      <span className="sr-only">{label}</span>
+    </SheetPrimitive.Close>
+  );
+}
+
 function SheetContent({
   className,
   children,
   side = "right",
+  size = "sm",
   showCloseButton = true,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left";
+  /**
+   * How wide a left or right sheet is on screens from `sm` up: `sm` 24rem (default), `md` 28rem,
+   * `lg` 42rem, `xl` 56rem, `full` the whole screen (on phones too).
+   */
+  size?: keyof typeof SHEET_SIZES;
   showCloseButton?: boolean;
 }) {
   return (
@@ -50,22 +91,16 @@ function SheetContent({
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
+        data-size={size}
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          SHEET_SIZES[size],
           className,
         )}
         {...props}
       >
         {children}
-        {showCloseButton && (
-          <SheetPrimitive.Close
-            data-slot="sheet-close"
-            render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
-          >
-            <X aria-hidden="true" />
-            <span className="sr-only">Close</span>
-          </SheetPrimitive.Close>
-        )}
+        {showCloseButton && <SheetCloseButton className="absolute top-4 right-4" />}
       </SheetPrimitive.Popup>
     </SheetPortal>
   );
@@ -115,6 +150,7 @@ export {
   Sheet,
   SheetTrigger,
   SheetClose,
+  SheetCloseButton,
   SheetContent,
   SheetHeader,
   SheetFooter,
