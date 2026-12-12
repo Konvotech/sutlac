@@ -10,6 +10,7 @@ import {
   InformationCircleContained,
   Italics01,
   Mail01,
+  Menu01,
   Plus01,
   Search01,
   Settings,
@@ -726,9 +727,12 @@ function SidebarDemo() {
   const isMobile = useIsMobile();
   return (
     <div className="h-80 overflow-hidden rounded-lg border [transform:translateZ(0)]">
-      <SidebarProvider className="min-h-full">
-        <Sidebar collapsible="icon" className="absolute h-full">
-          <SidebarHeader className="px-3 py-2 text-sm font-semibold">Workspace</SidebarHeader>
+      {/* Expanded from 1024px unless the sidebar_state cookie says otherwise; ⌘B / Ctrl+B toggles. */}
+      <SidebarProvider className="min-h-full" defaultOpen={{ minWidth: 1024 }}>
+        <Sidebar collapsible="icon" className="md:absolute md:h-full">
+          <SidebarHeader className="px-3 py-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+            Workspace
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -741,31 +745,59 @@ function SidebarDemo() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Inbox">
+                    <SidebarMenuButton tooltip="Inbox (4 unread)">
                       <Inbox01 />
                       <span>Inbox</span>
                     </SidebarMenuButton>
-                    <SidebarMenuBadge>4</SidebarMenuBadge>
+                    <SidebarMenuBadge collapsed="dot">4</SidebarMenuBadge>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Trash">
-                      <Trash01 />
-                      <span>Trash</span>
+                    <SidebarMenuButton tooltip="Starred">
+                      <Star01 />
+                      <span>Starred</span>
                     </SidebarMenuButton>
+                    <SidebarMenuBadge variant="dot" />
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" tooltip="Projects">
+                      <Folder />
+                      <span>Projects (lg row)</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge>12</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                  {["Drafts", "Sent", "Archive", "Spam", "Trash"].map((label) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton tooltip={label}>
+                        <Trash01 />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
         </Sidebar>
-        <SidebarInset className="p-3">
+        <SidebarInset className="gap-3 p-3">
           <Row>
             <SidebarTrigger />
+            <SidebarTrigger aria-label="Menu, 4 unread" variant="outline">
+              <Menu01 aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="absolute top-1 right-1 size-2 rounded-full bg-primary ring-2 ring-background"
+              />
+            </SidebarTrigger>
             <span className="text-sm text-muted-foreground">
               useIsMobile(): {String(isMobile)}
               {isMobile ? " · a Drawer: swipe it left to close" : ""}
             </span>
           </Row>
+          <Input aria-label="Shortcut test" placeholder="Ctrl+B here does not toggle the sidebar" />
+          <p className="text-xs text-muted-foreground">
+            Rows are 40px on touch screens. The second trigger has custom children (icon and dot).
+            The rail scrolls, and the Inbox count becomes a dot on it.
+          </p>
         </SidebarInset>
       </SidebarProvider>
     </div>
