@@ -430,7 +430,7 @@ export function ModelPicker({
       <Tooltip disabled={open}>
         <TooltipTrigger render={node}>{triggerContent}</TooltipTrigger>
         <TooltipContent
-          data-slot="model-picker-lock-tooltip"
+          data-model-picker-lock=""
           className="max-w-72 flex-col items-start gap-0.5 text-pretty"
         >
           {appliedGroup.label ? <span className="font-medium">{appliedGroup.label}</span> : null}

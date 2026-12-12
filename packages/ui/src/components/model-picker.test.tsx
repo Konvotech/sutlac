@@ -553,7 +553,7 @@ describe("ModelPicker locked group", () => {
   afterEach(cleanup);
 
   const REASON = "A chat keeps the harness it started with.";
-  const tooltip = () => document.querySelector('[data-slot="model-picker-lock-tooltip"]');
+  const tooltip = () => document.querySelector("[data-model-picker-lock]");
 
   async function focusTrigger(trigger: HTMLElement) {
     await act(async () => {
