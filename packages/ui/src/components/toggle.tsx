@@ -12,6 +12,11 @@ const toggleVariants = cva(
       variant: {
         default: "bg-transparent",
         outline: "border border-input bg-transparent shadow-xs hover:bg-muted",
+        // Toolbars: no fill when pressed, the state is the text (and icon) colour.
+        ghost:
+          "bg-transparent text-muted-foreground hover:text-foreground aria-pressed:bg-transparent aria-pressed:text-foreground",
+        // Filter chips: an outlined pill that fills with the primary colour when pressed.
+        pill: "rounded-full border border-input bg-transparent shadow-xs hover:bg-muted aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none aria-pressed:hover:bg-primary/90",
       },
       size: {
         default:
@@ -20,6 +25,10 @@ const toggleVariants = cva(
         lg: "h-10 min-w-10 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
       },
     },
+    compoundVariants: [
+      // After the size classes, so a pill's wider padding wins over the size's.
+      { variant: "pill", className: "px-3" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
