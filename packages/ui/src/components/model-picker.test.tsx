@@ -138,6 +138,53 @@ async function openTrigger(name: RegExp | string) {
   });
 }
 
+describe("ModelPicker openRequest", () => {
+  afterEach(cleanup);
+
+  it("opens the picker on a new request, also when there is only one choice", async () => {
+    const one = [{ id: "fast-1", displayName: "Fast" }];
+    const view = render(
+      <ModelPicker
+        models={one}
+        capabilities={capabilities}
+        value="fast-1"
+        layout="popover"
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Model: Fast" }) as HTMLButtonElement;
+    expect(trigger.disabled).toBe(true);
+    expect(screen.queryByRole("menuitem")).toBeNull();
+
+    view.rerender(
+      <ModelPicker
+        models={one}
+        capabilities={capabilities}
+        value="fast-1"
+        layout="popover"
+        openRequest={1}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole("menuitem", { name: "Fast fast-1" })).toBeTruthy();
+  });
+
+  it("stays closed while disabled", () => {
+    render(
+      <ModelPicker
+        models={models}
+        capabilities={capabilities}
+        value="fast-1"
+        layout="popover"
+        openRequest={1}
+        disabled
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("menuitem")).toBeNull();
+  });
+});
+
 describe("ModelPicker icons", () => {
   afterEach(cleanup);
 
@@ -242,8 +289,61 @@ describe("ModelPicker groups", () => {
         onSelectionChange={vi.fn()}
       />,
     );
-    // Without `group`, the group is the first one that lists the value.
-    expect(screen.getByRole("button", { name: "Model: Kimi · Fixed" })).toBeTruthy();
+    // Without `group`, the group is the first one that lists the value. The accessible name
+    // names the group even when the visible label leaves it out.
+    const kimi = screen.getByRole("button", { name: "Model: opencode · Kimi · Fixed" });
+    expect(kimi.textContent).toBe("Kimi · Fixed");
+  });
+
+  it("shows triggerPrefix before the icon and keeps the group in the accessible name", () => {
+    render(
+      <ModelPicker
+        groups={[groups[0]!]}
+        group="claude-code"
+        value="opus"
+        reasoningLevel="medium"
+        layout="popover"
+        triggerPrefix={<span data-testid="prefix">CC</span>}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    // One group: the label leaves it out, the accessible name keeps it.
+    const trigger = screen.getByRole("button", { name: "Model: Claude Code · Opus · Medium" });
+    const prefix = within(trigger).getByTestId("prefix");
+    expect(prefix.parentElement?.getAttribute("data-slot")).toBe("model-picker-prefix");
+    const icon = within(trigger).getByTestId("icon-anthropic");
+    expect(prefix.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(trigger.textContent).toBe("CCOpus · Medium");
+  });
+
+  it("does not repeat the group's icon next to triggerPrefix for a model without an icon", () => {
+    const view = render(
+      <ModelPicker
+        groups={[groups[0]!]}
+        group="claude-code"
+        value="haiku"
+        layout="popover"
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    const name = "Model: Claude Code · Haiku";
+    expect(
+      within(screen.getByRole("button", { name })).getByTestId("icon-claude-code"),
+    ).toBeTruthy();
+
+    view.rerender(
+      <ModelPicker
+        groups={[groups[0]!]}
+        group="claude-code"
+        value="haiku"
+        layout="popover"
+        triggerPrefix={<span data-testid="prefix">CC</span>}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name });
+    expect(within(trigger).getByTestId("prefix")).toBeTruthy();
+    expect(within(trigger).queryByTestId("icon-claude-code")).toBeNull();
   });
 
   it("lists the models under group headers, with disabled entries and their reasons", async () => {

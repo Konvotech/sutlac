@@ -149,8 +149,18 @@ export type ModelPickerProps = {
   className?: string;
   /** Which edge of the trigger the menu lines up with; "end" keeps it inside a right-hand toolbar. */
   align?: "start" | "end";
-  /** Opens the picker each time the value changes, for the /model command. */
+  /**
+   * Opens the picker each time the value changes, for the /model command. It also opens when
+   * there is only one choice (the trigger is disabled then), to show what is in use.
+   */
   openRequest?: number;
+  /**
+   * Shown at the start of the trigger, before the model's icon: the mark of a harness that is
+   * fixed for this chat, for example. It replaces the group's icon that otherwise stands in for
+   * a model without one. Decoration next to the label: the trigger's accessible name always
+   * names the group.
+   */
+  triggerPrefix?: React.ReactNode;
   /**
    * `popover`: a searchable menu with each model's reasoning levels in a submenu beside it.
    * `drawer`: a bottom drawer with the models as radio rows and the levels as a toggle group below.
@@ -232,6 +242,7 @@ export function ModelPicker({
   className,
   align = "start",
   openRequest = 0,
+  triggerPrefix,
   layout = "auto",
   showGroupInTrigger,
   labels: labelsProp,
@@ -296,7 +307,18 @@ export function ModelPicker({
   const label = [namesGroup ? appliedGroup.label : undefined, modelLabel, appliedLevelLabel]
     .filter(Boolean)
     .join(" · ");
-  const triggerIcon = appliedModel?.icon ?? (grouped ? appliedGroup?.icon : undefined);
+  // The accessible name names the group even where the trigger does not show it (one group, or
+  // `showGroupInTrigger={false}` with the group's mark as `triggerPrefix`).
+  const accessibleLabel = [
+    grouped && appliedGroup?.label ? appliedGroup.label : undefined,
+    modelLabel,
+    appliedLevelLabel,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  // The group's icon stands in for a model without one, unless the prefix already shows it.
+  const triggerIcon =
+    appliedModel?.icon ?? (grouped && triggerPrefix == null ? appliedGroup?.icon : undefined);
   const choosableModels = groups.reduce(
     (count, group) => count + group.models.filter((model) => selectable(group, model)).length,
     0,
@@ -311,7 +333,7 @@ export function ModelPicker({
   }, [disabled]);
 
   React.useEffect(() => {
-    if (openRequest > 0 && !disabled && hasMultipleChoices) setOpen(true);
+    if (openRequest > 0 && !disabled) setOpen(true);
     // Only a new request opens the picker; later choice changes must not reopen it.
   }, [openRequest]);
 
@@ -350,12 +372,20 @@ export function ModelPicker({
       size={size}
       className={cn("min-w-0 gap-2 overflow-hidden justify-between", className)}
       disabled={disabled || !hasMultipleChoices}
-      aria-label={`${labels.title}: ${label}`}
+      aria-label={`${labels.title}: ${accessibleLabel}`}
       onClick={() => setOpen(true)}
     />
   );
   const triggerContent = (
     <>
+      {triggerPrefix != null ? (
+        <span
+          data-slot="model-picker-prefix"
+          className="flex shrink-0 items-center gap-1.5 [&_svg:not([class*='size-'])]:size-4"
+        >
+          {triggerPrefix}
+        </span>
+      ) : null}
       {triggerIcon != null ? <ModelIcon icon={triggerIcon} small={size === "xs"} /> : null}
       <span className="min-w-0 flex-1 truncate text-left">{label}</span>
       <ChevronDown aria-hidden="true" data-icon="inline-end" />
@@ -382,7 +412,7 @@ export function ModelPicker({
             capabilityOf={capabilityOf}
             onSelect={(selection) => void apply(selection, { close: false })}
           />
-          <DrawerFooter className="pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <DrawerFooter>
             <Button type="button" onClick={() => onOpenChange(false)}>
               {pendingSelection ? <Spinner data-icon="inline-start" /> : null}
               {labels.done}
