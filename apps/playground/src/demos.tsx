@@ -241,6 +241,12 @@ import { AlertDemo } from "./demos/alert.js";
 import { EmptyDemo } from "./demos/empty.js";
 import { SheetDemo } from "./demos/sheet.js";
 import { ProgressDemo } from "./demos/progress.js";
+import { DescriptionListDemo } from "./demos/description-list.js";
+import { CopyValueDemo } from "./demos/copy-value.js";
+import { SearchFieldDemo } from "./demos/search-field.js";
+import { ResponsivePickerDemo } from "./demos/responsive-picker.js";
+import { TypingIndicatorDemo } from "./demos/typing-indicator.js";
+import { StatusGlyphDemo } from "./demos/status-glyph.js";
 
 function AlertDialogDemo() {
   return (
@@ -779,6 +785,8 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "command", title: "Command", Demo: CommandDemo },
   { id: "confirm-dialog", title: "Confirm dialog", Demo: ConfirmDialogDemo },
   { id: "context-menu", title: "Context menu", Demo: ContextMenuDemo },
+  { id: "copy-value", title: "Copy value", Demo: CopyValueDemo },
+  { id: "description-list", title: "Description list", Demo: DescriptionListDemo },
   { id: "dialog", title: "Dialog", Demo: DialogDemo },
   { id: "direction", title: "Direction", Demo: DirectionDemo },
   { id: "drawer", title: "Drawer", Demo: DrawerDemo },
@@ -810,7 +818,9 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
   { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
   { id: "resizable", title: "Resizable", Demo: ResizableDemo },
+  { id: "responsive-picker", title: "Responsive picker", Demo: ResponsivePickerDemo },
   { id: "scroll-area", title: "Scroll area", Demo: ScrollAreaDemo },
+  { id: "search-field", title: "Search field", Demo: SearchFieldDemo },
   { id: "select", title: "Select", Demo: SelectDemo },
   { id: "separator", title: "Separator", Demo: SeparatorDemo },
   { id: "sheet", title: "Sheet", Demo: SheetDemo },
@@ -819,6 +829,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "slider", title: "Slider", Demo: SliderDemo },
   { id: "sonner", title: "Sonner (toasts)", Demo: SonnerDemo },
   { id: "spinner", title: "Spinner", Demo: SpinnerDemo },
+  { id: "status-glyph", title: "Status glyph", Demo: StatusGlyphDemo },
   { id: "switch", title: "Switch", Demo: SwitchDemo },
   { id: "table", title: "Table", Demo: TableDemo },
   { id: "tabs", title: "Tabs", Demo: TabsDemo },
@@ -827,4 +838,5 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "toggle", title: "Toggle", Demo: ToggleDemo },
   { id: "tooltip", title: "Tooltip", Demo: TooltipDemo },
   { id: "trace", title: "Trace", Demo: TraceDemo },
+  { id: "typing-indicator", title: "Typing indicator", Demo: TypingIndicatorDemo },
 ];

@@ -39,6 +39,8 @@ const COMPONENTS = [
   "command",
   "confirm-dialog",
   "context-menu",
+  "copy-value",
+  "description-list",
   "dialog",
   "direction",
   "drawer",
@@ -70,7 +72,9 @@ const COMPONENTS = [
   "questionnaire",
   "radio-group",
   "resizable",
+  "responsive-picker",
   "scroll-area",
+  "search-field",
   "select",
   "separator",
   "sheet",
@@ -79,6 +83,7 @@ const COMPONENTS = [
   "slider",
   "sonner",
   "spinner",
+  "status-glyph",
   "switch",
   "table",
   "tabs",
@@ -87,6 +92,7 @@ const COMPONENTS = [
   "toggle-group",
   "tooltip",
   "trace",
+  "typing-indicator",
 ];
 
 function files(directory: string): string[] {
