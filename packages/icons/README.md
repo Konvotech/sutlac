@@ -34,17 +34,18 @@ Icons that the Stratis set lacks live in [`extra-icons/`](extra-icons) as SVG fi
 add them to the package and mark them `origin: "extra"` in `iconMetadata` (`"stratis"` for the
 rest). `extra-icons/aliases.json` adds other export names for existing icons:
 
-- **Extra icons:** `ArrowDown`, `BarChart`, `GitMerge`, `GitPullRequest`, `Zap`.
+- **Extra icons:** `ArrowDown`, `BarChart`, `GitMerge`, `GitPullRequest`, `IssueOpen`, `Zap`.
 - **Aliases:** `DotsHorizontal` (`DotHorizontal`), `FilterLines` (`Filter`), `ListBullet`
   (`List`), `PanelLeft` (`LayoutLeft`), `RefreshCw` (`ArrowRotateRight01`), `SearchMd`
-  (`Search01`). An alias is the same component as its icon, so its `displayName` is the icon's.
+  (`Search01`), `IssueClosed` (`CheckContained`). An alias is the same component as its icon, so
+  its `displayName` is the icon's.
 
 After changing `extra-icons/`, run `npm run generate:extras -w @konvotech/sutlac-icons`, which
 rebuilds the generated files from the committed Stratis icons without Figma.
 
 ## Brand icons
 
-Logos for agent harnesses and model vendors, published separately from the Stratis set (they are
+Logos for agent harnesses, model vendors and services, published separately from the Stratis set (they are
 not in the package root or `iconMetadata`):
 
 ```tsx
@@ -59,6 +60,7 @@ import { GeminiIcon } from "@konvotech/sutlac-icons/brands/gemini";
 - **Harnesses:** `ClaudeCodeIcon` (the Claude spark), `OpencodeIcon`, `ArfIcon`.
 - **Model vendors:** `AnthropicIcon`, `OpenAIIcon`, `GeminiIcon`, `OpenRouterIcon`, `OllamaIcon`,
   `XaiIcon`, `DeepSeekIcon`, `MistralIcon`, `MetaIcon` (Llama), `QwenIcon`.
+- **Services:** `GitHubIcon` (the Invertocat mark).
 
 Each is a component with the same props as the other icons (`size`, `className`, `title`, SVG
 props, a forwarded ref) plus `mono`, and static properties: `id` (the deep import path, e.g.
@@ -67,12 +69,12 @@ props, a forwarded ref) plus `mono`, and static properties: `id` (the deep impor
 - **Colour marks** (`brandColor` is a string: Claude Code, Gemini, DeepSeek, Mistral, Meta, Qwen)
   keep their brand fills. For multi-colour marks `brandColor` is the mark's main colour.
 - **Monochrome marks** (`brandColor: null`: opencode, ARF, Anthropic, OpenAI, OpenRouter, Ollama,
-  xAI) use `currentColor`, so they are black or white with the text colour.
+  xAI, GitHub) use `currentColor`, so they are black or white with the text colour.
 - `mono` draws any mark in `currentColor` (the brand's single-colour version where it has one).
 - Gradient ids are unique per rendered icon, so several colour Gemini or Meta icons on a page don't
   clash.
 
-`harnessBrandIcons`, `vendorBrandIcons` and `brandIcons` list them; `createBrandIcon` makes more
+`harnessBrandIcons`, `vendorBrandIcons`, `serviceBrandIcons` and `brandIcons` list them; `createBrandIcon` makes more
 from the same kind of definition. In `@konvotech/sutlac`, `HarnessIcon` and `VendorIcon` pick the
 logo by id, apply the colour rule and fall back to a monogram.
 

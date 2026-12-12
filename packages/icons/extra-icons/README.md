@@ -24,12 +24,14 @@ npm run generate:extras -w @konvotech/sutlac-icons
 | `BarChart`       | Drawn for golem web in the Stratis style.                    |
 | `GitMerge`       | Drawn for golem web in the Stratis style.                    |
 | `GitPullRequest` | Drawn for golem web in the Stratis style.                    |
+| `IssueOpen`      | Drawn for golem web in the Stratis style (a ring and a dot). |
 | `Zap`            | Drawn for golem web in the Stratis style (filled lightning). |
 
 | Alias            | Icon                 |
 | ---------------- | -------------------- |
 | `DotsHorizontal` | `DotHorizontal`      |
 | `FilterLines`    | `Filter`             |
+| `IssueClosed`    | `CheckContained`     |
 | `ListBullet`     | `List`               |
 | `PanelLeft`      | `LayoutLeft`         |
 | `RefreshCw`      | `ArrowRotateRight01` |
