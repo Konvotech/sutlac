@@ -50,11 +50,23 @@ function Marker({
   });
 }
 
-function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
+function MarkerIcon({
+  className,
+  label,
+  ...props
+}: React.ComponentProps<"span"> & {
+  /**
+   * What the icon says, when it says something the text beside it does not (a state such as
+   * "Open issue"). The icon is then an image with this name; without it (and without an
+   * `aria-label`) the icon is decoration and hidden from screen readers.
+   */
+  label?: string;
+}) {
+  const name = label ?? props["aria-label"];
   return (
     <span
       data-slot="marker-icon"
-      aria-hidden="true"
+      {...(name ? { role: "img", "aria-label": name } : { "aria-hidden": true })}
       className={cn("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     />

@@ -121,6 +121,70 @@ describe("HarnessIcon and VendorIcon", () => {
     expect(svg.classList).not.toContain("text-foreground");
   });
 
+  it("is hidden from screen readers without a label", () => {
+    const view = render(
+      <>
+        <HarnessIcon harness="claude-code" />
+        <VendorIcon vendor="openai" />
+      </>,
+    );
+    for (const svg of view.container.querySelectorAll("svg")) {
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      expect(svg.hasAttribute("role")).toBe(false);
+      expect(svg.hasAttribute("aria-label")).toBe(false);
+    }
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("uses label as the accessible name of logos and monograms", () => {
+    render(
+      <>
+        <HarnessIcon harness="claude" label="Claude Code" />
+        <VendorIcon vendor="openai" label="OpenAI" />
+        <VendorIcon vendor="moonshotai" label="Moonshot AI" />
+      </>,
+    );
+    for (const name of ["Claude Code", "OpenAI", "Moonshot AI"]) {
+      const svg = screen.getByRole("img", { name });
+      expect(svg.getAttribute("aria-label")).toBe(name);
+      expect(svg.hasAttribute("aria-hidden")).toBe(false);
+    }
+    expect(
+      screen.getByRole("img", { name: "Moonshot AI" }).querySelector("text")?.textContent,
+    ).toBe("MA");
+  });
+
+  it("prefers an explicit aria-label or title over label", () => {
+    render(
+      <>
+        <HarnessIcon harness="opencode" label="opencode" aria-label="Runs on opencode" />
+        <VendorIcon vendor="google" label="Google" title="Gemini" />
+      </>,
+    );
+    expect(screen.getByRole("img", { name: "Runs on opencode" })).toBeTruthy();
+    const titled = screen.getByRole("img", { name: "Gemini" });
+    expect(titled.hasAttribute("aria-label")).toBe(false);
+    expect(screen.queryByRole("img", { name: "Google" })).toBeNull();
+  });
+
+  it("is decoration with decorative, keeping the label for the monogram only", () => {
+    const view = render(
+      <>
+        <HarnessIcon harness="claude-code" label="Claude Code" decorative />
+        <VendorIcon vendor="moonshotai" label="Moonshot AI" decorative aria-label="Ignored" />
+      </>,
+    );
+    const [logo, monogram] = [...view.container.querySelectorAll("svg")];
+    for (const svg of [logo!, monogram!]) {
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      expect(svg.hasAttribute("aria-label")).toBe(false);
+      expect(svg.hasAttribute("role")).toBe(false);
+      expect(svg.hasAttribute("decorative")).toBe(false);
+    }
+    expect(monogram!.querySelector("text")?.textContent).toBe("MA");
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
   it("falls back to a monogram for unknown ids, sized like the icon", () => {
     const view = render(
       <>
