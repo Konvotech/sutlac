@@ -1,21 +1,13 @@
-import * as React from "react";
+import { useMediaQuery } from "./use-media-query.js";
 
 const MOBILE_BREAKPOINT = 768;
 
-export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
-
-  React.useEffect(() => {
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    // Test environments such as jsdom have no matchMedia: keep the first reading there.
-    if (typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  return !!isMobile;
+/**
+ * True below `breakpoint` (768px by default, Tailwind's `md`). The answer is right on the first
+ * client render: it is read from `window.matchMedia` synchronously, so an app doesn't paint the
+ * desktop layout on a phone first. On the server and during hydration it is `false`. Where
+ * `window.matchMedia` is missing (jsdom) it compares `window.innerWidth` and follows `resize`.
+ */
+export function useIsMobile(breakpoint: number = MOBILE_BREAKPOINT): boolean {
+  return useMediaQuery(`(max-width: ${breakpoint - 1}px)`, () => window.innerWidth < breakpoint);
 }
