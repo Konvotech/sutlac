@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.1" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.1`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.1"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.1"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.5.0` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.5.1` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -227,8 +227,8 @@ keep working.
 
 ### 0.5.1
 
-The gaps golem web still worked around on 0.5.0. All additive; one change an app may notice is
-listed last.
+The gaps golem web still worked around on 0.5.0. The APIs are additive; the changes an app may
+notice are listed last.
 
 - **MessageScroller never scrolls sideways.** `MessageScrollerViewport` is `overflow-x-hidden`
   and `MessageScrollerContent` is `min-w-0 overflow-x-clip`, so a row wider than the column (a
@@ -296,6 +296,13 @@ listed last.
     defaultSize="30%"
   />
   ```
+
+Changes an app may notice when it upgrades: content wider than a `MessageScroller`'s column is
+clipped instead of scrolling the feed sideways (wide code blocks and tables should scroll inside
+themselves, as they should already); `sr-only` text is positioned at its containing block's start
+corner; `StatusGlyph status="warm"` is orange (`--warm`) instead of amber (`--warning`); the
+default `Badge` size moved its height, padding and icon classes into a `size` variant, with the
+same result.
 
 ### 0.5.0
 
