@@ -282,6 +282,21 @@ listed last.
   />
   ```
 
+- **ResizablePanel** `openSize`: the size an `open`-controlled panel opens at when `open` turns
+  `true`, instead of its size before it closed (pixels or a string such as `"50%"`, as for
+  `defaultSize`). A function is called at that moment, so it can read a remembered width or pick
+  one for what is shown; returning `undefined` falls back to the last size. Mounting open still
+  uses `defaultSize`; dragging it open keeps the user's size.
+
+  ```tsx
+  <ResizablePanel
+    open={panelOpen}
+    onOpenChange={setPanelOpen}
+    openSize={() => (runOpen ? "50%" : readLayout().width)}
+    defaultSize="30%"
+  />
+  ```
+
 ### 0.5.0
 
 Found while rebuilding golem web on 0.4.0: what the app had to work around is now in the
@@ -369,8 +384,8 @@ components. New components:
 - **MessageScroller.** `<MessageScrollerProvider defaultScrollPosition="start">` opens at the
   first item.
 - **Resizable.** `<ResizablePanel open={open} onOpenChange={setOpen}>` is a collapsible panel a
-  button controls (it reopens at its last size, or `defaultSize`); `maximized` lays a panel over
-  its group while the others keep their state.
+  button controls (it reopens at its last size, or `defaultSize`; since 0.5.1 at `openSize`);
+  `maximized` lays a panel over its group while the others keep their state.
 - **QueryState** takes `loading` (a skeleton instead of the spinner) and `queries` (several
   queries, their data in order); `mergeQueries` does the same outside it.
 - **CodeBlock.** `<CodeBlockContent language="ts" highlight={highlightCode}>` colours a string of
