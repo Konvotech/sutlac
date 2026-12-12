@@ -236,6 +236,11 @@ import { TabsDemo } from "./demos/tabs.js";
 import { TooltipDemo } from "./demos/tooltip.js";
 import { CommandDemo } from "./demos/command.js";
 import { MarkerDemo } from "./demos/marker.js";
+import { BadgeDemo } from "./demos/badge.js";
+import { AlertDemo } from "./demos/alert.js";
+import { EmptyDemo } from "./demos/empty.js";
+import { SheetDemo } from "./demos/sheet.js";
+import { ProgressDemo } from "./demos/progress.js";
 
 function AlertDialogDemo() {
   return (
@@ -256,30 +261,6 @@ function AlertDialogDemo() {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-function AlertDemo() {
-  return (
-    <div className="grid gap-3">
-      <Alert>
-        <InformationCircleContained />
-        <AlertTitle>Heads up</AlertTitle>
-        <AlertDescription>Tokens can be overridden after importing the theme.</AlertDescription>
-      </Alert>
-      <Alert variant="warning">
-        <AlertTriangle />
-        <AlertTitle>Sandbox expires in 10 minutes</AlertTitle>
-        <AlertDescription>
-          Push your branch or extend the sandbox to keep your work.
-        </AlertDescription>
-      </Alert>
-      <Alert variant="destructive">
-        <AlertTriangle />
-        <AlertTitle>Build failed</AlertTitle>
-        <AlertDescription>Check the logs for details.</AlertDescription>
-      </Alert>
-    </div>
   );
 }
 
@@ -310,17 +291,6 @@ function AttachmentDemo() {
         </AttachmentContent>
       </Attachment>
     </AttachmentGroup>
-  );
-}
-
-function BadgeDemo() {
-  return (
-    <Row>
-      <Badge>Default</Badge>
-      <Badge variant="secondary">Secondary</Badge>
-      <Badge variant="outline">Outline</Badge>
-      <Badge variant="destructive">Destructive</Badge>
-    </Row>
   );
 }
 
@@ -472,23 +442,6 @@ function DropdownMenuDemo() {
   );
 }
 
-function EmptyDemo() {
-  return (
-    <Empty className="border border-dashed">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Inbox01 />
-        </EmptyMedia>
-        <EmptyTitle>No messages</EmptyTitle>
-        <EmptyDescription>New messages will show up here.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button size="sm">Compose</Button>
-      </EmptyContent>
-    </Empty>
-  );
-}
-
 function FieldDemo() {
   return (
     <FieldSet className="max-w-sm">
@@ -582,26 +535,6 @@ function ProfileAvatarDemo() {
   );
 }
 
-function ProgressDemo() {
-  const [value, setValue] = React.useState(35);
-  return (
-    <div className="grid max-w-sm gap-3">
-      <Progress value={value}>
-        <ProgressLabel>Upload</ProgressLabel>
-        <ProgressValue />
-      </Progress>
-      <Button
-        size="sm"
-        variant="outline"
-        className="w-fit"
-        onClick={() => setValue((v) => (v + 20) % 120)}
-      >
-        Advance
-      </Button>
-    </div>
-  );
-}
-
 function ScrollAreaDemo() {
   return (
     <ScrollArea className="h-40 max-w-sm rounded-md border">
@@ -650,20 +583,6 @@ function SeparatorDemo() {
         <span>Right</span>
       </Row>
     </div>
-  );
-}
-
-function SheetDemo() {
-  return (
-    <Sheet>
-      <SheetTrigger render={<Button variant="outline" />}>Open sheet</SheetTrigger>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>Settings</SheetTitle>
-          <SheetDescription>Adjust your workspace preferences.</SheetDescription>
-        </SheetHeader>
-      </SheetContent>
-    </Sheet>
   );
 }
 
