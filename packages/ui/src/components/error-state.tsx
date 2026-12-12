@@ -18,16 +18,22 @@ function ErrorState({
   retry,
   title = "Couldn’t load this view",
   retryLabel = "Retry",
+  bordered = true,
+  size = "default",
   className,
 }: {
   message: ReactNode;
   retry?: () => void;
   title?: ReactNode;
   retryLabel?: ReactNode;
+  /** `false` drops the border, for an error inside a panel or card that has its own frame. */
+  bordered?: boolean;
+  /** `sm` is the compact version (see `Empty`), with a small Retry button. */
+  size?: "default" | "sm";
   className?: string;
 }) {
   return (
-    <Empty data-slot="error-state" className={cn("border", className)}>
+    <Empty data-slot="error-state" size={size} className={cn(bordered && "border", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <AlertCircle />
@@ -37,7 +43,7 @@ function ErrorState({
       </EmptyHeader>
       {retry ? (
         <EmptyContent>
-          <Button variant="outline" onClick={retry}>
+          <Button variant="outline" size={size === "sm" ? "sm" : "default"} onClick={retry}>
             <Refresh01 data-icon="inline-start" />
             {retryLabel}
           </Button>
