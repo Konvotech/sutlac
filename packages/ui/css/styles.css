@@ -17,6 +17,21 @@
    from node_modules (where automatic source detection does not look) and from a workspace. */
 @source "../dist/**/*.js";
 
+/*
+ * Visually hidden text sits at its containing block's start corner instead of where it would have
+ * been in the line. Tailwind's `sr-only` is `position: absolute` without insets, so the box stays
+ * at its static position: in a `truncate` line after a long title, that can be hundreds of pixels
+ * past the edge. When the positioned ancestor is outside the element that clips the line (a
+ * `<a class="truncate">` inside a `relative` card), nothing clips the 1px box and it widens the
+ * scroll container it is in, which a phone then lets the user pan sideways. At the start corner it
+ * never reaches past anything. This extends Tailwind's own `sr-only`, variants (`max-sm:sr-only`)
+ * included; `not-sr-only` is `position: static`, which ignores the insets.
+ */
+@utility sr-only {
+  inset-inline-start: 0;
+  top: 0;
+}
+
 /* SidebarTrigger swaps its open and closed icons in place. In the components layer so that
    utilities on the same elements still win. */
 @layer components {

@@ -138,7 +138,7 @@ The CSS entry points:
 
 | Entry                               | Contents                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides).                                                                                                                       |
+| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides, `sr-only` pinned to its start corner).                                                                                 |
 | `@konvotech/sutlac/theme.css`       | Only the tokens: `:root` and `.dark` variables, the `@theme inline` mapping, `@custom-variant dark`, and the base layer (border, outline, body colours, font). Import it after your own `@import "tailwindcss"` if you assemble Tailwind yourself; then also add an `@source` pointing at `node_modules/@konvotech/sutlac/dist`, relative to your CSS file. |
 | `@konvotech/sutlac/shadcn.css`      | The custom variants (`data-open:`, `data-checked:`, …), utilities and keyframes the shadcn components use: a vendored copy of `shadcn/tailwind.css`, so apps don't install the `shadcn` CLI. Already in `styles.css`; import it after `tailwindcss` if you assemble Tailwind yourself.                                                                      |
 | `@konvotech/sutlac/fonts/inter.css` | Latin and latin-ext Inter Variable faces from `@fontsource-variable/inter`. `--font-sans` is `"Inter Variable", sans-serif`, as in baklava, so without this file (and for scripts outside these subsets) text uses the browser's default sans-serif font.                                                                                                   |
@@ -233,6 +233,13 @@ listed last.
   hidden label past a truncated title, a long unbroken line) can't make the feed pan sideways on
   iOS. `clip` makes no scroll container, so `position: sticky` inside still works, and it clips at
   the content's padding box, so focus rings inside its padding stay visible.
+- **`sr-only` stays in its corner.** `styles.css` extends Tailwind's `sr-only` (and its variants,
+  such as `max-sm:sr-only`) with `inset-inline-start: 0; top: 0`. Without insets the 1px box sits
+  where the text would have been: after a long title in a `truncate` line, far past the edge,
+  where it widens the nearest scroll container if the positioned ancestor is outside the element
+  that clips the line. `not-sr-only` is `position: static`, which ignores the insets. The rule is
+  in `styles.css`, not `theme.css` (which holds only tokens); an app that assembles Tailwind
+  itself can copy the four-line `@utility sr-only` block.
 
 ### 0.5.0
 
