@@ -1,22 +1,14 @@
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
-  AlertTriangle,
-  Bold01,
   FileAttach01,
   Folder,
   Home01,
   Inbox01,
-  InformationCircleContained,
-  Italics01,
-  Mail01,
   Menu01,
-  Plus01,
   Search01,
-  Settings,
   Star01,
   Trash01,
-  Underline01,
   X01 as X,
 } from "@konvotech/sutlac-icons";
 import {
@@ -30,7 +22,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@konvotech/sutlac/components/alert-dialog";
-import { Alert, AlertDescription, AlertTitle } from "@konvotech/sutlac/components/alert";
 import {
   Attachment,
   AttachmentAction,
@@ -67,16 +58,6 @@ import {
   CollapsibleTrigger,
 } from "@konvotech/sutlac/components/collapsible";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut,
-} from "@konvotech/sutlac/components/command";
-import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -106,14 +87,6 @@ import {
   DropdownMenuTrigger,
 } from "@konvotech/sutlac/components/dropdown-menu";
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@konvotech/sutlac/components/empty";
-import {
   Field,
   FieldDescription,
   FieldGroup,
@@ -129,7 +102,6 @@ import {
 } from "@konvotech/sutlac/components/input-group";
 import { Input } from "@konvotech/sutlac/components/input";
 import { Label } from "@konvotech/sutlac/components/label";
-import { Marker, MarkerContent, MarkerIcon } from "@konvotech/sutlac/components/marker";
 import {
   Message,
   MessageContent,
@@ -146,7 +118,6 @@ import {
   PopoverTrigger,
 } from "@konvotech/sutlac/components/popover";
 import { ProfileAvatar } from "@konvotech/sutlac/components/profile-avatar";
-import { Progress, ProgressLabel, ProgressValue } from "@konvotech/sutlac/components/progress";
 import { ScrollArea } from "@konvotech/sutlac/components/scroll-area";
 import {
   Select,
@@ -156,14 +127,6 @@ import {
   SelectValue,
 } from "@konvotech/sutlac/components/select";
 import { Separator } from "@konvotech/sutlac/components/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@konvotech/sutlac/components/sheet";
 import {
   Sidebar,
   SidebarContent,
@@ -192,9 +155,7 @@ import {
   TableHeader,
   TableRow,
 } from "@konvotech/sutlac/components/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@konvotech/sutlac/components/tabs";
 import { Textarea } from "@konvotech/sutlac/components/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@konvotech/sutlac/components/tooltip";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 import { Row } from "./demos/row.js";
 import { AccordionDemo } from "./demos/accordion.js";
