@@ -303,6 +303,10 @@ function BubbleDemo() {
       <Bubble variant="secondary" align="end" className="self-end">
         <BubbleContent>Sure, here are the three decisions we made.</BubbleContent>
       </Bubble>
+      {/* Not picked up yet: a queued message, a prompt waiting for its run. */}
+      <Bubble variant="pending" align="end" className="self-end">
+        <BubbleContent>Also list who owns each of them.</BubbleContent>
+      </Bubble>
     </BubbleGroup>
   );
 }
@@ -419,6 +423,7 @@ function DialogDemo() {
 
 function DropdownMenuDemo() {
   const [showStatus, setShowStatus] = React.useState(true);
+  const [compact, setCompact] = React.useState(false);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
@@ -432,8 +437,12 @@ function DropdownMenuDemo() {
           <DropdownMenuItem>Billing</DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {/* A checkbox item keeps the menu open; with closeOnClick it closes like a plain item. */}
         <DropdownMenuCheckboxItem checked={showStatus} onCheckedChange={setShowStatus}>
           Show status bar
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={compact} onCheckedChange={setCompact} closeOnClick>
+          Compact rows (closes)
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">Log out</DropdownMenuItem>
