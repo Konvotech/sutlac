@@ -1,0 +1,11 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+export const MediaStrip01 = createIcon("MediaStrip01", [
+    [
+        "path",
+        {
+            stroke: "currentColor",
+            d: "M3 7.2h18M3 16.8h18M12 2.4v19.2m4.8-19.2v4.8m0 9.6v4.8M7.2 2.4v4.8m0 9.6v4.8M6 2.4h12A3.6 3.6 0 0 1 21.6 6v12a3.6 3.6 0 0 1-3.6 3.6H6A3.6 3.6 0 0 1 2.4 18V6A3.6 3.6 0 0 1 6 2.4",
+        },
+    ],
+], "0 0 24 24");
