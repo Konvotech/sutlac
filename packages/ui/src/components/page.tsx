@@ -1,11 +1,54 @@
-import type { ReactElement, ReactNode } from "react";
+"use client";
+
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import type { IconComponent } from "@konvotech/sutlac-icons";
 
 import { useDocumentTitle } from "../hooks/use-document-title.js";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./empty.js";
 import { ErrorState } from "./error-state.js";
+import { Skeleton } from "./skeleton.js";
 import { Spinner } from "./spinner.js";
+
+type PageHeaderProps = Omit<ComponentProps<"header">, "title" | "children"> & {
+  /** The page's name, in an `h1`. */
+  title: ReactNode;
+  /** A line under the title, muted. */
+  description?: ReactNode;
+  /** Buttons at the end of the header (below the title on phones). */
+  actions?: ReactNode;
+};
+
+/**
+ * A page's header on its own: an `h1` with the title, the description under it and the actions
+ * at the end, ruled off from what follows. It is the header `Page` renders, for pages that keep
+ * their own frame; unlike `Page`, it does not name the browser tab (call `useDocumentTitle`).
+ */
+function PageHeader({ title, description, actions, className, ...props }: PageHeaderProps) {
+  return (
+    <header
+      data-slot="page-header"
+      className={cn(
+        "flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between",
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {description ? (
+          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div data-slot="page-actions" className="flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      ) : null}
+    </header>
+  );
+}
 
 type PageBaseProps = {
   children: ReactNode;
@@ -53,27 +96,102 @@ function Page({ title, description, actions, children, header = true, className 
       className={cn("flex w-full min-w-0 flex-col gap-6", className)}
     >
       {header === true ? (
-        <header
-          data-slot="page-header"
-          className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between"
-        >
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-            {description ? (
-              <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{description}</p>
-            ) : null}
-          </div>
-          {actions ? (
-            <div data-slot="page-actions" className="flex shrink-0 flex-wrap items-center gap-2">
-              {actions}
-            </div>
-          ) : null}
-        </header>
+        <PageHeader title={title} description={description} actions={actions} />
       ) : header === false ? null : (
         header
       )}
       {children}
     </div>
+  );
+}
+
+type PageSkeletonProps = Omit<ComponentProps<"div">, "children"> & {
+  /** How many rows (`list`) or cards (`cards`). Default 5. */
+  rows?: number;
+  /**
+   * `list` (default): full-width rows under a rule, for a table or a list. `cards`: a grid of
+   * cards, one column on phones and up to three on wide screens.
+   */
+  layout?: "list" | "cards";
+  /** The header's placeholder (a title and a description). `false` for the body only. */
+  header?: boolean;
+  /** Also a placeholder for the header's actions. */
+  actions?: boolean;
+};
+
+/**
+ * The shape of a page while its data loads: the header's title and description, then rows or
+ * cards. Only the look; `PageLoading` is the same with a "Loading" status for screen readers.
+ */
+function PageSkeleton({
+  rows = 5,
+  layout = "list",
+  header = true,
+  actions = false,
+  className,
+  ...props
+}: PageSkeletonProps) {
+  const items = Array.from({ length: Math.max(0, rows) }, (_, index) => index);
+  return (
+    <div
+      data-slot="page-skeleton"
+      data-layout={layout}
+      className={cn("flex w-full min-w-0 flex-col gap-6", className)}
+      {...props}
+    >
+      {header ? (
+        <div
+          data-slot="page-skeleton-header"
+          className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          {actions ? <Skeleton className="h-8 w-28 shrink-0" /> : null}
+        </div>
+      ) : null}
+      {layout === "cards" ? (
+        <div
+          data-slot="page-skeleton-body"
+          className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", header && "border-t pt-5")}
+        >
+          {items.map((index) => (
+            <Skeleton key={index} className="h-32 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : (
+        <div
+          data-slot="page-skeleton-body"
+          className={cn("flex flex-col gap-3", header && "border-t pt-5")}
+        >
+          {items.map((index) => (
+            <Skeleton key={index} className="h-12 w-full" />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type PageLoadingProps = PageSkeletonProps & {
+  /** The status's accessible name. Default: the `loading` string ("Loading"). */
+  label?: string;
+};
+
+/**
+ * A page that is loading: `PageSkeleton` as a status named "Loading", to render in place of the
+ * page (or under a `PageHeader` with `header={false}`) until its data is there.
+ */
+function PageLoading({ label, ...props }: PageLoadingProps) {
+  const strings = useStrings();
+  return (
+    <PageSkeleton
+      data-slot="page-loading"
+      role="status"
+      aria-label={label ?? strings.loading}
+      {...props}
+    />
   );
 }
 
@@ -195,15 +313,17 @@ function QueryState({
   queries,
   children,
   loading,
-  loadingLabel = "Loading",
-  errorTitle = "Couldn’t load this view",
-  fallbackErrorMessage = "Something went wrong.",
-  retryLabel = "Retry",
+  loadingLabel: loadingLabelProp,
+  errorTitle,
+  fallbackErrorMessage,
+  retryLabel,
 }: QueryStateStrings & {
   query?: QueryLike<unknown> | undefined;
   queries?: readonly QueryLike<unknown>[] | undefined;
   children: (...data: never[]) => ReactNode;
 }) {
+  const strings = useStrings();
+  const loadingLabel = loadingLabelProp ?? strings.loading;
   const query: QueryLike<unknown> = queries
     ? mergeQueries(queries)
     : (single ?? { data: undefined, error: undefined, isPending: true });
@@ -215,7 +335,7 @@ function QueryState({
         message={
           query.error instanceof Error && query.error.message
             ? query.error.message
-            : fallbackErrorMessage
+            : (fallbackErrorMessage ?? strings.errorMessage)
         }
         retryLabel={retryLabel}
         {...(refetch ? { retry: () => void refetch() } : {})}
@@ -252,8 +372,14 @@ export {
   EmptyState,
   mergeQueries,
   Page,
+  PageHeader,
+  PageLoading,
+  PageSkeleton,
   QueryState,
+  type PageHeaderProps,
+  type PageLoadingProps,
   type PageProps,
+  type PageSkeletonProps,
   type QueryData,
   type QueryLike,
 };

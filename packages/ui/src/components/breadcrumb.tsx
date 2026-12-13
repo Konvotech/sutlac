@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { ChevronRight, DotHorizontal } from "@konvotech/sutlac-icons";
 
@@ -77,6 +80,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
 }
 
 function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  const strings = useStrings();
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -86,7 +90,7 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       <DotHorizontal />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{strings.more}</span>
     </span>
   );
 }

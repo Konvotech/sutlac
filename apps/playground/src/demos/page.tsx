@@ -1,7 +1,13 @@
 import * as React from "react";
 import { Inbox01, Plus01 } from "@konvotech/sutlac-icons";
 import { Button } from "@konvotech/sutlac/components/button";
-import { EmptyState, Page, QueryState } from "@konvotech/sutlac/components/page";
+import {
+  EmptyState,
+  Page,
+  PageHeader,
+  PageLoading,
+  QueryState,
+} from "@konvotech/sutlac/components/page";
 import { Skeleton } from "@konvotech/sutlac/components/skeleton";
 import { Switch } from "@konvotech/sutlac/components/switch";
 import { DocumentTitleProvider } from "@konvotech/sutlac/hooks/use-document-title";
@@ -16,6 +22,7 @@ const files = ["report.pdf", "notes.md", "budget.xlsx"];
 export function PageDemo() {
   const [status, setStatus] = React.useState<Status>("data");
   const [skeleton, setSkeleton] = React.useState(true);
+  const [loadingLayout, setLoadingLayout] = React.useState<"list" | "cards">("list");
   const query = {
     data: status === "data" ? files : status === "empty" ? [] : undefined,
     error: status === "error" ? new Error("The server did not answer in time.") : null,
@@ -115,6 +122,37 @@ export function PageDemo() {
               ))}
             </ul>
           </Page>
+        </div>
+        {/* PageHeader alone, in a page that keeps its own frame. */}
+        <div className="flex flex-col gap-6 rounded-lg border p-6" data-testid="page-header-alone">
+          <PageHeader
+            title="Runs"
+            description="PageHeader on its own: the same header, without Page's frame."
+            actions={
+              <Button size="sm" variant="outline">
+                Export
+              </Button>
+            }
+          />
+          <p className="text-sm text-muted-foreground">The page's own layout goes here.</p>
+        </div>
+        {/* A whole page while its data loads. */}
+        <div className="grid gap-3">
+          <Row>
+            {(["list", "cards"] as const).map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={loadingLayout === value ? "secondary" : "ghost"}
+                onClick={() => setLoadingLayout(value)}
+              >
+                PageLoading layout="{value}"
+              </Button>
+            ))}
+          </Row>
+          <div className="rounded-lg border p-6">
+            <PageLoading rows={loadingLayout === "cards" ? 3 : 4} layout={loadingLayout} actions />
+          </div>
         </div>
         {/* Several queries as one view: it loads until both have data, and Retry reloads both. */}
         <div className="rounded-lg border p-6">

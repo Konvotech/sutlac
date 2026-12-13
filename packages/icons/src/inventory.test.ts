@@ -19,8 +19,17 @@ const iconFiles = readdirSync(iconDirectory).filter(
   (file) => file.endsWith(".ts") && !aliasFiles.has(file),
 );
 
-// Icons that golem web drew locally because @konvotech/sutlac-icons had no icon by that name.
-const EXTRA_ICONS = ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "IssueOpen", "Zap"];
+// Icons that golem web (and, for Eye, lahmacun) drew locally because @konvotech/sutlac-icons had
+// no icon by that name.
+const EXTRA_ICONS = [
+  "ArrowDown",
+  "BarChart",
+  "Eye",
+  "GitMerge",
+  "GitPullRequest",
+  "IssueOpen",
+  "Zap",
+];
 const ALIASES = {
   DotsHorizontal: "DotHorizontal",
   FilterLines: "Filter",
@@ -82,6 +91,19 @@ describe("generated icon inventory", () => {
     expect(iconMetadata.filter((icon) => icon.origin === "stratis")).toHaveLength(
       iconNames.length - EXTRA_ICONS.length,
     );
+  });
+
+  it("draws Eye with its outline, which the Stratis EyeOpen export lost", () => {
+    const source = (name: string) =>
+      readFileSync(new URL(`./icons/${toSlug(name)}.ts`, import.meta.url), "utf8");
+    const paths = (name: string) => [...source(name).matchAll(/\bd: "([^"]+)"/gu)].map((m) => m[1]);
+    const eye = paths("Eye");
+    // The outline, then EyeOpen's pupil.
+    expect(eye).toHaveLength(2);
+    expect(eye[0]).toMatch(/^M21\.6 12\.03/u);
+    expect(eye[1]).toBe(paths("EyeOpen")[0]);
+    expect(paths("EyeOpen")).toHaveLength(1);
+    expect(iconNames).toContain("Eye");
   });
 
   it("exports the aliases as the same components, with deep imports", async () => {

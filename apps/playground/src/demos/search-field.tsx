@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NativeSelect, NativeSelectOption } from "@konvotech/sutlac/components/native-select";
 import { SearchField } from "@konvotech/sutlac/components/search-field";
 
 const RUNS = [
@@ -33,6 +34,20 @@ export function SearchFieldDemo() {
       <p className="text-xs text-muted-foreground" data-testid="search-submitted">
         Submitted with Enter: {submitted === null ? "nothing yet" : `"${submitted}"`}
       </p>
+      {/* A filter bar that is the search landmark: the field inside is not one of its own. */}
+      <div
+        role="search"
+        aria-label="Filter members"
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+        data-testid="filter-bar"
+      >
+        <SearchField landmark={false} label="Search members" placeholder="Name or email" />
+        <NativeSelect aria-label="Role" defaultValue="">
+          <NativeSelectOption value="">Any role</NativeSelectOption>
+          <NativeSelectOption value="admin">Admin</NativeSelectOption>
+          <NativeSelectOption value="member">Member</NativeSelectOption>
+        </NativeSelect>
+      </div>
       <SearchField defaultValue="loading results" loading label="Search (loading)" />
       <SearchField defaultValue="disabled" disabled label="Search (disabled)" />
     </div>

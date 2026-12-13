@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check01 as Check, CopyLeft as Copy } from "@konvotech/sutlac-icons";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { toast } from "./sonner.js";
 
@@ -14,9 +15,9 @@ import { toast } from "./sonner.js";
 function CopyValue({
   value,
   children,
-  label = "Copy",
-  copiedMessage = "Copied",
-  errorMessage = "Could not copy to the clipboard",
+  label: labelProp,
+  copiedMessage: copiedMessageProp,
+  errorMessage: errorMessageProp,
   icon,
   hint = true,
   notify = true,
@@ -42,6 +43,10 @@ function CopyValue({
   /** Called with the value once it is on the clipboard. */
   onCopy?: (value: string) => void;
 }) {
+  const strings = useStrings();
+  const label = labelProp ?? strings.copy;
+  const copiedMessage = copiedMessageProp ?? strings.copied;
+  const errorMessage = errorMessageProp ?? strings.copyFailed;
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {

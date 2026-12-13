@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog.js";
 import { InputGroup, InputGroupAddon } from "./input-group.js";
@@ -24,8 +25,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 type CommandProps = React.ComponentProps<typeof CommandPrimitive>;
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title: titleProp,
+  description: descriptionProp,
   children,
   className,
   showCloseButton = false,
@@ -57,6 +58,9 @@ function CommandDialog({
   commandProps?: Omit<CommandProps, "children">;
   children: React.ReactNode;
 }) {
+  const strings = useStrings();
+  const title = titleProp ?? strings.commandTitle;
+  const description = descriptionProp ?? strings.commandDescription;
   return (
     <Dialog {...props}>
       <DialogContent

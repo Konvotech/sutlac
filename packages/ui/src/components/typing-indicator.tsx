@@ -1,5 +1,8 @@
+"use client";
+
 import * as React from "react";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 
 const DOT_DELAYS = [0, 160, 320] as const;
@@ -10,7 +13,7 @@ const DOT_DELAYS = [0, 160, 320] as const;
  * pill, for use inside a bubble or a line of text.
  */
 function TypingIndicator({
-  label = "Typing",
+  label,
   variant = "bubble",
   className,
   ...props
@@ -19,6 +22,7 @@ function TypingIndicator({
   label?: string;
   variant?: "bubble" | "plain";
 }) {
+  const strings = useStrings();
   return (
     <span
       data-slot="typing-indicator"
@@ -39,7 +43,7 @@ function TypingIndicator({
           style={{ animationDelay: `${delay}ms` }}
         />
       ))}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? strings.typing}</span>
     </span>
   );
 }

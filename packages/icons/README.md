@@ -5,7 +5,7 @@ from the `icons-v<version>` git tag of that repository (`@konvotech/sutlac` brin
 the matching tag); see the repository README.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#icons-v0.5.1"
+npm install "git+https://github.com/Konvotech/sutlac.git#icons-v0.6.0"
 ```
 
 Typed React components generated from the
@@ -34,7 +34,7 @@ Icons that the Stratis set lacks live in [`extra-icons/`](extra-icons) as SVG fi
 add them to the package and mark them `origin: "extra"` in `iconMetadata` (`"stratis"` for the
 rest). `extra-icons/aliases.json` adds other export names for existing icons:
 
-- **Extra icons:** `ArrowDown`, `BarChart`, `GitMerge`, `GitPullRequest`, `IssueOpen`, `Zap`.
+- **Extra icons:** `ArrowDown`, `BarChart`, `Eye`, `GitMerge`, `GitPullRequest`, `IssueOpen`, `Zap`.
 - **Aliases:** `DotsHorizontal` (`DotHorizontal`), `FilterLines` (`Filter`), `ListBullet`
   (`List`), `PanelLeft` (`LayoutLeft`), `RefreshCw` (`ArrowRotateRight01`), `SearchMd`
   (`Search01`), `IssueClosed` (`CheckContained`). An alias is the same component as its icon, so

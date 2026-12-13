@@ -348,6 +348,7 @@ export const iconNames = [
   "Eraser02",
   "Expand",
   "Expand02",
+  "Eye",
   "EyeClosed",
   "EyeOpen",
   "FaceId01",
@@ -3599,6 +3600,14 @@ export const iconMetadata = [
     category: "general",
     sourceHash: "6299a6c711edb6f4fb3bb6281a81b2522eb57830683567d761a843f25d33b560",
     origin: "stratis",
+  },
+  {
+    name: "Eye",
+    sourceName: "eye",
+    figmaNodeId: null,
+    category: "general",
+    sourceHash: "30cfe667d8b23dea07ea310150113d79ba5888f30cb60a4ef31b7c0fcd4fd2ad",
+    origin: "extra",
   },
   {
     name: "EyeClosed",

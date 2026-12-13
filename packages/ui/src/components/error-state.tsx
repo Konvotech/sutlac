@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { AlertCircle, Refresh01 } from "@konvotech/sutlac-icons";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import {
@@ -16,8 +19,8 @@ import {
 function ErrorState({
   message,
   retry,
-  title = "Couldn’t load this view",
-  retryLabel = "Retry",
+  title,
+  retryLabel,
   bordered = true,
   size = "default",
   className,
@@ -32,20 +35,21 @@ function ErrorState({
   size?: "default" | "sm";
   className?: string;
 }) {
+  const strings = useStrings();
   return (
     <Empty data-slot="error-state" size={size} className={cn(bordered && "border", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <AlertCircle />
         </EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyTitle>{title ?? strings.errorTitle}</EmptyTitle>
         <EmptyDescription>{message}</EmptyDescription>
       </EmptyHeader>
       {retry ? (
         <EmptyContent>
           <Button variant="outline" size={size === "sm" ? "sm" : "default"} onClick={retry}>
             <Refresh01 data-icon="inline-start" />
-            {retryLabel}
+            {retryLabel ?? strings.retry}
           </Button>
         </EmptyContent>
       ) : null}

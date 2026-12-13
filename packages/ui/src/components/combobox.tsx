@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 
 import { Button } from "./button.js";
@@ -126,10 +127,11 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
 }
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+  const strings = useStrings();
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
-      aria-label="Clear"
+      aria-label={strings.clear}
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
@@ -145,9 +147,9 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
-  clearLabel = "Clear",
+  clearLabel,
   loading = false,
-  loadingLabel = "Loading",
+  loadingLabel,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
@@ -159,6 +161,7 @@ function ComboboxInput({
   /** The spinner's accessible name. */
   loadingLabel?: string;
 }) {
+  const strings = useStrings();
   return (
     <InputGroup className={cn("w-auto", className)} onKeyDown={submitFormOnEnter}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
@@ -166,7 +169,7 @@ function ComboboxInput({
         {loading && (
           <Spinner
             data-slot="combobox-loading"
-            aria-label={loadingLabel}
+            aria-label={loadingLabel ?? strings.loading}
             className="pointer-events-none size-3.5 text-muted-foreground"
           />
         )}
@@ -180,7 +183,9 @@ function ComboboxInput({
             disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} aria-label={clearLabel} />}
+        {showClear && (
+          <ComboboxClear disabled={disabled} aria-label={clearLabel ?? strings.clear} />
+        )}
       </InputGroupAddon>
       {children}
     </InputGroup>

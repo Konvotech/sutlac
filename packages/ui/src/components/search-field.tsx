@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search01 as Search, X01 as X } from "@konvotech/sutlac-icons";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
 import { Spinner } from "./spinner.js";
@@ -25,19 +26,25 @@ type SearchFieldProps = Omit<
   onSubmit?: (value: string) => void;
   /** Called after the clear button emptied the field. */
   onClear?: () => void;
-  /** The field's accessible name. Default "Search". */
+  /** The field's accessible name. Default: the `search` string ("Search"). */
   label?: string;
-  /** The clear button's accessible name. Default "Clear search". */
+  /** The clear button's accessible name. Default: the `clearSearch` string ("Clear search"). */
   clearLabel?: string;
   /** Shows a spinner in place of the search icon while results load. */
   loading?: boolean;
   /** Classes for the `<input>`; `className` goes to the field's box. */
   inputClassName?: string;
+  /**
+   * `false`: the field is not a `search` landmark of its own, for a filter bar (or a form) that
+   * already is one. Default `true`.
+   */
+  landmark?: boolean;
 };
 
 /**
  * A search box: a search icon, the text, and a clear button while there is text. It is a
- * `search` landmark, not a form, so it can sit inside one.
+ * `search` landmark, not a form, so it can sit inside one; `landmark={false}` drops the landmark
+ * inside a filter bar that has `role="search"` itself.
  */
 function SearchField({
   value: valueProp,
@@ -45,17 +52,19 @@ function SearchField({
   onValueChange,
   onSubmit,
   onClear,
-  label = "Search",
-  clearLabel = "Clear search",
+  label,
+  clearLabel,
   loading = false,
   className,
   inputClassName,
+  landmark = true,
   disabled,
   ref,
   onChange,
   onKeyDown,
   ...props
 }: SearchFieldProps) {
+  const strings = useStrings();
   const [inner, setInner] = React.useState(defaultValue);
   const value = valueProp ?? inner;
   const input = React.useRef<HTMLInputElement | null>(null);
@@ -74,7 +83,7 @@ function SearchField({
 
   return (
     <InputGroup
-      role="search"
+      role={landmark ? "search" : undefined}
       data-slot="search-field"
       data-disabled={disabled || undefined}
       className={className}
@@ -93,7 +102,7 @@ function SearchField({
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        aria-label={label}
+        aria-label={label ?? strings.search}
         disabled={disabled}
         value={value}
         onChange={(event) => {
@@ -118,7 +127,7 @@ function SearchField({
           <InputGroupButton
             size="icon-xs"
             data-slot="search-field-clear"
-            aria-label={clearLabel}
+            aria-label={clearLabel ?? strings.clearSearch}
             onClick={() => {
               change("");
               onClear?.();

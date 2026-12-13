@@ -6,8 +6,8 @@
   "figmaVersion": null,
   "figmaLastModified": null,
   "pageId": "0:1",
-  "iconCount": 883,
-  "extraIcons": ["ArrowDown", "BarChart", "GitMerge", "GitPullRequest", "IssueOpen", "Zap"],
+  "iconCount": 884,
+  "extraIcons": ["ArrowDown", "BarChart", "Eye", "GitMerge", "GitPullRequest", "IssueOpen", "Zap"],
   "icons": {
     "Activity": "6a34cd8b02c1fa3c3707164b29544f8d0270fa87f9d3937c7256a5a0582165d0",
     "AddSquare01": "0ab9b59cc0035073ddb48b38f35829c9955724fc28c701e76146f3116f123aa9",
@@ -347,6 +347,7 @@
     "Eraser02": "0946c2a59a099427027f27a7e58334ba35c3da85ce571203c83b7bd4abb3cc9f",
     "Expand": "9dd1d19ede420d1aba41f47ecef244b7fcd12d0fc23058414ea8fd54f097df56",
     "Expand02": "6299a6c711edb6f4fb3bb6281a81b2522eb57830683567d761a843f25d33b560",
+    "Eye": "30cfe667d8b23dea07ea310150113d79ba5888f30cb60a4ef31b7c0fcd4fd2ad",
     "EyeClosed": "d8c1c01f36c1c91e25606af2855dd7b637edfce679c1189917177e8995e89bc7",
     "EyeOpen": "6a8ead3d731a7acd0717bfc5382575a8833c3c1e396c2052b6e8347ab217ed65",
     "FaceId01": "487a3b158ac38f833fbfcbdb204ef68712e73f5dff8e0135e97ed922bd80c432",
@@ -893,5 +894,5 @@
     "ZoomIn": "5a5690f3272010eaf6a7cbbdc220bea5a5cd94eba6cb348868f413aaf20e8b07",
     "ZoomOut": "b25cb1ccd33097e0656fe8664f64371b5b162b40739d8dce84cfae660f6235bb"
   },
-  "aggregateHash": "7ef90de2cc1711f16c488940135c3908c0a85bb22ef9d962c302b1124d855d44"
+  "aggregateHash": "266de246a6fc3d9ae9108cec20c746778083f43d9f98719e17873141d026d9fa"
 }

@@ -173,6 +173,8 @@ import { ConfirmDialogDemo } from "./demos/confirm-dialog.js";
 import { DirectionDemo } from "./demos/direction.js";
 import { DrawerDemo } from "./demos/drawer.js";
 import { ErrorStateDemo } from "./demos/error-state.js";
+import { ExtraIconsDemo } from "./demos/extra-icons.js";
+import { FileButtonDemo } from "./demos/file-button.js";
 import { FormFieldDemo } from "./demos/form-field.js";
 import { FullPageSpinnerDemo } from "./demos/full-page-spinner.js";
 import { HoverCardDemo } from "./demos/hover-card.js";
@@ -186,6 +188,8 @@ import { NativeSelectDemo } from "./demos/native-select.js";
 import { NavigationMenuDemo } from "./demos/navigation-menu.js";
 import { PageDemo } from "./demos/page.js";
 import { PaginationDemo } from "./demos/pagination.js";
+import { RangePaginationDemo } from "./demos/range-pagination.js";
+import { PromptDialogDemo } from "./demos/prompt-dialog.js";
 import { QuestionnaireDemo } from "./demos/questionnaire.js";
 import { RadioGroupDemo } from "./demos/radio-group.js";
 import { ResizableDemo } from "./demos/resizable.js";
@@ -208,6 +212,7 @@ import { SearchFieldDemo } from "./demos/search-field.js";
 import { ResponsivePickerDemo } from "./demos/responsive-picker.js";
 import { TypingIndicatorDemo } from "./demos/typing-indicator.js";
 import { StatusGlyphDemo } from "./demos/status-glyph.js";
+import { StringsDemo } from "./demos/strings.js";
 
 function AlertDialogDemo() {
   return (
@@ -501,12 +506,24 @@ function PopoverDemo() {
   );
 }
 
+// An uploaded picture, inline so the playground works offline.
+const uploadedPicture =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2563eb"/><circle cx="20" cy="16" r="7" fill="#bfdbfe"/><path d="M6 40c2-9 8-13 14-13s12 4 14 13Z" fill="#bfdbfe"/></svg>',
+  );
+
 function ProfileAvatarDemo() {
   return (
     <Row>
       <ProfileAvatar label="Ada Lovelace" size={40} />
       <ProfileAvatar label="Grace Hopper" size={32} />
       <ProfileAvatar size={24} />
+      {/* The uploaded picture; a URL that fails to load falls back to the gradient. */}
+      <ProfileAvatar label="Alan Turing" seed="user-42" size={40} imageUrl={uploadedPicture} />
+      <ProfileAvatar label="Broken picture" seed="user-43" size={40} imageUrl="/missing.png" />
+      {/* Unnamed, with the app's own fallback name. */}
+      <ProfileAvatar size={32} fallbackName="ARF user" className="ring-2 ring-primary" />
     </Row>
   );
 }
@@ -754,7 +771,9 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "dropdown-menu", title: "Dropdown menu", Demo: DropdownMenuDemo },
   { id: "empty", title: "Empty", Demo: EmptyDemo },
   { id: "error-state", title: "Error state", Demo: ErrorStateDemo },
+  { id: "extra-icons", title: "Extra icons (Eye, …)", Demo: ExtraIconsDemo },
   { id: "field", title: "Field", Demo: FieldDemo },
+  { id: "file-button", title: "File button", Demo: FileButtonDemo },
   { id: "form-field", title: "Form field", Demo: FormFieldDemo },
   { id: "full-page-spinner", title: "Full-page spinner", Demo: FullPageSpinnerDemo },
   { id: "hover-card", title: "Hover card", Demo: HoverCardDemo },
@@ -776,8 +795,10 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "popover", title: "Popover", Demo: PopoverDemo },
   { id: "profile-avatar", title: "Profile avatar", Demo: ProfileAvatarDemo },
   { id: "progress", title: "Progress", Demo: ProgressDemo },
+  { id: "prompt-dialog", title: "Prompt dialog", Demo: PromptDialogDemo },
   { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
   { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
+  { id: "range-pagination", title: "Range pagination", Demo: RangePaginationDemo },
   { id: "resizable", title: "Resizable", Demo: ResizableDemo },
   { id: "responsive-picker", title: "Responsive picker", Demo: ResponsivePickerDemo },
   { id: "scroll-area", title: "Scroll area", Demo: ScrollAreaDemo },
@@ -791,6 +812,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "sonner", title: "Sonner (toasts)", Demo: SonnerDemo },
   { id: "spinner", title: "Spinner", Demo: SpinnerDemo },
   { id: "status-glyph", title: "Status glyph", Demo: StatusGlyphDemo },
+  { id: "strings", title: "Strings (StringsProvider)", Demo: StringsDemo },
   { id: "switch", title: "Switch", Demo: SwitchDemo },
   { id: "table", title: "Table", Demo: TableDemo },
   { id: "tabs", title: "Tabs", Demo: TabsDemo },

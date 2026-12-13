@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 
@@ -165,6 +168,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
+  const strings = useStrings();
 
   return (
     <Button
@@ -183,7 +187,7 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeft />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">{strings.previousSlide}</span>
     </Button>
   );
 }
@@ -195,6 +199,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel();
+  const strings = useStrings();
 
   return (
     <Button
@@ -213,7 +218,7 @@ function CarouselNext({
       {...props}
     >
       <ChevronRight />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">{strings.nextSlide}</span>
     </Button>
   );
 }

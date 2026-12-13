@@ -338,6 +338,7 @@ export { Eraser01 } from "./icons/eraser01.js";
 export { Eraser02 } from "./icons/eraser02.js";
 export { Expand } from "./icons/expand.js";
 export { Expand02 } from "./icons/expand02.js";
+export { Eye } from "./icons/eye.js";
 export { EyeClosed } from "./icons/eye-closed.js";
 export { EyeOpen } from "./icons/eye-open.js";
 export { FaceId01 } from "./icons/face-id01.js";

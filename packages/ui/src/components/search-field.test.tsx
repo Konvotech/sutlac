@@ -21,6 +21,21 @@ describe("SearchField", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("drops its own landmark with landmark={false}, inside a filter bar that is one", () => {
+    const { container } = render(
+      <div role="search" aria-label="Filter members">
+        <SearchField landmark={false} label="Search members" defaultValue="ada" />
+        <select aria-label="Role" />
+      </div>,
+    );
+    expect(screen.getAllByRole("search")).toHaveLength(1);
+    expect(screen.getByRole("search", { name: "Filter members" })).toBeTruthy();
+    const field = container.querySelector<HTMLElement>('[data-slot="search-field"]')!;
+    expect(field.hasAttribute("role")).toBe(false);
+    expect(screen.getByRole("searchbox", { name: "Search members" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
+  });
+
   it("holds its own text, reports changes, and clears with the button", () => {
     const onValueChange = vi.fn();
     const onClear = vi.fn();
