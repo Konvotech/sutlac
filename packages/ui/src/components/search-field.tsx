@@ -34,11 +34,17 @@ type SearchFieldProps = Omit<
   loading?: boolean;
   /** Classes for the `<input>`; `className` goes to the field's box. */
   inputClassName?: string;
+  /**
+   * `false`: the field is not a `search` landmark of its own, for a filter bar (or a form) that
+   * already is one. Default `true`.
+   */
+  landmark?: boolean;
 };
 
 /**
  * A search box: a search icon, the text, and a clear button while there is text. It is a
- * `search` landmark, not a form, so it can sit inside one.
+ * `search` landmark, not a form, so it can sit inside one; `landmark={false}` drops the landmark
+ * inside a filter bar that has `role="search"` itself.
  */
 function SearchField({
   value: valueProp,
@@ -51,6 +57,7 @@ function SearchField({
   loading = false,
   className,
   inputClassName,
+  landmark = true,
   disabled,
   ref,
   onChange,
@@ -76,7 +83,7 @@ function SearchField({
 
   return (
     <InputGroup
-      role="search"
+      role={landmark ? "search" : undefined}
       data-slot="search-field"
       data-disabled={disabled || undefined}
       className={className}
