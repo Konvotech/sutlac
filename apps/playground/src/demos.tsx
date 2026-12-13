@@ -187,6 +187,7 @@ import { NavigationMenuDemo } from "./demos/navigation-menu.js";
 import { PageDemo } from "./demos/page.js";
 import { PaginationDemo } from "./demos/pagination.js";
 import { RangePaginationDemo } from "./demos/range-pagination.js";
+import { PromptDialogDemo } from "./demos/prompt-dialog.js";
 import { QuestionnaireDemo } from "./demos/questionnaire.js";
 import { RadioGroupDemo } from "./demos/radio-group.js";
 import { ResizableDemo } from "./demos/resizable.js";
@@ -790,6 +791,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "popover", title: "Popover", Demo: PopoverDemo },
   { id: "profile-avatar", title: "Profile avatar", Demo: ProfileAvatarDemo },
   { id: "progress", title: "Progress", Demo: ProgressDemo },
+  { id: "prompt-dialog", title: "Prompt dialog", Demo: PromptDialogDemo },
   { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
   { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
   { id: "range-pagination", title: "Range pagination", Demo: RangePaginationDemo },

@@ -69,6 +69,7 @@ const COMPONENTS = [
   "popover",
   "profile-avatar",
   "progress",
+  "prompt-dialog",
   "questionnaire",
   "radio-group",
   "range-pagination",
