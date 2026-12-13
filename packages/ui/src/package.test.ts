@@ -48,6 +48,7 @@ const COMPONENTS = [
   "empty",
   "error-state",
   "field",
+  "file-button",
   "form-field",
   "full-page-spinner",
   "hover-card",
