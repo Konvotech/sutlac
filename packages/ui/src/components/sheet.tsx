@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { X01 as X } from "@konvotech/sutlac-icons";
@@ -49,13 +52,14 @@ const SHEET_SIZES = {
  */
 function SheetCloseButton({
   className,
-  label = "Close",
+  label,
   children,
   ...props
 }: SheetPrimitive.Close.Props & {
-  /** The button's accessible name. */
+  /** The button's accessible name. Default: the `close` string ("Close"). */
   label?: string;
 }) {
+  const strings = useStrings();
   return (
     <SheetPrimitive.Close
       data-slot="sheet-close"
@@ -64,7 +68,7 @@ function SheetCloseButton({
       {...props}
     >
       {children ?? <X aria-hidden="true" />}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? strings.close}</span>
     </SheetPrimitive.Close>
   );
 }
@@ -75,8 +79,11 @@ function SheetContent({
   side = "right",
   size = "sm",
   showCloseButton = true,
+  closeLabel,
   ...props
 }: SheetPrimitive.Popup.Props & {
+  /** The close button's accessible name. Default: the `close` string ("Close"). */
+  closeLabel?: string;
   side?: "top" | "right" | "bottom" | "left";
   /**
    * How wide a left or right sheet is on screens from `sm` up: `sm` 24rem (default), `md` 28rem,
@@ -100,7 +107,9 @@ function SheetContent({
         {...props}
       >
         {children}
-        {showCloseButton && <SheetCloseButton className="absolute top-4 right-4" />}
+        {showCloseButton && (
+          <SheetCloseButton className="absolute top-4 right-4" label={closeLabel} />
+        )}
       </SheetPrimitive.Popup>
     </SheetPortal>
   );

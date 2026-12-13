@@ -208,6 +208,7 @@ import { SearchFieldDemo } from "./demos/search-field.js";
 import { ResponsivePickerDemo } from "./demos/responsive-picker.js";
 import { TypingIndicatorDemo } from "./demos/typing-indicator.js";
 import { StatusGlyphDemo } from "./demos/status-glyph.js";
+import { StringsDemo } from "./demos/strings.js";
 
 function AlertDialogDemo() {
   return (
@@ -791,6 +792,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "sonner", title: "Sonner (toasts)", Demo: SonnerDemo },
   { id: "spinner", title: "Spinner", Demo: SpinnerDemo },
   { id: "status-glyph", title: "Status glyph", Demo: StatusGlyphDemo },
+  { id: "strings", title: "Strings (StringsProvider)", Demo: StringsDemo },
   { id: "switch", title: "Switch", Demo: SwitchDemo },
   { id: "table", title: "Table", Demo: TableDemo },
   { id: "tabs", title: "Tabs", Demo: TabsDemo },

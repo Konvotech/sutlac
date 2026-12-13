@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
@@ -6,6 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { useMediaQuery } from "../hooks/use-media-query.js";
 import { useIsMobile } from "../hooks/use-mobile.js";
 import { isEditableTarget } from "../lib/dom.js";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
@@ -216,6 +219,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const strings = useStrings();
 
   if (collapsible === "none") {
     return (
@@ -260,8 +264,8 @@ function Sidebar({
           }
         >
           <DrawerHeader className="sr-only">
-            <DrawerTitle>Sidebar</DrawerTitle>
-            <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
+            <DrawerTitle>{strings.sidebar}</DrawerTitle>
+            <DrawerDescription>{strings.sidebarDescription}</DrawerDescription>
           </DrawerHeader>
           {/* The drawer covers the notch, the home indicator and its own edge of a landscape phone. */}
           <div
@@ -335,7 +339,8 @@ function SidebarTrigger({
 }: React.ComponentProps<typeof Button>) {
   const { isMobile, openMobile, state, toggleSidebar } = useSidebar();
   const isOpen = isMobile ? openMobile : state === "expanded";
-  const label = isOpen ? "Collapse sidebar" : "Open sidebar";
+  const strings = useStrings();
+  const label = isOpen ? strings.collapseSidebar : strings.openSidebar;
 
   return (
     <Button
@@ -375,15 +380,16 @@ function SidebarTrigger({
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
+  const strings = useStrings();
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={strings.toggleSidebar}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={strings.toggleSidebar}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-colors motion-reduce:transition-none ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

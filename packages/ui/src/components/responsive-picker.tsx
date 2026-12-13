@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { useIsMobile } from "../hooks/use-mobile.js";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import {
@@ -70,11 +71,13 @@ function ResponsivePicker({
   layout = "auto",
   side = "bottom",
   align = "start",
-  doneLabel = "Done",
+  doneLabel: doneLabelProp,
   className,
   drawerClassName,
   children,
 }: ResponsivePickerProps) {
+  const strings = useStrings();
+  const doneLabel = doneLabelProp ?? strings.done;
   const isMobile = useIsMobile();
   const [inner, setInner] = React.useState(defaultOpen);
   const shown = open ?? inner;

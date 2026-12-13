@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { X01 as X } from "@konvotech/sutlac-icons";
@@ -38,13 +41,17 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel,
   instant = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** The close button's accessible name. Default: the `close` string ("Close"). */
+  closeLabel?: string;
   /** Open and close without animation, for keyboard-driven surfaces such as command palettes. */
   instant?: boolean;
 }) {
+  const strings = useStrings();
   const instantProps = instant ? { "data-instant": "true" } : undefined;
   return (
     <DialogPortal>
@@ -65,7 +72,7 @@ function DialogContent({
             render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
           >
             <X aria-hidden="true" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel ?? strings.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -82,11 +89,15 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
+  /** The close button's text. Default: the `close` string ("Close"). */
+  closeLabel?: React.ReactNode;
 }) {
+  const strings = useStrings();
   return (
     <div
       data-slot="dialog-footer"
@@ -95,7 +106,9 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
+        <DialogPrimitive.Close render={<Button variant="outline" />}>
+          {closeLabel ?? strings.close}
+        </DialogPrimitive.Close>
       )}
     </div>
   );

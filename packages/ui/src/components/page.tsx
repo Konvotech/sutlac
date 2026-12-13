@@ -1,7 +1,10 @@
+"use client";
+
 import type { ReactElement, ReactNode } from "react";
 import type { IconComponent } from "@konvotech/sutlac-icons";
 
 import { useDocumentTitle } from "../hooks/use-document-title.js";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./empty.js";
 import { ErrorState } from "./error-state.js";
@@ -195,15 +198,17 @@ function QueryState({
   queries,
   children,
   loading,
-  loadingLabel = "Loading",
-  errorTitle = "Couldn’t load this view",
-  fallbackErrorMessage = "Something went wrong.",
-  retryLabel = "Retry",
+  loadingLabel: loadingLabelProp,
+  errorTitle,
+  fallbackErrorMessage,
+  retryLabel,
 }: QueryStateStrings & {
   query?: QueryLike<unknown> | undefined;
   queries?: readonly QueryLike<unknown>[] | undefined;
   children: (...data: never[]) => ReactNode;
 }) {
+  const strings = useStrings();
+  const loadingLabel = loadingLabelProp ?? strings.loading;
   const query: QueryLike<unknown> = queries
     ? mergeQueries(queries)
     : (single ?? { data: undefined, error: undefined, isPending: true });
@@ -215,7 +220,7 @@ function QueryState({
         message={
           query.error instanceof Error && query.error.message
             ? query.error.message
-            : fallbackErrorMessage
+            : (fallbackErrorMessage ?? strings.errorMessage)
         }
         retryLabel={retryLabel}
         {...(refetch ? { retry: () => void refetch() } : {})}

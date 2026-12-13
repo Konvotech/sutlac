@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 
 import { Button } from "./button.js";
@@ -56,41 +59,44 @@ function PaginationLink({ className, isActive, size = "icon", ...props }: Pagina
 
 function PaginationPrevious({
   className,
-  text = "Previous",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const strings = useStrings();
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={strings.previousPage}
       size="default"
       className={cn("pl-2!", className)}
       {...props}
     >
       <ChevronLeft data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{text ?? strings.previous}</span>
     </PaginationLink>
   );
 }
 
 function PaginationNext({
   className,
-  text = "Next",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const strings = useStrings();
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={strings.nextPage}
       size="default"
       className={cn("pr-2!", className)}
       {...props}
     >
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{text ?? strings.next}</span>
       <ChevronRight data-icon="inline-end" />
     </PaginationLink>
   );
 }
 
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  const strings = useStrings();
   return (
     <span
       aria-hidden
@@ -102,7 +108,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       <DotHorizontal />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{strings.morePages}</span>
     </span>
   );
 }

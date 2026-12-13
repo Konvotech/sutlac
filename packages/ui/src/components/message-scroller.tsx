@@ -8,6 +8,7 @@ import {
   useMessageScrollerVisibility,
 } from "@shadcn/react/message-scroller";
 
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { DownArrow as ArrowDown, ArrowUp } from "@konvotech/sutlac-icons";
@@ -267,8 +268,6 @@ function MessageScrollerItem({
   );
 }
 
-const BUTTON_LABELS = { end: "Jump to latest", start: "Jump to start" } as const;
-
 function MessageScrollerButton({
   direction = "end",
   behavior = prefersReducedMotion() ? "auto" : "smooth",
@@ -290,7 +289,8 @@ function MessageScrollerButton({
     /** The text of the `label` appearance, and the accessible name of the `icon` one. */
     label?: React.ReactNode;
   }) {
-  const text = label ?? BUTTON_LABELS[direction];
+  const strings = useStrings();
+  const text = label ?? (direction === "end" ? strings.jumpToLatest : strings.jumpToStart);
   const icon =
     direction === "end" ? (
       <ArrowDown aria-hidden="true" data-icon-state="end" />
@@ -324,7 +324,7 @@ function MessageScrollerButton({
           <>
             {icon}
             <span className="sr-only">
-              {label ?? (direction === "end" ? "Scroll to end" : "Scroll to start")}
+              {label ?? (direction === "end" ? strings.scrollToEnd : strings.scrollToStart)}
             </span>
           </>
         ))}

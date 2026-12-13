@@ -20,6 +20,7 @@ import { RadioGroup, RadioGroupItem } from "./radio-group.js";
 import { Spinner } from "./spinner.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
+import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 
 /** Reasoning effort levels, in canonical order from least to most effort. */
@@ -184,7 +185,10 @@ export type ModelPickerProps = {
    * readers as the trigger's description.
    */
   groupLockedReason?: React.ReactNode;
-  /** The user-facing strings, in English by default. */
+  /**
+   * The user-facing strings: these win over `StringsProvider`'s `modelPicker`, which wins over
+   * the English defaults.
+   */
   labels?: Partial<ModelPickerLabels>;
   onSelectionChange(selection: ModelPickerSelection): Promise<void>;
 };
@@ -265,7 +269,8 @@ export function ModelPicker({
   labels: labelsProp,
   onSelectionChange,
 }: ModelPickerProps) {
-  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const strings = useStrings();
+  const labels = { ...DEFAULT_LABELS, ...strings.modelPicker, ...labelsProp };
   const grouped = groupsProp !== undefined;
   const groups = React.useMemo<readonly ModelPickerGroup[]>(
     () =>

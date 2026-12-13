@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./alert-dialog.js";
+import { useStrings } from "../lib/strings.js";
 import type { Button } from "./button.js";
 
 type ConfirmDialogProps = {
@@ -47,13 +48,14 @@ function ConfirmDialog({
   trigger,
   title,
   description,
-  confirmLabel = "Delete",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   variant = "destructive",
   onConfirm,
   open: controlledOpen,
   onOpenChange,
 }: ConfirmDialogProps) {
+  const strings = useStrings();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = (next: boolean) => {
@@ -84,14 +86,14 @@ function ConfirmDialog({
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel>{cancelLabel ?? strings.cancel}</AlertDialogCancel>
           <AlertDialogAction
             variant={variant}
             disabled={pending}
             aria-busy={pending || undefined}
             onClick={() => void confirm()}
           >
-            {confirmLabel}
+            {confirmLabel ?? strings.confirm}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
