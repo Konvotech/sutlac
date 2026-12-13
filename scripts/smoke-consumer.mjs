@@ -211,7 +211,7 @@ createRoot(document.getElementById("root")).render(
 `,
 );
 
-// Install, then reinstall from the lockfile the way CI and Docker builds do.
+// Install, then reinstall from the lockfile the way CI pipelines and Docker builds do.
 const pm =
   options.pm === "pnpm"
     ? (args) => run(npx, ["--yes", "pnpm@9", ...args], app, gitEnv)

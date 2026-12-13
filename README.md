@@ -647,7 +647,7 @@ Then:
 3. Add a demo in `apps/playground/src/demos/<name>.tsx` and register it in the list in
    `apps/playground/src/demos.tsx`, add a render test next to the component
    (`src/components/<name>.test.tsx`), add the name to the component list in
-   `packages/ui/src/package.test.ts`, and run `npm run check && npm run build:playground`.
+   `packages/ui/src/package.test.ts`, and run `npm run check`.
 
 Keep the registry source as it is apart from the imports and icons, so later `npx shadcn add
 <name> --overwrite` diffs stay small. Answer "no" when the CLI offers to overwrite an existing
@@ -679,10 +679,37 @@ npm run build:playground  # build the playground and check that the package's cl
 npm run smoke:consumer    # pack both packages, install them in a temporary app, build, check CSS
 npm run smoke:consumer:git  # the same through git dist tags in a local bare repo, npm and pnpm 9
 npm run fmt               # oxfmt (same settings as baklava)
+npm run check             # every check a change must pass before merging (see Checks)
+npm run check:quick       # format, typecheck and tests only, while iterating
 ```
 
 The playground depends on the packages through their names (`@konvotech/sutlac/components/…`)
 and their built `dist`, exactly like a product app, so rebuild the packages after changing them.
+
+### Checks
+
+There is no CI for pull requests or pushes to `main`: checks run locally, and a change is only
+merged once `npm ci && npm run check` passes on it. The only GitHub Actions workflow is
+`.github/workflows/release.yml`, which runs when a version tag is pushed (see [Release](#release)).
+
+`npm run check` (`scripts/check.mjs`) runs these in order and stops at the first failure:
+
+1. Formatting: `npm run fmt:check`.
+2. The package versions, the ui → icons dependency and the playground's pins agree:
+   `node scripts/set-version.mjs --check <ui version>`.
+3. `npm run typecheck`.
+4. `npm test`.
+5. `npm run build`.
+6. The playground build, and `scripts/check-playground-css.mjs`.
+7. The published files: `npm pack --dry-run` of both packages, no aliased shadcn imports left
+   (`npm run shadcn:fix-imports -w @konvotech/sutlac -- --check`), and no app-specific imports
+   (`@arf/…`, `next-themes`) in the packages' `src`, `dist` or `css`.
+8. `npm run smoke:consumer`.
+9. `node scripts/publish-git-dist.mjs --dry-run --skip-build`, then `npm run smoke:consumer:git`
+   (the git dist tags with npm and with pnpm 9).
+
+It takes a few minutes, and the smoke tests need network access to install from the npm
+registry.
 
 ### Verification
 
@@ -727,7 +754,8 @@ no `scripts` (npm and pnpm would run `prepare` after cloning), `devDependencies`
 atomic push and refuses to overwrite an existing tag, so a broken release gets a new version.
 Only the workflow pushes them; to look at the result locally, use
 `node scripts/publish-git-dist.mjs --dry-run` or `--local /tmp/sutlac.git` (a bare repository,
-created if missing). A dry run only warns when the tags already exist (CI runs one on every push).
+created if missing). A dry run only warns when the tags already exist (`npm run check` runs one,
+usually after the version has been released).
 
 ## CSS that stays in baklava
 

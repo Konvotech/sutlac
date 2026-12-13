@@ -26,7 +26,8 @@
     "clean": "tsc -b --clean",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check": "npm run fmt:check && npm run typecheck && npm test",
+    "check": "node scripts/check.mjs",
+    "check:quick": "npm run fmt:check && npm run typecheck && npm test",
     "version:set": "node scripts/set-version.mjs"
   },
   "devDependencies": {
