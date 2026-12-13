@@ -173,6 +173,7 @@ import { ConfirmDialogDemo } from "./demos/confirm-dialog.js";
 import { DirectionDemo } from "./demos/direction.js";
 import { DrawerDemo } from "./demos/drawer.js";
 import { ErrorStateDemo } from "./demos/error-state.js";
+import { ExtraIconsDemo } from "./demos/extra-icons.js";
 import { FileButtonDemo } from "./demos/file-button.js";
 import { FormFieldDemo } from "./demos/form-field.js";
 import { FullPageSpinnerDemo } from "./demos/full-page-spinner.js";
@@ -770,6 +771,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "dropdown-menu", title: "Dropdown menu", Demo: DropdownMenuDemo },
   { id: "empty", title: "Empty", Demo: EmptyDemo },
   { id: "error-state", title: "Error state", Demo: ErrorStateDemo },
+  { id: "extra-icons", title: "Extra icons (Eye, …)", Demo: ExtraIconsDemo },
   { id: "field", title: "Field", Demo: FieldDemo },
   { id: "file-button", title: "File button", Demo: FileButtonDemo },
   { id: "form-field", title: "Form field", Demo: FormFieldDemo },

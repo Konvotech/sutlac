@@ -22,6 +22,7 @@ npm run generate:extras -w @konvotech/sutlac-icons
 | ---------------- | ------------------------------------------------------------ |
 | `ArrowDown`      | Drawn for golem web in the Stratis style.                    |
 | `BarChart`       | Drawn for golem web in the Stratis style.                    |
+| `Eye`            | lahmacun's redraw: Stratis `EyeOpen` lost its outline.       |
 | `GitMerge`       | Drawn for golem web in the Stratis style.                    |
 | `GitPullRequest` | Drawn for golem web in the Stratis style.                    |
 | `IssueOpen`      | Drawn for golem web in the Stratis style (a ring and a dot). |
