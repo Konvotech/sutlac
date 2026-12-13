@@ -503,12 +503,24 @@ function PopoverDemo() {
   );
 }
 
+// An uploaded picture, inline so the playground works offline.
+const uploadedPicture =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2563eb"/><circle cx="20" cy="16" r="7" fill="#bfdbfe"/><path d="M6 40c2-9 8-13 14-13s12 4 14 13Z" fill="#bfdbfe"/></svg>',
+  );
+
 function ProfileAvatarDemo() {
   return (
     <Row>
       <ProfileAvatar label="Ada Lovelace" size={40} />
       <ProfileAvatar label="Grace Hopper" size={32} />
       <ProfileAvatar size={24} />
+      {/* The uploaded picture; a URL that fails to load falls back to the gradient. */}
+      <ProfileAvatar label="Alan Turing" seed="user-42" size={40} imageUrl={uploadedPicture} />
+      <ProfileAvatar label="Broken picture" seed="user-43" size={40} imageUrl="/missing.png" />
+      {/* Unnamed, with the app's own fallback name. */}
+      <ProfileAvatar size={32} fallbackName="ARF user" className="ring-2 ring-primary" />
     </Row>
   );
 }
