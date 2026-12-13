@@ -1,0 +1,11 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+export const File03 = createIcon("File03", [
+    [
+        "path",
+        {
+            stroke: "currentColor",
+            d: "M8.4 18v-5.4M12 18V7.2M15.6 18v-7.2m-9-8.4h10.8a2.4 2.4 0 0 1 2.4 2.4v14.4a2.4 2.4 0 0 1-2.4 2.4H6.6a2.4 2.4 0 0 1-2.4-2.4V4.8a2.4 2.4 0 0 1 2.4-2.4",
+        },
+    ],
+], "0 0 24 24");

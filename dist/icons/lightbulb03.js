@@ -1,0 +1,11 @@
+// Generated from Stratis UI Icons. Do not edit by hand.
+import { createIcon } from "../icon.js";
+export const Lightbulb03 = createIcon("Lightbulb03", [
+    [
+        "path",
+        {
+            stroke: "currentColor",
+            d: "M14.4 15v4.2a1.2 1.2 0 0 1-1.2 1.2h-2.4a1.2 1.2 0 0 1-1.2-1.2V15M18 9.6a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
+        },
+    ],
+], "0 0 24 24");
