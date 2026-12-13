@@ -298,6 +298,35 @@ describe("MessageScroller look", () => {
     expect(content.className).toContain("gap-8");
   });
 
+  it("never scrolls sideways: the viewport hides and the content clips the x axis", () => {
+    const { container } = render(
+      <MessageScrollerProvider>
+        <MessageScroller>
+          <MessageScrollerViewport>
+            <MessageScrollerContent className="px-4">
+              <MessageScrollerItem>
+                <span className="sr-only">A hidden label past a truncated title</span>
+              </MessageScrollerItem>
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+        </MessageScroller>
+      </MessageScrollerProvider>,
+    );
+    const viewport = viewportOf(container).className.split(" ");
+    expect(viewport).toContain("overflow-x-hidden");
+    expect(viewport).toContain("overflow-y-auto");
+    expect(viewport).toContain("min-w-0");
+    const content = container
+      .querySelector('[data-slot="message-scroller-content"]')!
+      .className.split(" ");
+    expect(content).toContain("overflow-x-clip");
+    expect(content).toContain("min-w-0");
+    // `clip`, not `hidden`: the content must not become a scroll container of its own.
+    expect(content).not.toContain("overflow-x-hidden");
+    expect(content).not.toContain("overflow-hidden");
+    expect(content).toContain("px-4");
+  });
+
   it("takes scrollbar, fade and gap props instead of class overrides", () => {
     const { container } = render(
       <MessageScrollerProvider>

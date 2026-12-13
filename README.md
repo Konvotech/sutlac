@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.1" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.1`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.1"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.1"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.5.0` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.5.1` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -138,7 +138,7 @@ The CSS entry points:
 
 | Entry                               | Contents                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides).                                                                                                                       |
+| `@konvotech/sutlac/styles.css`      | `tailwindcss`, `tw-animate-css`, `shadcn.css`, `theme.css`, an `@source` for the built components, and the few rules the components need (`.t-icon-swap` for the sidebar trigger, `DialogContent instant`, reduced-motion overrides, `sr-only` pinned to its start corner).                                                                                 |
 | `@konvotech/sutlac/theme.css`       | Only the tokens: `:root` and `.dark` variables, the `@theme inline` mapping, `@custom-variant dark`, and the base layer (border, outline, body colours, font). Import it after your own `@import "tailwindcss"` if you assemble Tailwind yourself; then also add an `@source` pointing at `node_modules/@konvotech/sutlac/dist`, relative to your CSS file. |
 | `@konvotech/sutlac/shadcn.css`      | The custom variants (`data-open:`, `data-checked:`, …), utilities and keyframes the shadcn components use: a vendored copy of `shadcn/tailwind.css`, so apps don't install the `shadcn` CLI. Already in `styles.css`; import it after `tailwindcss` if you assemble Tailwind yourself.                                                                      |
 | `@konvotech/sutlac/fonts/inter.css` | Latin and latin-ext Inter Variable faces from `@fontsource-variable/inter`. `--font-sans` is `"Inter Variable", sans-serif`, as in baklava, so without this file (and for scripts outside these subsets) text uses the browser's default sans-serif font.                                                                                                   |
@@ -176,7 +176,9 @@ of them **after** the import. Set both themes when the value should differ:
 
 Tokens: `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`,
 `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`,
-`accent`, `accent-foreground`, `destructive`, `warning`, `warning-foreground`, `toggle-active` (the
+`accent`, `accent-foreground`, `destructive`, `warning`, `warning-foreground`, `success`,
+`success-foreground`, `info`, `info-foreground`, `merged`, `merged-foreground`, `warm`,
+`warm-foreground`, `toggle-active` (the
 pressed Toggle, translucent so it shows on any surface), `border`, `input`, `ring`, `chart-1` … `chart-5`,
 `radius` (the `rounded-sm` … `rounded-4xl` scale derives from it), `sidebar`, `sidebar-foreground`,
 `sidebar-primary`, `sidebar-primary-foreground`, `sidebar-accent`, `sidebar-accent-foreground`,
@@ -222,6 +224,85 @@ The components are baklava's, with only these changes:
 
 Generic features added for the apps (golem web first); every one is optional and the earlier APIs
 keep working.
+
+### 0.5.1
+
+The gaps golem web still worked around on 0.5.0. The APIs are additive; the changes an app may
+notice are listed last.
+
+- **MessageScroller never scrolls sideways.** `MessageScrollerViewport` is `overflow-x-hidden`
+  and `MessageScrollerContent` is `min-w-0 overflow-x-clip`, so a row wider than the column (a
+  hidden label past a truncated title, a long unbroken line) can't make the feed pan sideways on
+  iOS. `clip` makes no scroll container, so `position: sticky` inside still works, and it clips at
+  the content's padding box, so focus rings inside its padding stay visible.
+- **`sr-only` stays in its corner.** `styles.css` extends Tailwind's `sr-only` (and its variants,
+  such as `max-sm:sr-only`) with `inset-inline-start: 0; top: 0`. Without insets the 1px box sits
+  where the text would have been: after a long title in a `truncate` line, far past the edge,
+  where it widens the nearest scroll container if the positioned ancestor is outside the element
+  that clips the line. `not-sr-only` is `position: static`, which ignores the insets. The rule is
+  in `styles.css`, not `theme.css` (which holds only tokens); an app that assembles Tailwind
+  itself can copy the four-line `@utility sr-only` block.
+- **`Page` without its own header.** `header={false}` renders only the body, for an app whose
+  shell already has the screen's header (and `h1`); a string `title` still names the tab.
+  `header={<AppHeader />}` puts the app's header in place of the page's. `className` styles the
+  frame. TypeScript rejects `description` and `actions` without the page's own header.
+
+  ```tsx
+  <Page header={false} title="Overview" className="p-4 md:p-6">
+    <OverviewCharts />
+  </Page>
+  ```
+
+- **Badge** `size="lg"` (24px, `px-2.5`, 14px icons) and `variant="merged"` (purple) and
+  `variant="warm"` (orange) on the new `--merged` / `--merged-foreground` and `--warm` /
+  `--warm-foreground` tokens, set for both themes (the text keeps 4.5:1 on its tint). The
+  default size is unchanged.
+
+  ```tsx
+  <Badge size="lg" variant="merged"><GitMerge data-icon="inline-start" />Merged</Badge>
+  <Badge size="lg" variant="warm" dot>Sandbox warm</Badge>
+  ```
+
+- **ModelPicker** `groupLocked` and `groupLockedReason`: the group in use can't change, so only
+  its models are offered and the other groups are not listed. The reason is shown with the
+  group's name in a tooltip on the trigger (which stays focusable and hoverable when it has
+  nothing to choose), under the group's header (with a lock) in the list, in place of the group
+  switcher in the drawer, and is the trigger's accessible description. With `triggerPrefix` this
+  replaces a separate segment with its own tooltip.
+
+  ```tsx
+  <ModelPicker
+    groups={harnessGroups}
+    group={chat.harness}
+    groupLocked
+    groupLockedReason="A chat keeps the harness it started with. Start a new chat to use another one."
+    triggerPrefix={<HarnessIcon harness={chat.harness} decorative />}
+    value={chat.model}
+    onSelectionChange={save}
+  />
+  ```
+
+- **ResizablePanel** `openSize`: the size an `open`-controlled panel opens at when `open` turns
+  `true`, instead of its size before it closed (pixels or a string such as `"50%"`, as for
+  `defaultSize`). A function is called at that moment, so it can read a remembered width or pick
+  one for what is shown; returning `undefined` falls back to the last size. Mounting open still
+  uses `defaultSize`; dragging it open keeps the user's size.
+
+  ```tsx
+  <ResizablePanel
+    open={panelOpen}
+    onOpenChange={setPanelOpen}
+    openSize={() => (runOpen ? "50%" : readLayout().width)}
+    defaultSize="30%"
+  />
+  ```
+
+Changes an app may notice when it upgrades: content wider than a `MessageScroller`'s column is
+clipped instead of scrolling the feed sideways (wide code blocks and tables should scroll inside
+themselves, as they should already); `sr-only` text is positioned at its containing block's start
+corner; `StatusGlyph status="warm"` is orange (`--warm`) instead of amber (`--warning`); the
+default `Badge` size moved its height, padding and icon classes into a `size` variant, with the
+same result.
 
 ### 0.5.0
 
@@ -310,8 +391,8 @@ components. New components:
 - **MessageScroller.** `<MessageScrollerProvider defaultScrollPosition="start">` opens at the
   first item.
 - **Resizable.** `<ResizablePanel open={open} onOpenChange={setOpen}>` is a collapsible panel a
-  button controls (it reopens at its last size, or `defaultSize`); `maximized` lays a panel over
-  its group while the others keep their state.
+  button controls (it reopens at its last size, or `defaultSize`; since 0.5.1 at `openSize`);
+  `maximized` lays a panel over its group while the others keep their state.
 - **QueryState** takes `loading` (a skeleton instead of the spinner) and `queries` (several
   queries, their data in order); `mergeQueries` does the same outside it.
 - **CodeBlock.** `<CodeBlockContent language="ts" highlight={highlightCode}>` colours a string of

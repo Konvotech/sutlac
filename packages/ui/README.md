@@ -11,7 +11,7 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 `@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.1" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
@@ -78,6 +78,12 @@ that off.
 `@konvotech/sutlac-icons/brands` in its brand colour, or in `text-foreground` when it has none or
 with `colored={false}`, and a monogram for unknown ids.
 
+0.5.1 added, all optional: `MessageScroller` never scrolls sideways; `sr-only` is pinned to its
+containing block's start corner in `styles.css`; `Page header={false}`; `Badge size="lg"` and
+the `merged` and `warm` tones (with their tokens); `ModelPicker groupLocked` /
+`groupLockedReason`; `ResizablePanel openSize`. See the
+[repository README](https://github.com/Konvotech/sutlac#051).
+
 0.5.0 added, all optional: the `description-list`, `copy-value`, `search-field`,
 `responsive-picker`, `typing-indicator` and `status-glyph` components; `SidebarProvider` cookie,
 `defaultOpen={{ minWidth }}` and shortcut options; `useMediaQuery`; `TabsList scrollable`;
@@ -98,14 +104,14 @@ the end while already there, `useMessageScroller().atEnd`, and `scrollbar`, `fad
 
 Built from the components above, for app pages and forms (ported from lahmacun):
 
-| Entry                          | Exports                                                                      |
-| ------------------------------ | ---------------------------------------------------------------------------- |
-| `components/page`              | `Page` (header with title, description, actions), `EmptyState`, `QueryState` |
-| `components/error-state`       | `ErrorState` (a message and an optional Retry button)                        |
-| `components/confirm-dialog`    | `ConfirmDialog` (alert dialog; async `onConfirm`, optional `trigger`)        |
-| `components/form-field`        | `TextField`, `TextAreaField`, `FormError`                                    |
-| `components/full-page-spinner` | `FullPageSpinner`                                                            |
-| `hooks/use-document-title`     | `useDocumentTitle`, `DocumentTitleProvider`, `formatDocumentTitle`           |
+| Entry                          | Exports                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `components/page`              | `Page` (header with title, description, actions, or `header={false}`), `EmptyState`, `QueryState` |
+| `components/error-state`       | `ErrorState` (a message and an optional Retry button)                                             |
+| `components/confirm-dialog`    | `ConfirmDialog` (alert dialog; async `onConfirm`, optional `trigger`)                             |
+| `components/form-field`        | `TextField`, `TextAreaField`, `FormError`                                                         |
+| `components/full-page-spinner` | `FullPageSpinner`                                                                                 |
+| `hooks/use-document-title`     | `useDocumentTitle`, `DocumentTitleProvider`, `formatDocumentTitle`                                |
 
 `Page` names the browser tab after a string `title`. Wrap the app in
 `<DocumentTitleProvider suffix="Acme">` to get "Files · Acme"; without it the tab shows the bare

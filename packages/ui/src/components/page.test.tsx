@@ -51,6 +51,63 @@ describe("Page", () => {
     expect(document.title).toBe("Files | Acme");
   });
 
+  it("renders only the body with header={false}, and still names the tab", () => {
+    document.title = "Before";
+    const { container } = render(
+      <Page header={false} title="Overview" className="px-4">
+        <p>content</p>
+      </Page>,
+    );
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(container.querySelector('[data-slot="page-header"]')).toBeNull();
+    expect(screen.getByText("content")).toBeTruthy();
+    const page = container.querySelector<HTMLElement>('[data-slot="page"]')!;
+    expect(page.dataset.header).toBe("none");
+    expect(page.className).toContain("px-4");
+    expect(page.firstElementChild?.textContent).toBe("content");
+    expect(document.title).toBe("Overview");
+  });
+
+  it("needs no title with header={false}", () => {
+    document.title = "Before";
+    render(
+      <Page header={false}>
+        <p>content</p>
+      </Page>,
+    );
+    expect(screen.getByText("content")).toBeTruthy();
+    expect(document.title).toBe("Before");
+  });
+
+  it("renders an app's own header in place of the page's", () => {
+    const { container } = render(
+      <Page header={<header data-testid="shell-header">Overview</header>} title="Overview">
+        <p>content</p>
+      </Page>,
+    );
+    expect(container.querySelector('[data-slot="page-header"]')).toBeNull();
+    const page = container.querySelector<HTMLElement>('[data-slot="page"]')!;
+    expect(page.dataset.header).toBe("custom");
+    expect(page.firstElementChild).toBe(screen.getByTestId("shell-header"));
+    expect(screen.getByText("content")).toBeTruthy();
+  });
+
+  it("types the header's parts as needing the header", () => {
+    // @ts-expect-error description and actions belong to the page's own header
+    void (<Page header={false} description="Gone" children="x" />);
+    // @ts-expect-error the page's own header needs a title
+    void (<Page children="x" />);
+    // @ts-expect-error without its header, the title only names the tab, so it is a string
+    void (<Page header={false} title={<b>Files</b>} children="x" />);
+  });
+
+  it("keeps its own header by default", () => {
+    const { container } = render(<Page title="Files">content</Page>);
+    const page = container.querySelector<HTMLElement>('[data-slot="page"]')!;
+    expect(page.dataset.header).toBe("page");
+    expect(container.querySelector('[data-slot="page-header"]')).not.toBeNull();
+  });
+
   it("leaves the tab alone when the title is not a string", () => {
     document.title = "Before";
     render(<Page title={<span>Files</span>}>content</Page>);

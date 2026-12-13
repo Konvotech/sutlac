@@ -1,48 +1,77 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { IconComponent } from "@konvotech/sutlac-icons";
 
 import { useDocumentTitle } from "../hooks/use-document-title.js";
+import { cn } from "../lib/utils.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./empty.js";
 import { ErrorState } from "./error-state.js";
 import { Spinner } from "./spinner.js";
 
+type PageBaseProps = {
+  children: ReactNode;
+  /** Classes for the page's frame (a flex column with a 1.5rem gap between its parts). */
+  className?: string;
+};
+
+type PageWithHeaderProps = PageBaseProps & {
+  /** The page's own header (the default): an `h1` with the title, the description and the actions. */
+  header?: true;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+};
+
+type PageWithoutHeaderProps = PageBaseProps & {
+  /**
+   * `false`: no header, only the body, for an app whose shell already has the screen's header
+   * (and its `h1`). An element: that header instead of the page's own, at the top of the frame.
+   */
+  header: false | ReactElement;
+  /** Names the browser tab while the page is mounted; nothing is rendered for it. */
+  title?: string;
+  description?: never;
+  actions?: never;
+};
+
+type PageProps = PageWithHeaderProps | PageWithoutHeaderProps;
+
 /**
  * Standard page frame: a header of title, description, and actions, ruled off from the content.
- * The window around it (an app shell, a console) supplies the margins.
+ * The window around it (an app shell, a console) supplies the margins. `header={false}` renders
+ * only the body, for apps whose shell has the header; `header={<AppHeader />}` puts the app's own
+ * header in its place.
  *
  * A string `title` also names the browser tab while the page is mounted (see
  * `useDocumentTitle`; wrap the app in `DocumentTitleProvider` to append the product name).
  */
-function Page({
-  title,
-  description,
-  actions,
-  children,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
+function Page({ title, description, actions, children, header = true, className }: PageProps) {
   useDocumentTitle(typeof title === "string" ? title : null);
   return (
-    <div data-slot="page" className="flex w-full min-w-0 flex-col gap-6">
-      <header
-        data-slot="page-header"
-        className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between"
-      >
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          {description ? (
-            <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-        {actions ? (
-          <div data-slot="page-actions" className="flex shrink-0 flex-wrap items-center gap-2">
-            {actions}
+    <div
+      data-slot="page"
+      data-header={header === true ? "page" : header === false ? "none" : "custom"}
+      className={cn("flex w-full min-w-0 flex-col gap-6", className)}
+    >
+      {header === true ? (
+        <header
+          data-slot="page-header"
+          className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between"
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            {description ? (
+              <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{description}</p>
+            ) : null}
           </div>
-        ) : null}
-      </header>
+          {actions ? (
+            <div data-slot="page-actions" className="flex shrink-0 flex-wrap items-center gap-2">
+              {actions}
+            </div>
+          ) : null}
+        </header>
+      ) : header === false ? null : (
+        header
+      )}
       {children}
     </div>
   );
@@ -219,4 +248,12 @@ function QueryState({
   return <>{queries ? render(...(query.data as unknown[])) : render(query.data)}</>;
 }
 
-export { EmptyState, mergeQueries, Page, QueryState, type QueryData, type QueryLike };
+export {
+  EmptyState,
+  mergeQueries,
+  Page,
+  QueryState,
+  type PageProps,
+  type QueryData,
+  type QueryLike,
+};

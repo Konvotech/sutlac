@@ -30,6 +30,15 @@ type ResizablePanelProps = ResizablePrimitive.PanelProps & {
   /** Called when the user collapses or expands an `open`-controlled panel by dragging or by key. */
   onOpenChange?: (open: boolean) => void;
   /**
+   * The size an `open`-controlled panel opens at when `open` turns `true`, instead of the size
+   * it had before it closed: a number of pixels or a string such as `"50%"`, as for
+   * `defaultSize`. A function is called at that moment, so it can read a width the app
+   * remembers or pick one for what is being shown (half the group for a run); returning
+   * `undefined` falls back to the last size. Opening by dragging is the user's size, and
+   * mounting open uses `defaultSize`. To resize a panel that is already open, use `panelRef`.
+   */
+  openSize?: number | string | (() => number | string | undefined);
+  /**
    * Lays the panel over its whole group. The other panels and the handles stay mounted at
    * their sizes (with their scroll position and what is typed in them) but are hidden and
    * cannot be reached until the panel is put back.
@@ -40,6 +49,7 @@ type ResizablePanelProps = ResizablePrimitive.PanelProps & {
 function ResizablePanel({
   open,
   onOpenChange,
+  openSize,
   maximized = false,
   panelRef,
   onResize,
@@ -66,6 +76,9 @@ function ResizablePanel({
   openRef.current = open;
   // What the panel was last brought to, or reported: only a change of `open` moves it.
   const told = React.useRef(open);
+  // Read when the panel opens, so a new function each render does not move it.
+  const openSizeRef = React.useRef(openSize);
+  openSizeRef.current = openSize;
 
   React.useEffect(() => {
     if (open === undefined || told.current === open) return;
@@ -76,7 +89,10 @@ function ResizablePanel({
       if (!open) {
         if (!panel.isCollapsed()) panel.collapse();
       } else if (panel.isCollapsed()) {
-        if (!hasBeenOpen.current && defaultSize !== undefined) panel.resize(defaultSize);
+        const pick = openSizeRef.current;
+        const size = typeof pick === "function" ? pick() : pick;
+        if (size !== undefined) panel.resize(size);
+        else if (!hasBeenOpen.current && defaultSize !== undefined) panel.resize(defaultSize);
         else panel.expand();
       }
     } catch {

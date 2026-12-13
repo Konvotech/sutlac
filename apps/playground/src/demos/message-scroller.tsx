@@ -138,6 +138,41 @@ function FromTheStart() {
   );
 }
 
+/**
+ * Rows that reach past the column: a box wider than it, and a hidden label after a truncated
+ * title. The viewport hides and the content clips the x axis, so the feed can't pan sideways.
+ */
+function NoSidewaysScroll() {
+  return (
+    <MessageScrollerProvider defaultScrollPosition="start">
+      <MessageScroller className="h-64 rounded-lg border" data-testid="scroller-no-sideways">
+        <MessageScrollerViewport>
+          <MessageScrollerContent gap="sm" className="px-4 py-3">
+            <MessageScrollerItem className="text-sm">
+              Try to scroll this feed sideways: it only scrolls up and down.
+            </MessageScrollerItem>
+            <MessageScrollerItem>
+              <div className="w-[150%] rounded-md border border-dashed p-2 text-sm text-muted-foreground">
+                A row 150% as wide as the column. Its right edge is clipped.
+              </div>
+            </MessageScrollerItem>
+            {Array.from({ length: 8 }, (_, index) => (
+              <MessageScrollerItem key={index}>
+                <article className="relative rounded-md border p-2 text-sm">
+                  <a href="#message-scroller" className="block truncate font-medium">
+                    Run {index + 1}: {WORDS.join(" ")}
+                    <span className="sr-only"> (opens the run)</span>
+                  </a>
+                </article>
+              </MessageScrollerItem>
+            ))}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+      </MessageScroller>
+    </MessageScrollerProvider>
+  );
+}
+
 export function MessageScrollerDemo() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -153,6 +188,12 @@ export function MessageScrollerDemo() {
           <code className="font-mono">defaultScrollPosition="start"</code>: opens at the first item.
         </p>
         <FromTheStart />
+      </div>
+      <div className="grid gap-2">
+        <p className="text-sm text-muted-foreground">
+          Never scrolls sideways: rows wider than the column are clipped.
+        </p>
+        <NoSidewaysScroll />
       </div>
     </div>
   );

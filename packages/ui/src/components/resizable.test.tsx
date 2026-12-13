@@ -47,11 +47,13 @@ describe("Resizable", () => {
 
   function Split({
     open,
+    openSize,
     maximized,
     onOpenChange,
     panelRef,
   }: {
     open?: boolean;
+    openSize?: React.ComponentProps<typeof ResizablePanel>["openSize"];
     maximized?: boolean;
     onOpenChange?: (open: boolean) => void;
     panelRef?: React.Ref<PanelImperativeHandle | null>;
@@ -67,6 +69,7 @@ describe("Resizable", () => {
           defaultSize="30%"
           minSize="20%"
           {...(open === undefined ? {} : { open })}
+          {...(openSize === undefined ? {} : { openSize })}
           {...(maximized === undefined ? {} : { maximized })}
           {...(onOpenChange ? { onOpenChange } : {})}
           {...(panelRef ? { panelRef } : {})}
@@ -95,6 +98,88 @@ describe("Resizable", () => {
     expect(side.getAttribute("data-state")).toBe("open");
     expect(panel.current!.isCollapsed()).toBe(false);
     expect(panel.current!.getSize().asPercentage).toBeGreaterThan(0);
+  });
+
+  /** Renders `Split` and records what the panel is told to do through its handle. */
+  function renderWithCalls(props: React.ComponentProps<typeof Split>) {
+    const panel: { current: PanelImperativeHandle | null } = { current: null };
+    const resize = vi.fn();
+    const expand = vi.fn();
+    const watched = new WeakSet<PanelImperativeHandle>();
+    // jsdom lays nothing out, so the sizes the panel ends up at say little: record the calls. The
+    // library sets the handle's methods again on each render, so keep the latest underneath.
+    const watch = (
+      handle: PanelImperativeHandle,
+      name: "resize" | "expand",
+      calls: typeof resize,
+    ) => {
+      let current = handle[name] as (...args: unknown[]) => void;
+      Object.defineProperty(handle, name, {
+        configurable: true,
+        get:
+          () =>
+          (...args: unknown[]) => {
+            calls(...args);
+            current(...args);
+          },
+        set: (next: typeof current) => {
+          current = next;
+        },
+      });
+    };
+    const panelRef = (handle: PanelImperativeHandle | null) => {
+      panel.current = handle;
+      if (!handle || watched.has(handle)) return;
+      watched.add(handle);
+      watch(handle, "resize", resize);
+      watch(handle, "expand", expand);
+    };
+    const view = render(<Split {...props} panelRef={panelRef} />);
+    const rerender = (next: React.ComponentProps<typeof Split>) =>
+      view.rerender(<Split {...next} panelRef={panelRef} />);
+    return { panel, resize, expand, rerender };
+  }
+
+  it("reopens at openSize instead of its last size", () => {
+    const { panel, resize, expand, rerender } = renderWithCalls({ open: true, openSize: "50%" });
+    // Mounting open uses defaultSize: openSize is only for opening.
+    expect(resize).not.toHaveBeenCalled();
+
+    rerender({ open: false, openSize: "50%" });
+    expect(panel.current!.isCollapsed()).toBe(true);
+    rerender({ open: true, openSize: "50%" });
+    expect(resize).toHaveBeenCalledWith("50%");
+    expect(expand).not.toHaveBeenCalled();
+  });
+
+  it("asks an openSize function each time it opens, and falls back to the last size", () => {
+    let next: number | string | undefined = 480;
+    const pick = vi.fn(() => next);
+    const { resize, expand, rerender } = renderWithCalls({ open: true, openSize: pick });
+    rerender({ open: false, openSize: pick });
+    expect(pick).not.toHaveBeenCalled();
+    rerender({ open: true, openSize: pick });
+    expect(pick).toHaveBeenCalledTimes(1);
+    expect(resize).toHaveBeenLastCalledWith(480);
+
+    // Re-rendering with a new function while open does not move the panel.
+    rerender({ open: true, openSize: () => "10%" });
+    expect(resize).toHaveBeenCalledTimes(1);
+
+    next = undefined;
+    rerender({ open: false, openSize: pick });
+    rerender({ open: true, openSize: pick });
+    expect(pick).toHaveBeenCalledTimes(2);
+    expect(resize).toHaveBeenCalledTimes(1);
+    expect(expand).toHaveBeenCalledTimes(1);
+  });
+
+  it("reopens at its last size without openSize, as before", () => {
+    const { resize, expand, rerender } = renderWithCalls({ open: true });
+    rerender({ open: false });
+    rerender({ open: true });
+    expect(expand).toHaveBeenCalledTimes(1);
+    expect(resize).not.toHaveBeenCalled();
   });
 
   it("hands the panel's handle to panelRef, as an object or a function", () => {

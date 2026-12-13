@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils.js";
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] motion-reduce:transition-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-4xl border border-transparent text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] motion-reduce:transition-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -21,10 +21,22 @@ const badgeVariants = cva(
         success: "bg-success/12 text-success-foreground [a]:hover:bg-success/20",
         warning: "bg-warning/15 text-warning-foreground [a]:hover:bg-warning/25",
         info: "bg-info/12 text-info-foreground [a]:hover:bg-info/20",
+        // Merged (purple), as for a merged pull request.
+        merged: "bg-merged/12 text-merged-foreground [a]:hover:bg-merged/20",
+        // Warm (orange), for something kept ready, such as a warm sandbox.
+        warm: "bg-warm/12 text-warm-foreground [a]:hover:bg-warm/20",
+      },
+      size: {
+        // 20px, as before.
+        default:
+          "h-5 gap-1 px-2 py-0.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3!",
+        // 24px, for status pills next to `xs` buttons and in headers.
+        lg: "h-6 gap-1.5 px-2.5 py-0.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&>svg]:size-3.5!",
       },
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   },
 );
@@ -55,6 +67,7 @@ function BadgeDot({
 function Badge({
   className,
   variant = "default",
+  size = "default",
   dot = false,
   render,
   children,
@@ -71,7 +84,7 @@ function Badge({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(badgeVariants({ variant }), dot && "gap-1.5", className),
+        className: cn(badgeVariants({ variant, size }), dot && "gap-1.5", className),
         children: dot ? (
           <>
             <BadgeDot pulse={dot === "pulse"} />
@@ -87,6 +100,7 @@ function Badge({
     state: {
       slot: "badge",
       variant,
+      size,
     },
   });
 }

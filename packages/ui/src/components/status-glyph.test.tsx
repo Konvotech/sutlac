@@ -42,6 +42,13 @@ describe("StatusGlyph", () => {
     expect(new Set(shapes).size).toBe(shapes.length);
   });
 
+  it("draws warm in the warm tone, apart from the amber warning", () => {
+    const view = render(<StatusGlyph status="warm" />);
+    const glyph = view.container.querySelector('[data-slot="status-glyph"]')!;
+    expect(glyph.querySelector(".text-warm")).not.toBeNull();
+    expect(glyph.querySelector(".text-warning")).toBeNull();
+  });
+
   it("takes another label, or none where the row says the status in text", () => {
     const view = render(<StatusGlyph status="running" label="Working on it" />);
     expect(screen.getByRole("img", { name: "Working on it" })).toBeTruthy();

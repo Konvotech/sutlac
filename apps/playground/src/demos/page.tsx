@@ -93,6 +93,29 @@ export function PageDemo() {
             </QueryState>
           </Page>
         </div>
+        {/* An app shell that has the screen's header: the page renders only its body. */}
+        <div className="overflow-hidden rounded-lg border" data-testid="page-without-header">
+          <div className="flex h-14 items-center justify-between gap-2 border-b px-4">
+            <h2 className="truncate text-[15px] font-semibold tracking-tight">Overview</h2>
+            <Button size="sm" variant="outline">
+              Last 7 days
+            </Button>
+          </div>
+          <Page header={false} className="p-4">
+            <p className="text-sm text-muted-foreground">
+              <code className="font-mono">{"<Page header={false}>"}</code>: the shell's bar above is
+              the screen's header, so the page adds none of its own. A string{" "}
+              <code className="font-mono">title</code> would still name the tab.
+            </p>
+            <ul className="grid gap-2 text-sm">
+              {files.map((file) => (
+                <li key={file} className="rounded-md border px-3 py-2">
+                  {file}
+                </li>
+              ))}
+            </ul>
+          </Page>
+        </div>
         {/* Several queries as one view: it loads until both have data, and Retry reloads both. */}
         <div className="rounded-lg border p-6">
           <QueryState

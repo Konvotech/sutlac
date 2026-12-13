@@ -548,3 +548,152 @@ describe("ModelPicker drawer layout", () => {
     expect(within(drawer).getAllByRole("radio")).toHaveLength(2);
   });
 });
+
+describe("ModelPicker locked group", () => {
+  afterEach(cleanup);
+
+  const REASON = "A chat keeps the harness it started with.";
+  const tooltip = () => document.querySelector("[data-model-picker-lock]");
+
+  async function focusTrigger(trigger: HTMLElement) {
+    await act(async () => {
+      trigger.focus();
+    });
+    await vi.waitFor(() => expect(tooltip()).not.toBeNull());
+  }
+
+  it("offers only the group in use, and says why in a tooltip and under its header", async () => {
+    const onSelectionChange = vi.fn(async (_selection: ModelPickerSelection) => {});
+    render(
+      <ModelPicker
+        groups={groups}
+        group="claude-code"
+        value="opus"
+        reasoningLevel="medium"
+        layout="popover"
+        groupLocked
+        groupLockedReason={REASON}
+        triggerPrefix={<span data-testid="prefix">CC</span>}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // The other groups are not offered, so the label leaves the group out; the name keeps it.
+    const trigger = screen.getByRole("button", { name: "Model: Claude Code · Opus · Medium" });
+    expect(trigger.textContent).toContain("Opus · Medium");
+    expect(trigger.textContent).not.toContain("Claude Code ·");
+    expect(trigger.hasAttribute("data-group-locked")).toBe(true);
+    // Screen readers get the reason as the trigger's description.
+    const description = document.getElementById(trigger.getAttribute("aria-describedby")!);
+    expect(description?.textContent).toBe(REASON);
+
+    await focusTrigger(trigger);
+    expect(tooltip()!.textContent).toBe(`Claude Code${REASON}`);
+
+    await openTrigger(/^Model: /);
+    const claude = await screen.findByRole("group", { name: "Claude Code" });
+    expect(claude.hasAttribute("data-locked")).toBe(true);
+    expect(claude.querySelector('[data-slot="model-picker-lock-reason"]')?.textContent).toBe(
+      REASON,
+    );
+    expect(screen.queryByRole("group", { name: "opencode" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "ARF" })).toBeNull();
+    // The tooltip stays out of the way while the list is open.
+    await vi.waitFor(() => expect(tooltip()).toBeNull());
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Haiku haiku" }));
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith({ modelId: "haiku", groupId: "claude-code" });
+  });
+
+  it("keeps a trigger with one choice focusable, so the reason still shows", async () => {
+    const one: ModelPickerGroup[] = [
+      {
+        id: "claude-code",
+        label: "Claude Code",
+        models: [{ id: "opus", displayName: "Opus", reasoning: { mode: "none" } }],
+      },
+      groups[1]!,
+    ];
+    render(
+      <ModelPicker
+        groups={one}
+        group="claude-code"
+        value="opus"
+        layout="popover"
+        groupLocked
+        groupLockedReason={REASON}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    // One model in the locked group: nothing to choose, even though opencode has models.
+    const trigger = screen.getByRole("button", { name: "Model: Claude Code · Opus" });
+    expect(trigger.hasAttribute("disabled")).toBe(false);
+    expect(trigger.getAttribute("aria-disabled")).toBe("true");
+    await focusTrigger(trigger);
+    expect(tooltip()!.textContent).toContain(REASON);
+    await openTrigger(/^Model: /);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("shows the group with a lock and the reason in place of the switcher in the drawer", async () => {
+    render(
+      <ModelPicker
+        groups={groups}
+        group="claude-code"
+        value="opus"
+        reasoningLevel="medium"
+        layout="drawer"
+        labels={{ title: "Agent", group: "Harness" }}
+        groupLocked
+        groupLockedReason={REASON}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    await openTrigger(/^Agent: Claude Code · Opus · Medium$/);
+    const drawer = await screen.findByRole("dialog", { name: "Agent" });
+    const locked = drawer.querySelector('[data-slot="model-picker-locked-group"]')!;
+    expect(locked.textContent).toBe(`Claude Code${REASON}`);
+    // No switcher: neither the other groups nor a button for this one.
+    expect(within(drawer).queryByRole("button", { name: "opencode" })).toBeNull();
+    expect(within(drawer).queryByRole("button", { name: "Claude Code" })).toBeNull();
+    expect(within(drawer).getAllByRole("radio")).toHaveLength(2);
+  });
+
+  it("locks without a tooltip or note when there is no reason", async () => {
+    render(
+      <ModelPicker
+        groups={groups}
+        group="opencode"
+        value="gpt-5"
+        layout="popover"
+        groupLocked
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Model: opencode · GPT-5 · Medium" });
+    expect(trigger.hasAttribute("aria-describedby")).toBe(false);
+    await openTrigger(/^Model: /);
+    const opencode = await screen.findByRole("group", { name: "opencode" });
+    expect(opencode.querySelector('[data-slot="model-picker-lock-reason"]')).toBeNull();
+    expect(screen.queryByRole("group", { name: "Claude Code" })).toBeNull();
+    expect(tooltip()).toBeNull();
+  });
+
+  it("does nothing without groups", () => {
+    render(
+      <ModelPicker
+        models={models}
+        capabilities={capabilities}
+        value="smart-2"
+        layout="popover"
+        groupLocked
+        groupLockedReason={REASON}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Model: Smart · Medium" });
+    expect(trigger.hasAttribute("aria-describedby")).toBe(false);
+    expect(trigger.hasAttribute("data-group-locked")).toBe(false);
+  });
+});

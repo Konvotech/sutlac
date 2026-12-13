@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check01 as Check, ChevronDown } from "@konvotech/sutlac-icons";
+import { Check01 as Check, ChevronDown, Lock01 as Lock } from "@konvotech/sutlac-icons";
 import { useIsMobile } from "../hooks/use-mobile.js";
 import { Button } from "./button.js";
 import { Command, CommandInput } from "./command.js";
@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { RadioGroup, RadioGroupItem } from "./radio-group.js";
 import { Spinner } from "./spinner.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 import { cn } from "../lib/utils.js";
 
 /** Reasoning effort levels, in canonical order from least to most effort. */
@@ -169,6 +170,20 @@ export type ModelPickerProps = {
   layout?: "auto" | "popover" | "drawer";
   /** Name the group in the trigger ("Claude Code · Opus · High"). Default: when there are several groups. */
   showGroupInTrigger?: boolean;
+  /**
+   * With `groups`: the group in use can't change (a chat keeps the harness it started with).
+   * Only its models are offered and the other groups are not listed; the group's header in the
+   * list and the drawer has a lock. The trigger names the group only in its accessible name
+   * unless `showGroupInTrigger`, so pair it with the group's mark as `triggerPrefix`.
+   */
+  groupLocked?: boolean;
+  /**
+   * Why the locked group can't change, e.g. "A chat keeps the harness it started with." Shown
+   * with the group's name in a tooltip on the trigger (which stays focusable and hoverable while
+   * it is disabled), under the group's header in the list and the drawer, and given to screen
+   * readers as the trigger's description.
+   */
+  groupLockedReason?: React.ReactNode;
   /** The user-facing strings, in English by default. */
   labels?: Partial<ModelPickerLabels>;
   onSelectionChange(selection: ModelPickerSelection): Promise<void>;
@@ -245,6 +260,8 @@ export function ModelPicker({
   triggerPrefix,
   layout = "auto",
   showGroupInTrigger,
+  groupLocked = false,
+  groupLockedReason,
   labels: labelsProp,
   onSelectionChange,
 }: ModelPickerProps) {
@@ -287,6 +304,11 @@ export function ModelPicker({
     groupModels.find((model) => model.id === (appliedGroup?.defaultValue ?? defaultValue)) ??
     groupModels[0];
   const appliedModelId = appliedModel?.id;
+  // A locked group is the only one offered: the others are neither listed nor counted.
+  const locked = grouped && groupLocked && appliedGroup !== undefined;
+  const offeredGroups = locked ? [appliedGroup] : groups;
+  const lockReason = locked && groupLockedReason != null ? groupLockedReason : undefined;
+  const lockReasonId = React.useId();
   const appliedCapability = appliedModel ? capabilityOf(appliedModel) : undefined;
   const appliedReasoningLevel = supportedReasoningLevel(appliedCapability, reasoningLevel);
 
@@ -303,7 +325,7 @@ export function ModelPicker({
       ? labels.fixed
       : undefined;
   const namesGroup =
-    grouped && appliedGroup !== undefined && (showGroupInTrigger ?? groups.length > 1);
+    grouped && appliedGroup !== undefined && (showGroupInTrigger ?? offeredGroups.length > 1);
   const label = [namesGroup ? appliedGroup.label : undefined, modelLabel, appliedLevelLabel]
     .filter(Boolean)
     .join(" · ");
@@ -319,14 +341,16 @@ export function ModelPicker({
   // The group's icon stands in for a model without one, unless the prefix already shows it.
   const triggerIcon =
     appliedModel?.icon ?? (grouped && triggerPrefix == null ? appliedGroup?.icon : undefined);
-  const choosableModels = groups.reduce(
+  const choosableModels = offeredGroups.reduce(
     (count, group) => count + group.models.filter((model) => selectable(group, model)).length,
     0,
   );
   const hasMultipleChoices =
     choosableModels > 1 ||
     (appliedCapability?.mode === "selectable" && appliedCapability.levels.length > 1);
-  const listHasIcons = groups.some((group) => group.models.some((model) => model.icon != null));
+  const listHasIcons = offeredGroups.some((group) =>
+    group.models.some((model) => model.icon != null),
+  );
 
   React.useEffect(() => {
     if (disabled) setOpen(false);
@@ -372,12 +396,21 @@ export function ModelPicker({
       size={size}
       className={cn("min-w-0 gap-2 overflow-hidden justify-between", className)}
       disabled={disabled || !hasMultipleChoices}
+      // A disabled trigger still shows why the group is locked: it keeps focus and hover.
+      focusableWhenDisabled={lockReason !== undefined}
       aria-label={`${labels.title}: ${accessibleLabel}`}
+      aria-describedby={lockReason !== undefined ? lockReasonId : undefined}
+      data-group-locked={locked ? "" : undefined}
       onClick={() => setOpen(true)}
     />
   );
   const triggerContent = (
     <>
+      {lockReason !== undefined ? (
+        <span id={lockReasonId} className="sr-only">
+          {lockReason}
+        </span>
+      ) : null}
       {triggerPrefix != null ? (
         <span
           data-slot="model-picker-prefix"
@@ -391,11 +424,27 @@ export function ModelPicker({
       <ChevronDown aria-hidden="true" data-icon="inline-end" />
     </>
   );
+  /** The trigger, wrapped in the locked group's tooltip when there is a reason. */
+  const withLockTooltip = (node: React.ReactElement) =>
+    lockReason !== undefined && appliedGroup ? (
+      <Tooltip disabled={open}>
+        <TooltipTrigger render={node}>{triggerContent}</TooltipTrigger>
+        <TooltipContent
+          data-model-picker-lock=""
+          className="max-w-72 flex-col items-start gap-0.5 text-pretty"
+        >
+          {appliedGroup.label ? <span className="font-medium">{appliedGroup.label}</span> : null}
+          <span>{lockReason}</span>
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      React.cloneElement(node, undefined, triggerContent)
+    );
 
   if (useDrawer) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
-        <DrawerTrigger render={trigger}>{triggerContent}</DrawerTrigger>
+        {withLockTooltip(<DrawerTrigger render={trigger} />)}
         <DrawerContent aria-busy={pendingSelection ? true : undefined}>
           <DrawerHeader className="text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle>{labels.title}</DrawerTitle>
@@ -403,7 +452,9 @@ export function ModelPicker({
           </DrawerHeader>
           <ModelPickerPanel
             grouped={grouped}
-            groups={groups}
+            groups={offeredGroups}
+            locked={locked}
+            lockReason={lockReason}
             appliedGroup={appliedGroup}
             appliedModel={appliedModel}
             appliedReasoningLevel={appliedReasoningLevel}
@@ -427,7 +478,7 @@ export function ModelPicker({
   const matches = (model: ModelPickerOption) =>
     !normalizedQuery ||
     `${model.displayName} ${model.id}`.toLocaleLowerCase().includes(normalizedQuery);
-  const filteredGroups = groups
+  const filteredGroups = offeredGroups
     .map((group) => ({ group, models: group.models.filter(matches) }))
     .filter(
       ({ group, models }) => models.length > 0 || (grouped && group.disabled && !normalizedQuery),
@@ -568,7 +619,7 @@ export function ModelPicker({
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={trigger}>{triggerContent}</PopoverTrigger>
+      {withLockTooltip(<PopoverTrigger render={trigger} />)}
       <PopoverContent
         initialFocus={searchInputRef}
         align={align}
@@ -594,7 +645,12 @@ export function ModelPicker({
               <div role="menu" aria-label={labels.list}>
                 {grouped ? (
                   filteredGroups.map(({ group, models: groupModels }) => (
-                    <ModelPickerGroupSection key={group.id} group={group}>
+                    <ModelPickerGroupSection
+                      key={group.id}
+                      group={group}
+                      locked={locked}
+                      lockReason={lockReason}
+                    >
                       {group.disabled ? null : groupModels.map((model) => renderRow(group, model))}
                     </ModelPickerGroupSection>
                   ))
@@ -617,9 +673,14 @@ export function ModelPicker({
 
 function ModelPickerGroupSection({
   group,
+  locked = false,
+  lockReason,
   children,
 }: {
   group: ModelPickerGroup;
+  /** The group in use can't change: a lock after its label, and `lockReason` under it. */
+  locked?: boolean;
+  lockReason?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const id = React.useId();
@@ -629,6 +690,7 @@ function ModelPickerGroupSection({
       aria-labelledby={id}
       data-slot="model-picker-group"
       data-disabled={group.disabled ? "" : undefined}
+      data-locked={locked ? "" : undefined}
       className="not-first:mt-1 not-first:border-t not-first:pt-1"
     >
       <div
@@ -640,10 +702,18 @@ function ModelPickerGroupSection({
       >
         {group.icon != null ? <ModelIcon icon={group.icon} small /> : null}
         <span className="truncate">{group.label}</span>
+        {locked ? <Lock aria-hidden="true" className="size-3 shrink-0" /> : null}
       </div>
       {group.disabled && group.disabledReason ? (
         <p className="px-2 pb-1.5 text-[11px] text-pretty text-muted-foreground">
           {group.disabledReason}
+        </p>
+      ) : locked && lockReason != null ? (
+        <p
+          data-slot="model-picker-lock-reason"
+          className="px-2 pb-1.5 text-[11px] text-pretty text-muted-foreground"
+        >
+          {lockReason}
         </p>
       ) : null}
       {children}
@@ -673,6 +743,8 @@ function PanelSection({
 function ModelPickerPanel({
   grouped,
   groups,
+  locked,
+  lockReason,
   appliedGroup,
   appliedModel,
   appliedReasoningLevel,
@@ -683,6 +755,9 @@ function ModelPickerPanel({
 }: {
   grouped: boolean;
   groups: readonly ModelPickerGroup[];
+  /** The applied group can't change: it is shown with a lock, and `lockReason`, not switched. */
+  locked: boolean;
+  lockReason: React.ReactNode;
   appliedGroup: ModelPickerGroup | undefined;
   appliedModel: ModelPickerOption | undefined;
   appliedReasoningLevel: ReasoningLevel | undefined;
@@ -723,7 +798,27 @@ function ModelPickerPanel({
       data-slot="model-picker-panel"
       className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
     >
-      {grouped && groups.length > 1 ? (
+      {locked && shownGroup ? (
+        <PanelSection title={labels.group}>
+          {() => (
+            <div data-slot="model-picker-locked-group" className="flex flex-col gap-1">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                {shownGroup.icon != null ? <ModelIcon icon={shownGroup.icon} /> : null}
+                <span className="truncate">{shownGroup.label}</span>
+                <Lock aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+              </div>
+              {lockReason != null ? (
+                <p
+                  data-slot="model-picker-lock-reason"
+                  className="text-xs text-pretty text-muted-foreground"
+                >
+                  {lockReason}
+                </p>
+              ) : null}
+            </div>
+          )}
+        </PanelSection>
+      ) : grouped && groups.length > 1 ? (
         <PanelSection title={labels.group}>
           {(labelId) => (
             <>
