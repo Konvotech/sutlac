@@ -94,7 +94,8 @@ for (const [name, value] of Object.entries(versions)) {
 }
 const tagName = (key) => `${key}-v${version}`;
 
-// CI runners have no git identity; author the commits and tags as the Actions bot there.
+// The release workflow's runner has no git identity; author the commits and tags as the Actions
+// bot there.
 const hasConfig = (key) => {
   try {
     return git(["config", key]) !== "";
@@ -131,7 +132,7 @@ if (pushing && !local && git(["status", "--porcelain", "--untracked-files=no"]) 
 }
 
 // Refuse to overwrite: stop before building anything if a tag already exists on the remote. A dry
-// run (CI runs one on every push, after the version has been released) only warns.
+// run (`npm run check` runs one, usually after the version has been released) only warns.
 const refs = packages.map(({ key }) => `refs/tags/${tagName(key)}`);
 let existing = "";
 try {

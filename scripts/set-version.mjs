@@ -6,7 +6,7 @@
 // `icons-v<version>` and `ui-v<version>` dist tags, from a `v<version>` tag.
 //
 //   node scripts/set-version.mjs 0.2.0
-//   node scripts/set-version.mjs --check v0.2.0   (CI: the tag must match every package)
+//   node scripts/set-version.mjs --check v0.2.0   (the release workflow: the tag must match every package)
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
