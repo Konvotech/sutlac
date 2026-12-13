@@ -168,6 +168,23 @@ describe("PromptDialog", () => {
     expect(input.value).toBe("Draft");
   });
 
+  it("does not submit while an IME composition is in progress", async () => {
+    const onSubmit = vi.fn();
+    render(<PromptDialog defaultOpen title="Rename" label="Name" onSubmit={onSubmit} />);
+    const input = await screen.findByRole("textbox", { name: "Name" });
+    type(input, "にほん");
+    fireEvent.compositionStart(input);
+    await act(async () => {
+      fireEvent.submit(input.closest("form")!);
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.compositionEnd(input);
+    await act(async () => {
+      fireEvent.submit(input.closest("form")!);
+    });
+    expect(onSubmit).toHaveBeenCalledWith("にほん");
+  });
+
   it("does not submit a form around it", async () => {
     const outer = vi.fn((event: FormEvent) => event.preventDefault());
     const onSubmit = vi.fn();

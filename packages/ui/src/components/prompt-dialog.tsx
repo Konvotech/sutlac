@@ -98,10 +98,12 @@ function PromptDialog({
     if (open) setValue(initialValue);
   }
   const [pending, setPending] = React.useState(false);
+  // Enter that ends an IME composition (Japanese, Chinese, …) picks the text; it does not submit.
+  const composing = React.useRef(false);
   const submitted = trim ? value.trim() : value;
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending || (required && !submitted)) return;
+    if (composing.current || pending || (required && !submitted)) return;
     setPending(true);
     let result: unknown;
     try {
@@ -145,6 +147,14 @@ function PromptDialog({
               // Read-only rather than disabled, so the field keeps the focus while it saves.
               readOnly={pending}
               onChange={(event) => setValue(event.target.value)}
+              onCompositionStart={(event) => {
+                composing.current = true;
+                inputProps?.onCompositionStart?.(event);
+              }}
+              onCompositionEnd={(event) => {
+                composing.current = false;
+                inputProps?.onCompositionEnd?.(event);
+              }}
             />
           </div>
           <DialogFooter>
