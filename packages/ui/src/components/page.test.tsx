@@ -4,7 +4,16 @@ import { Inbox01 } from "@konvotech/sutlac-icons";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DocumentTitleProvider } from "../hooks/use-document-title.js";
-import { EmptyState, mergeQueries, Page, QueryState } from "./page.js";
+import { StringsProvider } from "../lib/strings.js";
+import {
+  EmptyState,
+  mergeQueries,
+  Page,
+  PageHeader,
+  PageLoading,
+  PageSkeleton,
+  QueryState,
+} from "./page.js";
 
 afterEach(() => cleanup());
 
@@ -312,5 +321,102 @@ describe("mergeQueries", () => {
       data: [[1], "a"],
       error: undefined,
     });
+  });
+});
+
+describe("PageHeader", () => {
+  it("is Page's header on its own: an h1, the description and the actions", () => {
+    document.title = "Before";
+    const { container } = render(
+      <PageHeader
+        title="Runs"
+        description="Every run in this workspace."
+        actions={<button>New run</button>}
+        className="mb-6"
+      />,
+    );
+    const header = container.querySelector<HTMLElement>('[data-slot="page-header"]')!;
+    expect(header.tagName).toBe("HEADER");
+    expect(header.className).toContain("border-b");
+    expect(header.className).toContain("mb-6");
+    expect(screen.getByRole("heading", { level: 1, name: "Runs" })).toBeTruthy();
+    expect(screen.getByText("Every run in this workspace.")).toBeTruthy();
+    expect(
+      container.querySelector('[data-slot="page-actions"]')?.contains(screen.getByRole("button")),
+    ).toBe(true);
+    // No page frame, and the tab keeps its name.
+    expect(container.querySelector('[data-slot="page"]')).toBeNull();
+    expect(document.title).toBe("Before");
+  });
+
+  it("leaves out the description and the actions when there are none", () => {
+    const { container } = render(<PageHeader title="Runs" />);
+    expect(container.querySelector("p")).toBeNull();
+    expect(container.querySelector('[data-slot="page-actions"]')).toBeNull();
+  });
+
+  it("renders the same markup as Page's own header", () => {
+    const own = render(
+      <Page title="Runs" description="All of them." actions={<button>New</button>}>
+        body
+      </Page>,
+    );
+    const pageHeader = own.container.querySelector('[data-slot="page-header"]')!.outerHTML;
+    own.unmount();
+    const alone = render(
+      <PageHeader title="Runs" description="All of them." actions={<button>New</button>} />,
+    );
+    expect(alone.container.innerHTML).toBe(pageHeader);
+  });
+});
+
+describe("PageSkeleton and PageLoading", () => {
+  it("draws the header and a row per row", () => {
+    const { container } = render(<PageSkeleton rows={3} />);
+    const skeleton = container.querySelector<HTMLElement>('[data-slot="page-skeleton"]')!;
+    expect(skeleton.dataset.layout).toBe("list");
+    expect(skeleton.getAttribute("role")).toBeNull();
+    expect(container.querySelector('[data-slot="page-skeleton-header"]')).not.toBeNull();
+    const body = container.querySelector('[data-slot="page-skeleton-body"]')!;
+    expect(body.className).toContain("border-t");
+    expect(body.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
+  });
+
+  it("draws cards, an actions placeholder, or the body alone", () => {
+    const { container } = render(<PageSkeleton layout="cards" rows={4} actions />);
+    const body = container.querySelector('[data-slot="page-skeleton-body"]')!;
+    expect(body.className).toContain("grid");
+    expect(body.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4);
+    // Title, description and the actions.
+    expect(
+      container.querySelectorAll('[data-slot="page-skeleton-header"] [data-slot="skeleton"]'),
+    ).toHaveLength(3);
+    cleanup();
+
+    const bodyOnly = render(<PageSkeleton header={false} rows={2} />);
+    expect(bodyOnly.container.querySelector('[data-slot="page-skeleton-header"]')).toBeNull();
+    expect(
+      bodyOnly.container.querySelector('[data-slot="page-skeleton-body"]')!.className,
+    ).not.toContain("border-t");
+  });
+
+  it("is a status named Loading by default, five rows like the apps' PageLoading", () => {
+    const { container } = render(<PageLoading />);
+    const status = screen.getByRole("status", { name: "Loading" });
+    expect(status.dataset.slot).toBe("page-loading");
+    expect(
+      container.querySelectorAll('[data-slot="page-skeleton-body"] [data-slot="skeleton"]'),
+    ).toHaveLength(5);
+  });
+
+  it("takes its name from label, else from StringsProvider", () => {
+    render(
+      <StringsProvider strings={{ loading: "Wird geladen" }}>
+        <PageLoading rows={2} />
+        <PageLoading rows={2} label="Loading runs" />
+      </StringsProvider>,
+    );
+    expect(screen.getByRole("status", { name: "Wird geladen" })).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Loading runs" })).toBeTruthy();
   });
 });
