@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.5.1" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.6.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.5.1`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.6.0`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.5.1"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.6.0"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.5.1"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.6.0"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.5.1` → `#ui-v0.6.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.6.0` → `#ui-v0.7.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -212,7 +212,8 @@ The components are baklava's, with only these changes:
   (`{ modelId, reasoning }`, replacing `ModelCapability`), `ModelPickerSelection` (replacing
   `ModelSelection`) and `ModelPickerProps`. Props and behaviour are unchanged. The ARF contract
   types are structurally compatible, so baklava can pass them as they are.
-- **`profile-avatar`**: `PROFILE_NAME_FALLBACK` is `"User"` instead of `"ARF user"`.
+- **`profile-avatar`**: `PROFILE_NAME_FALLBACK` is `"User"` instead of `"ARF user"`. Since 0.6.0,
+  `fallbackName="ARF user"` (or the `profileName` string of a `StringsProvider`) restores it.
 - **Scrollable popups** (`DropdownMenuContent`, `DropdownMenuSubContent`, `ContextMenuContent`,
   `MenubarContent`, `SelectContent`, `CommandList`, and `ComboboxList` as upstream) have
   `overscroll-contain`, so scrolling past the end of a list doesn't scroll the page behind it
@@ -224,6 +225,134 @@ The components are baklava's, with only these changes:
 
 Generic features added for the apps (golem web first); every one is optional and the earlier APIs
 keep working.
+
+### 0.6.0
+
+The gaps found while planning the baklava and lahmacun migrations (section 4 of their
+`docs/sutlac-migration.md`). The APIs are additive; the changes an app may notice are listed last.
+
+- **Default strings in one place.** `StringsProvider` (`@konvotech/sutlac/lib/strings`) replaces
+  the English defaults of every component inside it; a prop on a component still wins, and nested
+  providers merge. `useStrings()` reads them, `defaultStrings` lists them all (the `Strings`
+  type documents which component uses each). Pass a stable object: a module constant, or
+  `useMemo` for one that depends on the locale. `pageRange` and `pageOf` are functions, so in a
+  React Server Components app render the provider from a client component.
+
+  ```tsx
+  const german: Partial<Strings> = {
+    loading: "Wird geladen",
+    close: "Schließen",
+    cancel: "Abbrechen",
+    confirm: "Löschen",
+    retry: "Erneut versuchen",
+    errorTitle: "Ansicht konnte nicht geladen werden",
+    pageRange: (from, to, total) => `${from}–${to} von ${total}`,
+    modelPicker: { title: "Modell", done: "Fertig" },
+  };
+
+  <StringsProvider strings={german}>
+    <App />
+  </StringsProvider>;
+  ```
+
+  Read by `Spinner` and `FullPageSpinner` ("Loading"), `QueryState`, `ErrorState`,
+  `ConfirmDialog`, `DialogContent` and `DialogFooter` (new `closeLabel` props), `SheetContent`
+  (new `closeLabel`) and `SheetCloseButton`, `SearchField`, `ComboboxInput` / `ComboboxClear`,
+  `CopyValue`, `CodeBlockCopyButton`, `ResponsivePicker`, `TypingIndicator`, the link
+  `Pagination`, `Carousel`, `BreadcrumbEllipsis`, `Sidebar`, `MessageScrollerButton`, the
+  `Questionnaire` buttons, `CommandDialog`, `ModelPicker` (`modelPicker`, below its `labels`),
+  and the new `PageLoading`, `RangePagination`, `PromptDialog`, `FileButton` and
+  `ProfileAvatar` name.
+
+- **`PageHeader`** from `components/page`: `Page`'s header on its own (an `h1` title,
+  `description`, `actions`, `className`), for a page that keeps its own frame. It does not name
+  the tab; call `useDocumentTitle(title)` for that.
+
+  ```tsx
+  <PageHeader title="Runs" description="Every run in this workspace." actions={<NewRunButton />} />
+  ```
+
+- **`PageLoading` and `PageSkeleton`** from `components/page`: a page while its data loads, the
+  header's title and description bars over `rows` rows (`layout="list"`, default 5, 48px) or
+  cards (`layout="cards"`); `header={false}` for the body alone, `actions` for a button-sized
+  bar. `PageLoading` is a `role="status"` named by `label` (default "Loading");
+  `PageSkeleton` is only the look.
+
+  ```tsx
+  if (query.isPending) return <PageLoading rows={3} />;
+  <QueryState query={query} loading={<PageSkeleton header={false} layout="cards" rows={6} />}>
+  ```
+
+- **`RangePagination`** (`components/range-pagination`): count-based paging under a list, for an
+  API that pages by offset: "1–20 of 143" on one side, previous and next around "1 / 8" on the
+  other, in a `nav` named "Pagination". `page` counts from 1 and is kept inside the list;
+  `hideOnSinglePage`, `disabled` (while the next page loads), `bordered={false}` and `labels`
+  (`previous`, `next`, `noResults`, `pageRange`, `pageOf`, `pagination`). `getPageRange(page,
+pageSize, total)` returns `{ page, pages, from, to }`. The link-based `Pagination` stays for
+  pages with their own URL.
+
+  ```tsx
+  <RangePagination page={page} pageSize={20} total={data.total} onPageChange={setPage} />
+  ```
+
+- **`PromptDialog`** (`components/prompt-dialog`): asks for one line of text, to create or rename
+  something. A visible `label` (`hideLabel` keeps it for screen readers), `initialValue` (put
+  back each time it opens), `placeholder`, `submitLabel` ("Save"), `cancelLabel`, `inputProps`,
+  `required` (default: Save is disabled while the trimmed text is empty) and `trim`. `onSubmit`
+  gets the text and may be async; like `ConfirmDialog`, a throw, a rejection or `false` keeps it
+  open. Opens from `trigger` or with `open` / `onOpenChange`.
+
+  ```tsx
+  <PromptDialog
+    trigger={<Button variant="outline">Rename</Button>}
+    title="Rename the folder"
+    label="Name"
+    initialValue={folder.name}
+    onSubmit={(name) => rename.mutateAsync({ id: folder.id, name })}
+  />
+  ```
+
+- **`FileButton`** (`components/file-button`): a `Button` that opens the file picker. `onFiles`
+  gets the chosen files (not called on cancel); `accept`, `multiple` (default `false`) and
+  `capture` go to the hidden input, which is cleared so the same file can be chosen again. It
+  takes every `Button` prop; the text defaults to "Upload" after an upload icon (`icon={null}`
+  drops it).
+
+  ```tsx
+  <FileButton variant="outline" accept=".csv,.xlsx" onFiles={([file]) => upload(file)}>
+    Add file
+  </FileButton>
+  ```
+
+- **`ProfileAvatar`** `imageUrl` (the uploaded picture; the gradient when there is none or it
+  fails to load), `className`, and `fallbackName` for someone without a name (default "User", or
+  the `profileName` string). `profileSeed(name, fallback)` takes the fallback too.
+
+  ```tsx
+  <ProfileAvatar seed={user.id} label={user.name} size={32} imageUrl={user.avatarUrl} />
+  <ProfileAvatar label={name} size={24} fallbackName="ARF user" />
+  ```
+
+- **`SearchField landmark={false}`**: not a `search` landmark of its own, inside a filter bar
+  that has `role="search"`.
+
+  ```tsx
+  <div role="search" aria-label="Filter members" className="flex gap-2">
+    <SearchField landmark={false} label="Search members" value={q} onValueChange={setQ} />
+    <RoleSelect />
+  </div>
+  ```
+
+- **Icons.** `Eye` in `@konvotech/sutlac-icons` (and in `iconNames`): lahmacun's open eye with
+  its outline, which the Stratis `EyeOpen` export lost.
+
+Changes an app may notice when it upgrades: the modules that now read the strings are marked
+`"use client"` (`spinner`, `full-page-spinner`, `typing-indicator`, `error-state`, `page`,
+`dialog`, `sheet`, `breadcrumb`, `pagination`, `carousel`, `code-block`, `sidebar`,
+`profile-avatar`), which only matters in a React Server Components app, where they become
+client components (most already used hooks); `ProfileAvatar`'s box has an explicit size and
+`overflow-hidden`; `ComboboxClear` used directly is named by the `clear` string ("Clear", as
+before).
 
 ### 0.5.1
 
