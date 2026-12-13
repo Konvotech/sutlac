@@ -71,6 +71,7 @@ const COMPONENTS = [
   "progress",
   "questionnaire",
   "radio-group",
+  "range-pagination",
   "resizable",
   "responsive-picker",
   "scroll-area",

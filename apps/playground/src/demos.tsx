@@ -186,6 +186,7 @@ import { NativeSelectDemo } from "./demos/native-select.js";
 import { NavigationMenuDemo } from "./demos/navigation-menu.js";
 import { PageDemo } from "./demos/page.js";
 import { PaginationDemo } from "./demos/pagination.js";
+import { RangePaginationDemo } from "./demos/range-pagination.js";
 import { QuestionnaireDemo } from "./demos/questionnaire.js";
 import { RadioGroupDemo } from "./demos/radio-group.js";
 import { ResizableDemo } from "./demos/resizable.js";
@@ -779,6 +780,7 @@ export const demos: ReadonlyArray<{ id: string; title: string; Demo: React.Compo
   { id: "progress", title: "Progress", Demo: ProgressDemo },
   { id: "questionnaire", title: "Questionnaire", Demo: QuestionnaireDemo },
   { id: "radio-group", title: "Radio group", Demo: RadioGroupDemo },
+  { id: "range-pagination", title: "Range pagination", Demo: RangePaginationDemo },
   { id: "resizable", title: "Resizable", Demo: ResizableDemo },
   { id: "responsive-picker", title: "Responsive picker", Demo: ResponsivePickerDemo },
   { id: "scroll-area", title: "Scroll area", Demo: ScrollAreaDemo },
