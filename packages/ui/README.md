@@ -11,7 +11,7 @@ Installed from the `ui-v<version>` git tag of this repository, which also brings
 `@konvotech/sutlac-icons` from `icons-v<version>`:
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.6.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.7.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
@@ -77,6 +77,14 @@ that off.
 `VendorIcon` (`vendor="anthropic" | "openai" | "google" | …`): the brand's logo from
 `@konvotech/sutlac-icons/brands` in its brand colour, or in `text-foreground` when it has none or
 with `colored={false}`, and a monogram for unknown ids.
+
+0.7.0 added, all optional: `Table frame={false}` and `containerClassName`, and
+`TableHeader variant="caps"`; `backdrop="always"` on `DialogContent`, `AlertDialogContent`,
+`SheetContent`, `ConfirmDialog` and `PromptDialog` for a dialog nested in another; the
+`ModelPicker` reasoning level names in `StringsProvider` (`modelPicker.levels`, or
+`labels.levels`). It also fixes tooltip taps that closed again in Chromium, and contains the
+overscroll of the `Select` listbox. See the
+[repository README](https://github.com/Konvotech/sutlac#070).
 
 0.6.0 added, all optional: `StringsProvider` (`lib/strings`) for the components' default
 strings; `PageHeader`, `PageLoading` and `PageSkeleton` in `components/page`; the
