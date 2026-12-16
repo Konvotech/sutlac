@@ -37,15 +37,28 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
+/**
+ * When a dialog draws its backdrop: `"auto"` only when it is not nested in another dialog or
+ * sheet (Base UI's default), `"always"` also when it is.
+ */
+type DialogBackdropMode = "auto" | "always";
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
   closeLabel,
   instant = false,
+  backdrop = "auto",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /**
+   * Whether to dim what is behind it with a backdrop when it opens inside another dialog or sheet.
+   * `"auto"` (default) draws one only for the outermost dialog, as Base UI does; `"always"` draws
+   * its own over the parent too.
+   */
+  backdrop?: DialogBackdropMode;
   /** The close button's accessible name. Default: the `close` string ("Close"). */
   closeLabel?: string;
   /** Open and close without animation, for keyboard-driven surfaces such as command palettes. */
@@ -55,7 +68,7 @@ function DialogContent({
   const instantProps = instant ? { "data-instant": "true" } : undefined;
   return (
     <DialogPortal>
-      <DialogOverlay {...instantProps} />
+      <DialogOverlay {...instantProps} forceRender={backdrop === "always"} />
       <DialogPrimitive.Popup
         {...instantProps}
         data-slot="dialog-content"
@@ -137,6 +150,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
   );
 }
 
+export type { DialogBackdropMode };
 export {
   Dialog,
   DialogClose,

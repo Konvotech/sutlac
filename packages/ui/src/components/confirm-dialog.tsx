@@ -15,6 +15,7 @@ import {
 } from "./alert-dialog.js";
 import { useStrings } from "../lib/strings.js";
 import type { Button } from "./button.js";
+import type { DialogBackdropMode } from "./dialog.js";
 
 type ConfirmDialogProps = {
   /**
@@ -38,6 +39,11 @@ type ConfirmDialogProps = {
   onConfirm: () => unknown;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * `"always"` draws a backdrop over the dialog or sheet it is opened from, which Base UI leaves
+   * out for a nested dialog. Default `"auto"`.
+   */
+  backdrop?: DialogBackdropMode;
 };
 
 /**
@@ -54,6 +60,7 @@ function ConfirmDialog({
   onConfirm,
   open: controlledOpen,
   onOpenChange,
+  backdrop,
 }: ConfirmDialogProps) {
   const strings = useStrings();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -80,7 +87,7 @@ function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={(next) => setOpen(next)}>
       {trigger ? <AlertDialogTrigger render={trigger} /> : null}
-      <AlertDialogContent data-slot="confirm-dialog">
+      <AlertDialogContent data-slot="confirm-dialog" {...(backdrop ? { backdrop } : {})}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}

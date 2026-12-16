@@ -271,6 +271,19 @@ listed last.
   </StringsProvider>
   ```
 
+- **A backdrop for nested dialogs.** Base UI draws no backdrop for a dialog opened inside
+  another dialog or sheet, so the parent stays bright behind it. `backdrop="always"` on
+  `DialogContent`, `AlertDialogContent` and `SheetContent`, and on `ConfirmDialog` and
+  `PromptDialog`, draws one (Base UI's `forceRender`) that dims the parent too. The default,
+  `"auto"`, keeps today's behaviour. `DialogBackdropMode` (`components/dialog`) is the type.
+
+  ```tsx
+  <SheetContent>
+    …
+    <ConfirmDialog backdrop="always" title="Revoke this key?" onConfirm={revoke} trigger={…} />
+  </SheetContent>
+  ```
+
 - **Tooltip taps open reliably.** With `openOnTap`, a tap opened the tooltip in a timer that was
   meant to run after the click that follows the tap, but Chromium sends that click as a separate
   task that often comes later; once React had shown the tooltip, the click closed it again
