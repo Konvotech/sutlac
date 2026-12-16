@@ -146,15 +146,6 @@ import { Skeleton } from "@konvotech/sutlac/components/skeleton";
 import { toast } from "@konvotech/sutlac/components/sonner";
 import { Spinner } from "@konvotech/sutlac/components/spinner";
 import { Switch } from "@konvotech/sutlac/components/switch";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@konvotech/sutlac/components/table";
 import { Textarea } from "@konvotech/sutlac/components/textarea";
 import { useIsMobile } from "@konvotech/sutlac/hooks/use-mobile";
 import { Row } from "./demos/row.js";
@@ -198,6 +189,7 @@ import { ToggleDemo, ToggleGroupDemo } from "./demos/toggle.js";
 import { TraceDemo } from "./demos/trace.js";
 import { ButtonDemo } from "./demos/button.js";
 import { TabsDemo } from "./demos/tabs.js";
+import { TableDemo } from "./demos/table.js";
 import { TooltipDemo } from "./demos/tooltip.js";
 import { CommandDemo } from "./demos/command.js";
 import { MarkerDemo } from "./demos/marker.js";
@@ -703,35 +695,6 @@ function SwitchDemo() {
       <Switch id="switch-demo" defaultChecked />
       <Label htmlFor="switch-demo">Airplane mode</Label>
     </Row>
-  );
-}
-
-function TableDemo() {
-  const rows = [
-    { invoice: "INV001", status: "Paid", amount: "$250.00" },
-    { invoice: "INV002", status: "Pending", amount: "$150.00" },
-    { invoice: "INV003", status: "Unpaid", amount: "$350.00" },
-  ];
-  return (
-    <Table>
-      <TableCaption>Recent invoices</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Invoice</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="text-right">Amount</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.invoice}>
-            <TableCell className="font-medium">{row.invoice}</TableCell>
-            <TableCell>{row.status}</TableCell>
-            <TableCell className="text-right">{row.amount}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
   );
 }
 

@@ -226,6 +226,32 @@ The components are baklava's, with only these changes:
 Generic features added for the apps (golem web first); every one is optional and the earlier APIs
 keep working.
 
+### 0.7.0
+
+The gaps found while migrating baklava and lahmacun (their `docs/sutlac-migration.md`). The APIs
+are additive and the defaults look and behave as before; the changes an app may notice are
+listed last.
+
+- **`Table` without its frame** (lahmacun's G7). `frame={false}` drops the bordered card around
+  the table (`my-4 rounded-lg border bg-card shadow-xs`) for a table that already sits in a
+  `Card` or a bordered box; the container still scrolls sideways. `containerClassName` styles
+  that container and is merged after the frame's classes (`my-0`, `max-h-96`, …).
+  `<TableHeader variant="caps">` gives the header row small uppercase labels (11px, semibold,
+  wider tracking, muted), the admin-console look. Its classes sit behind a
+  `group-data-[variant=caps]` selector, so a `TableHead` `className` that sets the same
+  properties (size, weight, colour, case) needs `!` to win; widths and alignment are unaffected.
+
+  ```tsx
+  <Card>
+    <CardContent>
+      <Table frame={false}>
+        <TableHeader variant="caps">…</TableHeader>
+        <TableBody>…</TableBody>
+      </Table>
+    </CardContent>
+  </Card>
+  ```
+
 ### 0.6.0
 
 The gaps found while planning the baklava and lahmacun migrations (section 4 of their
