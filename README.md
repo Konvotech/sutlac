@@ -258,6 +258,19 @@ listed last.
   the unaligned case. The `ModelPicker` popover's list has it too. Menus, `ComboboxList` and
   `CommandList` already had it on the element that scrolls. Nothing to change in the apps.
 
+- **ModelPicker level names in the strings.** `ModelPickerLabels` has `levels`, the names of
+  the reasoning levels (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) in the
+  trigger, the popover's submenus and the drawer. They come from `StringsProvider`'s
+  `modelPicker.levels` like the picker's other strings, and the `labels` prop still wins; both
+  merge level by level, so naming a few is fine (nested providers merge them too).
+  `defaultReasoningLevelLabels` exports the English names ("Low", "Extra high", …).
+
+  ```tsx
+  <StringsProvider strings={{ modelPicker: { levels: { low: "Niedrig", high: "Hoch" } } }}>
+    <ModelPicker labels={{ levels: { high: "Stark" } }} … /> {/* Niedrig, Medium, Stark */}
+  </StringsProvider>
+  ```
+
 - **Tooltip taps open reliably.** With `openOnTap`, a tap opened the tooltip in a timer that was
   meant to run after the click that follows the tap, but Chromium sends that click as a separate
   task that often comes later; once React had shown the tooltip, the click closed it again
