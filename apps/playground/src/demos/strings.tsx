@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@konvotech/sutlac/components/dialog";
 import { ErrorState } from "@konvotech/sutlac/components/error-state";
+import { ModelPicker, type ReasoningLevel } from "@konvotech/sutlac/components/model-picker";
 import { SearchField } from "@konvotech/sutlac/components/search-field";
 import { Spinner } from "@konvotech/sutlac/components/spinner";
 import { StringsProvider, type Strings } from "@konvotech/sutlac/lib/strings";
@@ -26,10 +27,34 @@ const german: Partial<Strings> = {
   search: "Suchen",
   clearSearch: "Suche leeren",
   pageRange: (from, to, total) => `${from}–${to} von ${total}`,
+  modelPicker: {
+    title: "Modell",
+    search: "Erlaubte Modelle suchen…",
+    default: "Standard",
+    // The reasoning levels' names (0.7.0); a `labels.levels` prop still wins per level.
+    levels: { low: "Niedrig", medium: "Mittel", high: "Hoch", xhigh: "Sehr hoch" },
+  },
 };
+
+const pickerModels = [
+  {
+    id: "smart-2",
+    displayName: "Smart",
+    reasoning: {
+      mode: "selectable" as const,
+      levels: ["low", "medium", "high", "xhigh"] satisfies ReasoningLevel[],
+      defaultLevel: "medium" as const,
+    },
+  },
+  { id: "fast-1", displayName: "Fast", reasoning: { mode: "none" as const } },
+];
 
 export function StringsDemo() {
   const [localised, setLocalised] = React.useState(true);
+  const [selection, setSelection] = React.useState<{ modelId: string; level?: ReasoningLevel }>({
+    modelId: "smart-2",
+    level: "high",
+  });
   const content = (
     <div className="grid gap-4">
       <Row>
@@ -51,6 +76,15 @@ export function StringsDemo() {
         </Dialog>
         <Spinner />
         <SearchField className="max-w-xs" defaultValue="report" />
+        <ModelPicker
+          models={pickerModels}
+          value={selection.modelId}
+          {...(selection.level ? { reasoningLevel: selection.level } : {})}
+          layout="popover"
+          onSelectionChange={async ({ modelId, reasoningLevel }) =>
+            setSelection({ modelId, ...(reasoningLevel ? { level: reasoningLevel } : {}) })
+          }
+        />
       </Row>
       <ErrorState
         size="sm"

@@ -116,9 +116,30 @@ export type ModelPickerLabels = {
   fixed: string;
   /** The trigger's label when there is no model. */
   placeholder: string;
+  /**
+   * The names of the reasoning levels, in the trigger, the popover's submenus and the drawer.
+   * Each level falls back on its own, so a partial record is fine.
+   */
+  levels?: Partial<Record<ReasoningLevel, string>>;
 };
 
-const DEFAULT_LABELS: ModelPickerLabels = {
+/** The labels with every level named, as the picker uses them. */
+type ResolvedModelPickerLabels = Omit<ModelPickerLabels, "levels"> & {
+  levels: Record<ReasoningLevel, string>;
+};
+
+/** The English names of the reasoning levels. */
+export const defaultReasoningLevelLabels: Readonly<Record<ReasoningLevel, string>> = {
+  off: "Off",
+  minimal: "Minimal",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  xhigh: "Extra high",
+  max: "Max",
+};
+
+const DEFAULT_LABELS: Omit<ModelPickerLabels, "levels"> = {
   title: "Model",
   description: "Choose a model and how hard it thinks.",
   group: "Group",
@@ -193,16 +214,6 @@ export type ModelPickerProps = {
   onSelectionChange(selection: ModelPickerSelection): Promise<void>;
 };
 
-const REASONING_LEVEL_LABELS: Record<ReasoningLevel, string> = {
-  off: "Off",
-  minimal: "Minimal",
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-  xhigh: "Extra high",
-  max: "Max",
-};
-
 /** An implicit group for the flat `models` list: it has no header and reports no `groupId`. */
 const FLAT_GROUP_ID = "";
 
@@ -270,7 +281,17 @@ export function ModelPicker({
   onSelectionChange,
 }: ModelPickerProps) {
   const strings = useStrings();
-  const labels = { ...DEFAULT_LABELS, ...strings.modelPicker, ...labelsProp };
+  const labels: ResolvedModelPickerLabels = {
+    ...DEFAULT_LABELS,
+    ...strings.modelPicker,
+    ...labelsProp,
+    // Merged per level: a provider that names some levels and a prop that names others combine.
+    levels: {
+      ...defaultReasoningLevelLabels,
+      ...strings.modelPicker.levels,
+      ...labelsProp?.levels,
+    },
+  };
   const grouped = groupsProp !== undefined;
   const groups = React.useMemo<readonly ModelPickerGroup[]>(
     () =>
@@ -325,7 +346,7 @@ export function ModelPicker({
 
   const modelLabel = appliedModel?.displayName ?? appliedModelId ?? labels.placeholder;
   const appliedLevelLabel = appliedReasoningLevel
-    ? REASONING_LEVEL_LABELS[appliedReasoningLevel]
+    ? labels.levels[appliedReasoningLevel]
     : appliedCapability?.mode === "fixed"
       ? labels.fixed
       : undefined;
@@ -594,7 +615,7 @@ export function ModelPicker({
                 }
               >
                 <span className="flex-1">
-                  {REASONING_LEVEL_LABELS[level]}
+                  {labels.levels[level]}
                   {/* The space stays outside the muted span so the accessible name
                       reads "Low · Default", not "Low· Default". */}
                   {level === capability.defaultLevel ? (
@@ -643,7 +664,10 @@ export function ModelPicker({
             aria-label={labels.search.replace(/…$/, "")}
             className="text-xs"
           />
-          <div className="no-scrollbar max-h-72 overflow-x-hidden overflow-y-auto py-0.5">
+          <div
+            data-slot="model-picker-list"
+            className="no-scrollbar max-h-72 overflow-x-hidden overflow-y-auto overscroll-contain py-0.5"
+          >
             {filteredGroups.length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">{labels.empty}</div>
             ) : (
@@ -767,7 +791,7 @@ function ModelPickerPanel({
   appliedModel: ModelPickerOption | undefined;
   appliedReasoningLevel: ReasoningLevel | undefined;
   pendingSelection: ModelPickerSelection | undefined;
-  labels: ModelPickerLabels;
+  labels: ResolvedModelPickerLabels;
   capabilityOf: (model: ModelPickerOption) => ModelReasoningCapability;
   onSelect: (selection: ModelPickerSelection) => void;
 }) {
@@ -950,7 +974,7 @@ function ModelPickerPanel({
             >
               {shownCapability.levels.map((level) => (
                 <ToggleGroupItem key={level} value={level} className="min-w-0 flex-auto px-1.5">
-                  <span className="truncate">{REASONING_LEVEL_LABELS[level]}</span>
+                  <span className="truncate">{labels.levels[level]}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>

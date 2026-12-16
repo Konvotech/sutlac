@@ -21,25 +21,25 @@ package at the root (`package.json`, `dist`, CSS, README, licence files): `ui-vX
 `@konvotech/sutlac` and `icons-vX.Y.Z` for `@konvotech/sutlac-icons`. Nothing is built on install.
 
 ```sh
-npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.6.0" \
+npm install "git+https://github.com/Konvotech/sutlac.git#ui-v0.7.0" \
   @base-ui/react react react-dom sonner tailwindcss tw-animate-css
 ```
 
-The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.6.0`, so the icons
+The ui package depends on `git+https://github.com/Konvotech/sutlac.git#icons-v0.7.0`, so the icons
 come with it. `npm install` and `pnpm add` (9 and 10) both save the GitHub shorthand; writing the
 `git+https://…` form by hand works too:
 
 ```json
 "dependencies": {
-  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.6.0"
+  "@konvotech/sutlac": "github:Konvotech/sutlac#ui-v0.7.0"
 }
 ```
 
 If the app imports `@konvotech/sutlac-icons` itself, also add
-`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.6.0"` with the same version. pnpm
+`"@konvotech/sutlac-icons": "github:Konvotech/sutlac#icons-v0.7.0"` with the same version. pnpm
 requires this; with npm it only makes the dependency explicit.
 
-**Upgrade** by changing the tag (`#ui-v0.6.0` → `#ui-v0.7.0`, and `#icons-v…` if you declared it)
+**Upgrade** by changing the tag (`#ui-v0.7.0` → `#ui-v0.8.0`, and `#icons-v…` if you declared it)
 and running `npm install` / `pnpm install`.
 
 ### What the install needs
@@ -215,9 +215,9 @@ The components are baklava's, with only these changes:
 - **`profile-avatar`**: `PROFILE_NAME_FALLBACK` is `"User"` instead of `"ARF user"`. Since 0.6.0,
   `fallbackName="ARF user"` (or the `profileName` string of a `StringsProvider`) restores it.
 - **Scrollable popups** (`DropdownMenuContent`, `DropdownMenuSubContent`, `ContextMenuContent`,
-  `MenubarContent`, `SelectContent`, `CommandList`, and `ComboboxList` as upstream) have
-  `overscroll-contain`, so scrolling past the end of a list doesn't scroll the page behind it
-  (iOS scroll chaining).
+  `MenubarContent`, `SelectContent` and its listbox, `CommandList`, the `ModelPicker` list, and
+  `ComboboxList` as upstream) have `overscroll-contain` on the element that scrolls, so scrolling
+  past the end of a list doesn't scroll the page behind it (iOS scroll chaining).
 - Imports between components are relative (`./button.js`); the published layout is flat
   (`components/button`, not `components/ui/button`).
 
@@ -225,6 +225,101 @@ The components are baklava's, with only these changes:
 
 Generic features added for the apps (golem web first); every one is optional and the earlier APIs
 keep working.
+
+### 0.7.0
+
+The gaps found while migrating baklava and lahmacun (their `docs/sutlac-migration.md`). The APIs
+are additive and the defaults look and behave as before; the changes an app may notice are
+listed last.
+
+- **`Table` without its frame** (lahmacun's G7). `frame={false}` drops the bordered card around
+  the table (`my-4 rounded-lg border bg-card shadow-xs`) for a table that already sits in a
+  `Card` or a bordered box; the container still scrolls sideways. `containerClassName` styles
+  that container and is merged after the frame's classes (`my-0`, `max-h-96`, …).
+  `<TableHeader variant="caps">` gives the header row small uppercase labels (11px, semibold,
+  wider tracking, muted), the admin-console look. Its classes sit behind a
+  `group-data-[variant=caps]` selector, so a `TableHead` `className` that sets the same
+  properties (size, weight, colour, case) needs `!` to win; widths and alignment are unaffected.
+
+  ```tsx
+  <Card>
+    <CardContent>
+      <Table frame={false}>
+        <TableHeader variant="caps">…</TableHeader>
+        <TableBody>…</TableBody>
+      </Table>
+    </CardContent>
+  </Card>
+  ```
+
+- **Overscroll contained where the list scrolls** (baklava P5). A `Select` aligned with its
+  trigger (the default) scrolls its listbox, not the popup, so the popup's `overscroll-contain`
+  never applied; the listbox (`data-slot="select-list"`) has it now, and the popup keeps it for
+  the unaligned case. The `ModelPicker` popover's list has it too. Menus, `ComboboxList` and
+  `CommandList` already had it on the element that scrolls. Nothing to change in the apps.
+
+- **ModelPicker level names in the strings.** `ModelPickerLabels` has `levels`, the names of
+  the reasoning levels (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) in the
+  trigger, the popover's submenus and the drawer. They come from `StringsProvider`'s
+  `modelPicker.levels` like the picker's other strings, and the `labels` prop still wins; both
+  merge level by level, so naming a few is fine (nested providers merge them too).
+  `defaultReasoningLevelLabels` exports the English names ("Low", "Extra high", …).
+
+  ```tsx
+  <StringsProvider strings={{ modelPicker: { levels: { low: "Niedrig", high: "Hoch" } } }}>
+    <ModelPicker labels={{ levels: { high: "Stark" } }} … /> {/* Niedrig, Medium, Stark */}
+  </StringsProvider>
+  ```
+
+- **A backdrop for nested dialogs.** Base UI draws no backdrop for a dialog opened inside
+  another dialog or sheet, so the parent stays bright behind it. `backdrop="always"` on
+  `DialogContent`, `AlertDialogContent` and `SheetContent`, and on `ConfirmDialog` and
+  `PromptDialog`, draws one (Base UI's `forceRender`) that dims the parent too. The default,
+  `"auto"`, keeps today's behaviour. `DialogBackdropMode` (`components/dialog`) is the type.
+
+  ```tsx
+  <SheetContent>
+    …
+    <ConfirmDialog backdrop="always" title="Revoke this key?" onConfirm={revoke} trigger={…} />
+  </SheetContent>
+  ```
+
+- **Tooltip taps open reliably.** With `openOnTap`, a tap opened the tooltip in a timer that was
+  meant to run after the click that follows the tap, but Chromium sends that click as a separate
+  task that often comes later; once React had shown the tooltip, the click closed it again
+  (Base UI closes a tooltip on a click on its trigger), so under touch emulation it stayed open
+  only about half the time. The tap now opens it at once and the trigger-press close of that
+  same tap's click is ignored (until the click has been handled, or for one second if no click
+  comes, as on a `disabled` button). Checked with Playwright (`hasTouch`, `isMobile`, 390px and
+  1280px, headless shell and full Chromium): 30 of 30 taps open and stay open, also with the
+  click held back 100ms, where 0.6.0 closed every one.
+
+  `"auto"` also leaves the tap alone when the trigger sits inside a link, a button or an element
+  with an interactive role (`menuitem`, `option`, `tab`, …) that is not `aria-disabled`: that
+  tap acts. A trigger inside an element that only has an `onClick` (a clickable table row or
+  card without a role) can't be detected; pass `openOnTap={false}` there, or the tap opens the
+  tooltip and runs the row's handler too (hover and focus still show it).
+
+  ```tsx
+  <TableRow className="cursor-pointer" onClick={() => open(run.id)}>
+    <TableCell>
+      {run.name}
+      <Tooltip openOnTap={false}>
+        <TooltipTrigger render={<span tabIndex={0} />}>
+          <InformationCircleContained aria-label="Details" />
+        </TooltipTrigger>
+        <TooltipContent>{run.description}</TooltipContent>
+      </Tooltip>
+    </TableCell>
+  </TableRow>
+  ```
+
+Changes an app may notice when it upgrades: `TableHeader` renders `data-variant="default"` and
+the `group/table-header` class, and an unframed table container has `data-frame="false"`; the
+`Select` listbox has `data-slot="select-list"` and `overscroll-contain`; the `ModelPicker`
+popover's list has `data-slot="model-picker-list"`; a tooltip tap opens it when the finger is
+lifted rather than a task later, and with `openOnTap="auto"` a trigger inside a link, button or
+interactive role no longer opens on a tap. Nothing else changes without the new props.
 
 ### 0.6.0
 
@@ -492,7 +587,8 @@ components. New components:
 - **Tooltip** opens on a tap on touch screens where the trigger does nothing else (a disabled
   button, a plain icon or text): `openOnTap` is `"auto"` (default), `true` or `false`, on
   `Tooltip` or `TooltipProvider`. For a disabled button, use
-  `<TooltipTrigger render={<Button disabled focusableWhenDisabled />}>`.
+  `<TooltipTrigger render={<Button disabled focusableWhenDisabled />}>`. (Since 0.7.0, `"auto"`
+  also skips triggers inside a link, button or interactive role; see 0.7.0 for clickable rows.)
 - **Chart palette.** `--chart-1` to `--chart-5` are five distinct hues (blue, orange, teal,
   violet, pink) chosen to stay apart for colour-blind readers and to have 3:1 contrast on the
   card, in both themes, instead of an amber ramp.

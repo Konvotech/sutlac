@@ -2,11 +2,13 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  defaultReasoningLevelLabels,
   ModelPicker,
   type ModelPickerCapability,
   type ModelPickerGroup,
   type ModelPickerSelection,
 } from "./model-picker.js";
+import { StringsProvider } from "../lib/strings.js";
 
 const models = [
   { id: "fast-1", displayName: "Fast" },
@@ -182,6 +184,100 @@ describe("ModelPicker openRequest", () => {
       />,
     );
     expect(screen.queryByRole("menuitem")).toBeNull();
+  });
+});
+
+describe("ModelPicker reasoning level names", () => {
+  afterEach(cleanup);
+
+  const german = { modelPicker: { title: "Modell", levels: { medium: "Mittel", high: "Hoch" } } };
+
+  it("names the levels from StringsProvider in the trigger and the popover", async () => {
+    render(
+      <StringsProvider strings={german}>
+        <ModelPicker
+          models={models}
+          capabilities={capabilities}
+          value="smart-2"
+          reasoningLevel="high"
+          layout="popover"
+          onSelectionChange={vi.fn()}
+        />
+      </StringsProvider>,
+    );
+    await openTrigger("Modell: Smart · Hoch");
+    const smart = await screen.findByRole("menuitem", { name: "Smart smart-2" });
+    await act(async () => {
+      fireEvent.click(smart);
+    });
+    const submenu = await screen.findByRole("menu", { name: "Smart reasoning" });
+    expect(
+      within(submenu)
+        .getAllByRole("menuitemradio")
+        .map((item) => item.textContent),
+    ).toEqual(["Low", "Mittel · Default", "Hoch"]);
+  });
+
+  it("lets the labels prop win, level by level, also in the drawer", async () => {
+    render(
+      <StringsProvider strings={german}>
+        <ModelPicker
+          models={models}
+          capabilities={capabilities}
+          value="smart-2"
+          reasoningLevel="medium"
+          layout="drawer"
+          labels={{ levels: { low: "Wenig", medium: "Normal" } }}
+          onSelectionChange={vi.fn()}
+        />
+      </StringsProvider>,
+    );
+    await openTrigger("Modell: Smart · Normal");
+    const drawer = await screen.findByRole("dialog", { name: "Modell" });
+    const reasoning = within(drawer).getByRole("group", { name: "Reasoning" });
+    expect(
+      within(reasoning)
+        .getAllByRole("button")
+        .map((level) => level.textContent),
+    ).toEqual(["Wenig", "Normal", "Hoch"]);
+  });
+
+  it("keeps the English names without a provider or labels", () => {
+    render(
+      <ModelPicker
+        models={models}
+        capabilities={capabilities}
+        value="smart-2"
+        reasoningLevel="xhigh"
+        labels={{ levels: {} }}
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    // xhigh is not offered: the model's default level, in English.
+    expect(screen.getByRole("button", { name: "Model: Smart · Medium" })).toBeTruthy();
+    expect(defaultReasoningLevelLabels.xhigh).toBe("Extra high");
+  });
+});
+
+describe("ModelPicker scrolling", () => {
+  afterEach(cleanup);
+
+  it("contains the overscroll of the popover's list, which is what scrolls", async () => {
+    render(
+      <ModelPicker
+        models={models}
+        capabilities={capabilities}
+        value="fast-1"
+        layout="popover"
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    await openTrigger("Model: Fast");
+    const fast = await screen.findByRole("menuitem", { name: "Fast fast-1" });
+    const list = fast.closest('[data-slot="model-picker-list"]');
+    expect(list).not.toBeNull();
+    expect(list!.classList.contains("overflow-y-auto")).toBe(true);
+    expect(list!.classList.contains("overscroll-contain")).toBe(true);
   });
 });
 

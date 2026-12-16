@@ -86,7 +86,11 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          {/* The list scrolls when the popup is aligned with the trigger (Base UI gives it
+              `overflow-y: auto`); otherwise the popup does. Both contain the overscroll. */}
+          <SelectPrimitive.List data-slot="select-list" className="overscroll-contain">
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>

@@ -26,8 +26,20 @@ type TooltipTapContextValue = {
   openOnTap: TooltipTapMode;
   isOpen: () => boolean;
   setOpen: (open: boolean) => void;
+  /**
+   * Keeps a tooltip a tap just opened open through the click that follows the tap (`true`), or
+   * lets clicks on the trigger close it again (`false`).
+   */
+  holdOpen: (hold: boolean) => void;
   triggerRef: React.RefObject<Element | null>;
 };
+
+/**
+ * How long a tap-opened tooltip waits for the click that follows the tap. Browsers send it right
+ * after the finger is lifted, or about 300ms later on a page that still waits for a double tap;
+ * none comes when the tap lands on a `disabled` button.
+ */
+const TAP_CLICK_WINDOW_MS = 1000;
 
 const TooltipTapContext = React.createContext<TooltipTapContextValue | null>(null);
 /** The provider's default for `openOnTap`. */
@@ -58,6 +70,14 @@ function isActionable(element: Element): boolean {
   return role != null && /^(button|link|menuitem|tab|switch|checkbox|radio|option)/.test(role);
 }
 
+/** The trigger sits inside something a tap acts on: a link, a button, a menu item, … */
+function hasActionableAncestor(element: Element): boolean {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (isActionable(node)) return true;
+  }
+  return false;
+}
+
 function Tooltip({
   open: openProp,
   defaultOpen = false,
@@ -69,8 +89,13 @@ function Tooltip({
    * Touch screens have no hover, so a tooltip never shows there by itself. `"auto"` (default)
    * opens it on a tap when the tap does nothing else: the trigger is a disabled button
    * (`aria-disabled`, see `Button focusableWhenDisabled`), a wrapper around one, or plain content
-   * such as an info icon. `true` also opens it on triggers that act on a tap; `false` never.
-   * Another tap, on the trigger or anywhere else, closes it.
+   * such as an info icon, and it is not inside a link, a button or another element with an
+   * interactive role. `true` also opens it on triggers that act on a tap; `false` never. Another
+   * tap, on the trigger or anywhere else, closes it.
+   *
+   * A trigger inside an element that only has a click handler (a clickable table row or card
+   * without a role) can't be told apart from plain content: pass `openOnTap={false}` there, or
+   * the tap opens the tooltip and runs the row's handler too.
    */
   openOnTap?: TooltipTapMode;
 }) {
@@ -82,6 +107,8 @@ function Tooltip({
   openRef.current = open;
   const triggerRef = React.useRef<Element | null>(null);
   const [openedByTap, setOpenedByTap] = React.useState(false);
+  // Set while a tooltip a tap opened waits for the click that follows the tap.
+  const holdRef = React.useRef(false);
 
   const onOpenChangeRef = React.useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
@@ -108,6 +135,9 @@ function Tooltip({
           details,
         );
       },
+      holdOpen: (hold) => {
+        holdRef.current = hold;
+      },
       triggerRef,
     }),
     [openOnTap],
@@ -130,6 +160,12 @@ function Tooltip({
         data-slot="tooltip"
         open={open}
         onOpenChange={(next, details) => {
+          // Base UI closes a tooltip on a click on its trigger. The click that ends the tap which
+          // just opened it is not a request to close it again.
+          if (!next && holdRef.current && details.reason === "trigger-press") {
+            details.cancel();
+            return;
+          }
           onOpenChange?.(next, details);
           if (details.isCanceled) return;
           if (!next) setOpenedByTap(false);
@@ -159,28 +195,53 @@ function TooltipTrigger({ ref, ...props }: TooltipPrimitive.Trigger.Props) {
   React.useEffect(() => {
     const element = elementRef.current;
     if (!element || !tap || tap.openOnTap === false) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let releaseTimer: ReturnType<typeof setTimeout> | undefined;
     // Whether it was open when the finger went down: the press itself may close it (Base UI's
     // closeOnClick) before the finger is lifted.
     let wasOpen = false;
+    // A tap opened the tooltip and its click has not been dispatched yet.
+    let awaitingClick = false;
+    const release = () => {
+      clearTimeout(releaseTimer);
+      awaitingClick = false;
+      tap.holdOpen(false);
+    };
     const isTouch = (event: Event) => (event as PointerEvent).pointerType === "touch";
     const onPointerDown = (event: Event) => {
       if (isTouch(event)) wasOpen = tap.isOpen();
     };
     const onPointerUp = (event: Event) => {
       if (!isTouch(event)) return;
-      if (tap.openOnTap === "auto" && isActionable(element)) return;
+      if (tap.openOnTap === "auto" && (isActionable(element) || hasActionableAncestor(element)))
+        return;
       const next = !wasOpen;
-      // After the click that follows, which also closes the tooltip.
-      clearTimeout(timer);
-      timer = setTimeout(() => tap.setOpen(next), 0);
+      release();
+      // Open now, and keep it open through the click that follows: Chromium sends that click
+      // as a separate task, which may run before or after React has shown the tooltip, and
+      // Base UI closes a tooltip on a click on its trigger. No click comes when the finger lands
+      // on a `disabled` button, so the hold also ends after a while.
+      if (next) {
+        awaitingClick = true;
+        tap.holdOpen(true);
+        releaseTimer = setTimeout(release, TAP_CLICK_WINDOW_MS);
+      }
+      tap.setOpen(next);
+    };
+    const onClick = () => {
+      if (!awaitingClick) return;
+      awaitingClick = false;
+      // After this click has reached every handler, Base UI's (React's, at the root) included.
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(release, 0);
     };
     element.addEventListener("pointerdown", onPointerDown);
     element.addEventListener("pointerup", onPointerUp);
+    element.addEventListener("click", onClick);
     return () => {
-      clearTimeout(timer);
+      release();
       element.removeEventListener("pointerdown", onPointerDown);
       element.removeEventListener("pointerup", onPointerUp);
+      element.removeEventListener("click", onClick);
     };
   }, [tap]);
 

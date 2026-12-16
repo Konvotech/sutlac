@@ -2,11 +2,27 @@ import * as React from "react";
 
 import { cn } from "../lib/utils.js";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+type TableProps = React.ComponentProps<"table"> & {
+  /**
+   * Whether the table draws its own frame: a bordered, rounded card with a shadow and `my-4`
+   * around it (the default). Pass `false` for a table that already sits in a `Card` or a bordered
+   * box; the container then only scrolls sideways.
+   */
+  frame?: boolean;
+  /** Classes for the scrolling container around the `table`, merged after the frame's. */
+  containerClassName?: string;
+};
+
+function Table({ className, frame = true, containerClassName, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
-      className="relative my-4 w-full overflow-x-auto rounded-lg border bg-card shadow-xs"
+      data-frame={frame ? undefined : "false"}
+      className={cn(
+        "relative w-full overflow-x-auto",
+        frame && "my-4 rounded-lg border bg-card shadow-xs",
+        containerClassName,
+      )}
     >
       <table
         data-slot="table"
@@ -17,8 +33,23 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   );
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("[&_tr]:border-b", className)} {...props} />;
+type TableHeaderProps = React.ComponentProps<"thead"> & {
+  /**
+   * `"caps"`: small uppercase labels (11px, semibold, wider tracking, muted) in the header row's
+   * `TableHead`s, for dense admin tables. The default keeps the regular `text-sm` labels.
+   */
+  variant?: "default" | "caps";
+};
+
+function TableHeader({ className, variant = "default", ...props }: TableHeaderProps) {
+  return (
+    <thead
+      data-slot="table-header"
+      data-variant={variant}
+      className={cn("group/table-header [&_tr]:border-b", className)}
+      {...props}
+    />
+  );
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -60,6 +91,8 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       className={cn(
         "h-9 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        // The caps header (`<TableHeader variant="caps">`).
+        "group-data-[variant=caps]/table-header:text-[11px] group-data-[variant=caps]/table-header:font-semibold group-data-[variant=caps]/table-header:tracking-wider group-data-[variant=caps]/table-header:text-muted-foreground group-data-[variant=caps]/table-header:uppercase",
         className,
       )}
       {...props}
@@ -87,4 +120,5 @@ function TableCaption({ className, ...props }: React.ComponentProps<"caption">) 
   );
 }
 
+export type { TableProps, TableHeaderProps };
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };

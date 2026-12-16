@@ -91,7 +91,10 @@ export type Strings = {
   commandDescription: string;
   /** ProfileAvatar's name and seed for someone without a name. */
   profileName: string;
-  /** ModelPicker's strings; its `labels` prop wins over these. */
+  /**
+   * ModelPicker's strings, including `levels`, the names of the reasoning levels ("Low",
+   * "High", …); its `labels` prop wins over these, level by level.
+   */
   modelPicker: Partial<ModelPickerLabels>;
 };
 
@@ -149,7 +152,7 @@ const StringsContext = createContext<Strings>(defaultStrings);
 /**
  * Replaces the components' default strings inside it; strings it leaves out keep the outer
  * provider's (or the English defaults). A prop on a component still wins. `modelPicker` is
- * merged key by key too.
+ * merged key by key too, and so are its `levels`.
  *
  * ```tsx
  * <StringsProvider strings={{ loading: "Laden", pageRange: (from, to, total) => `${from}–${to} von ${total}` }}>
@@ -179,7 +182,12 @@ export function mergeStrings(base: Strings, overrides: Partial<Strings>): String
   for (const [key, value] of Object.entries(overrides) as [keyof Strings, unknown][]) {
     if (value === undefined) continue;
     if (key === "modelPicker") {
-      merged.modelPicker = { ...merged.modelPicker, ...(value as Partial<ModelPickerLabels>) };
+      const picker = value as Partial<ModelPickerLabels>;
+      const levels =
+        merged.modelPicker.levels || picker.levels
+          ? { levels: { ...merged.modelPicker.levels, ...picker.levels } }
+          : {};
+      merged.modelPicker = { ...merged.modelPicker, ...picker, ...levels };
     } else {
       (merged as Record<string, unknown>)[key] = value;
     }

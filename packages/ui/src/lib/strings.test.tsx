@@ -59,6 +59,23 @@ describe("mergeStrings", () => {
     // The base is not modified.
     expect(outer.modelPicker).toEqual({ title: "Modell" });
   });
+
+  it("merges the ModelPicker's level names level by level", () => {
+    const outer = mergeStrings(defaultStrings, {
+      modelPicker: { levels: { low: "Niedrig", high: "Hoch" } },
+    });
+    const inner = mergeStrings(outer, {
+      modelPicker: { title: "Modell", levels: { high: "Stark" } },
+    });
+    expect(inner.modelPicker).toEqual({
+      title: "Modell",
+      levels: { low: "Niedrig", high: "Stark" },
+    });
+    expect(outer.modelPicker.levels).toEqual({ low: "Niedrig", high: "Hoch" });
+    expect(mergeStrings(defaultStrings, { modelPicker: { done: "Fertig" } }).modelPicker).toEqual({
+      done: "Fertig",
+    });
+  });
 });
 
 describe("StringsProvider", () => {

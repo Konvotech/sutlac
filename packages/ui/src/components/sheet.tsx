@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { useStrings } from "../lib/strings.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
+import type { DialogBackdropMode } from "./dialog.js";
 import { X01 as X } from "@konvotech/sutlac-icons";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
@@ -80,6 +81,7 @@ function SheetContent({
   size = "sm",
   showCloseButton = true,
   closeLabel,
+  backdrop = "auto",
   ...props
 }: SheetPrimitive.Popup.Props & {
   /** The close button's accessible name. Default: the `close` string ("Close"). */
@@ -91,10 +93,16 @@ function SheetContent({
    */
   size?: keyof typeof SHEET_SIZES;
   showCloseButton?: boolean;
+  /**
+   * Whether to dim what is behind it with a backdrop when it opens inside another dialog or sheet.
+   * `"auto"` (default) draws one only for the outermost dialog, as Base UI does; `"always"` draws
+   * its own over the parent too.
+   */
+  backdrop?: DialogBackdropMode;
 }) {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay forceRender={backdrop === "always"} />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}

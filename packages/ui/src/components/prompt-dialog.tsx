@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  type DialogBackdropMode,
 } from "./dialog.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
@@ -57,6 +58,11 @@ type PromptDialogProps = {
   onOpenChange?: (open: boolean) => void;
   /** Classes for the dialog's popup. */
   className?: string;
+  /**
+   * `"always"` draws a backdrop over the dialog or sheet it is opened from, which Base UI leaves
+   * out for a nested dialog. Default `"auto"`.
+   */
+  backdrop?: DialogBackdropMode;
 };
 
 /**
@@ -77,6 +83,7 @@ function PromptDialog({
   required = true,
   trim = true,
   inputProps,
+  backdrop,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -120,7 +127,11 @@ function PromptDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => setOpen(next)}>
       {trigger ? <DialogTrigger render={trigger} /> : null}
-      <DialogContent data-slot="prompt-dialog" className={className}>
+      <DialogContent
+        data-slot="prompt-dialog"
+        className={className}
+        {...(backdrop ? { backdrop } : {})}
+      >
         <form
           className="grid gap-6"
           noValidate

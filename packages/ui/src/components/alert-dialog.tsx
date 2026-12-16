@@ -5,6 +5,7 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
+import type { DialogBackdropMode } from "./dialog.js";
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
@@ -34,13 +35,20 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdr
 function AlertDialogContent({
   className,
   size = "default",
+  backdrop = "auto",
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm";
+  /**
+   * Whether to dim what is behind it with a backdrop when it opens inside another dialog or sheet.
+   * `"auto"` (default) draws one only for the outermost dialog, as Base UI does; `"always"` draws
+   * its own over the parent too.
+   */
+  backdrop?: DialogBackdropMode;
 }) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay forceRender={backdrop === "always"} />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         data-size={size}
