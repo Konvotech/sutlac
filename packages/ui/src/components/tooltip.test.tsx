@@ -99,6 +99,80 @@ describe("Tooltip", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
+  it("stays open when the click that follows the tap comes after the tooltip opened", async () => {
+    // Chromium sends the click after `pointerup` as a separate task: on a fast device the open is
+    // already committed by then, and Base UI closes a tooltip on a click on its trigger.
+    const onOpenChange = vi.fn();
+    render(
+      <TooltipProvider>
+        <Tooltip onOpenChange={onOpenChange}>
+          <TooltipTrigger render={<span tabIndex={0} data-testid="info" />}>i</TooltipTrigger>
+          <TooltipContent>Billed monthly</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const info = screen.getByTestId("info");
+    for (let round = 0; round < 3; round++) {
+      // The tooltip is shown (this act commits) before the click arrives.
+      await act(async () => {
+        fireEvent.pointerDown(info, { pointerType: "touch" });
+        fireEvent.pointerUp(info, { pointerType: "touch" });
+        vi.advanceTimersByTime(50);
+      });
+      expect(tooltip()?.textContent).toBe("Billed monthly");
+      await act(async () => {
+        fireEvent.mouseDown(info);
+        fireEvent.mouseUp(info);
+        fireEvent.click(info);
+        vi.runAllTimers();
+      });
+      expect(tooltip()?.textContent, `round ${round}`).toBe("Billed monthly");
+      expect(onOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
+      // Another tap closes it, whichever order its click comes in.
+      await act(async () => {
+        fireEvent.pointerDown(info, { pointerType: "touch" });
+        fireEvent.pointerUp(info, { pointerType: "touch" });
+        vi.runAllTimers();
+        fireEvent.click(info);
+        vi.runAllTimers();
+      });
+      expect(tooltip()).toBeNull();
+      onOpenChange.mockClear();
+    }
+  });
+
+  it("keeps a tap-opened tooltip open on a late click, and a later click closes it", async () => {
+    render(
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger render={<span tabIndex={0} data-testid="info" />}>i</TooltipTrigger>
+          <TooltipContent>Billed monthly</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const info = screen.getByTestId("info");
+    await act(async () => {
+      fireEvent.pointerDown(info, { pointerType: "touch" });
+      fireEvent.pointerUp(info, { pointerType: "touch" });
+    });
+    // A page that still waits for a double tap sends the click about 300ms later.
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(tooltip()).not.toBeNull();
+    await act(async () => {
+      fireEvent.click(info);
+      vi.runAllTimers();
+    });
+    expect(tooltip()).not.toBeNull();
+    // A click that is not the tail of a tap (a mouse, a keyboard) closes it as before.
+    await act(async () => {
+      fireEvent.click(info);
+      vi.runAllTimers();
+    });
+    expect(tooltip()).toBeNull();
+  });
+
   it("opens on a tap on a wrapper around a disabled button and on plain content", async () => {
     render(
       <TooltipProvider>
@@ -139,6 +213,95 @@ describe("Tooltip", () => {
     );
     await tap(screen.getByRole("button", { name: "Save" }));
     expect(tooltip()?.textContent).toBe("Save the file");
+  });
+
+  it("leaves a tap inside a link, button or interactive role to it, unless openOnTap is set", async () => {
+    const onRowClick = vi.fn();
+    render(
+      <TooltipProvider>
+        <a href="#run-1">
+          Run 1
+          <Tooltip>
+            <TooltipTrigger render={<span data-testid="in-link" />}>i</TooltipTrigger>
+            <TooltipContent>In a link</TooltipContent>
+          </Tooltip>
+        </a>
+        <div role="option" aria-selected="false">
+          Option
+          <Tooltip>
+            <TooltipTrigger render={<span data-testid="in-option" />}>i</TooltipTrigger>
+            <TooltipContent>In an option</TooltipContent>
+          </Tooltip>
+        </div>
+        <div role="button" tabIndex={0} aria-disabled="true">
+          Disabled action
+          <Tooltip>
+            <TooltipTrigger render={<span data-testid="in-disabled" />}>i</TooltipTrigger>
+            <TooltipContent>In a disabled action</TooltipContent>
+          </Tooltip>
+        </div>
+        <table>
+          <tbody>
+            <tr role="link" onClick={onRowClick}>
+              <td>
+                <Tooltip openOnTap>
+                  <TooltipTrigger render={<span data-testid="in-row" />}>i</TooltipTrigger>
+                  <TooltipContent>Forced</TooltipContent>
+                </Tooltip>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </TooltipProvider>,
+    );
+    await tap(screen.getByTestId("in-link"));
+    expect(tooltip()).toBeNull();
+    await tap(screen.getByTestId("in-option"));
+    expect(tooltip()).toBeNull();
+    // A disabled ancestor does nothing on a tap, so the tooltip may say why.
+    await tap(screen.getByTestId("in-disabled"));
+    expect(tooltip()?.textContent).toBe("In a disabled action");
+    await tap(document.body);
+    expect(tooltip()).toBeNull();
+    await tap(screen.getByTestId("in-row"));
+    expect(tooltip()?.textContent).toBe("Forced");
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays open when no click follows the tap, and closes on the next one", async () => {
+    // A finger on a `disabled` button: pointer events reach the wrapper, the click never comes.
+    render(
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger render={<span tabIndex={0} data-testid="wrapper" />}>
+            <Button disabled>Deploy</Button>
+          </TooltipTrigger>
+          <TooltipContent>Nothing to deploy</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const wrapper = screen.getByTestId("wrapper");
+    const touch = async () => {
+      await act(async () => {
+        fireEvent.pointerDown(wrapper, { pointerType: "touch" });
+        fireEvent.pointerUp(wrapper, { pointerType: "touch" });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(2000);
+      });
+    };
+    await touch();
+    expect(tooltip()?.textContent).toBe("Nothing to deploy");
+    await touch();
+    expect(tooltip()).toBeNull();
+    await touch();
+    expect(tooltip()).not.toBeNull();
+    // Once the wait for the tap's click is over, a click on the trigger closes it as before.
+    await act(async () => {
+      fireEvent.click(wrapper);
+      vi.runAllTimers();
+    });
+    expect(tooltip()).toBeNull();
   });
 
   it("never opens on a tap with openOnTap={false}, also from the provider", async () => {

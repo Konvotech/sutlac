@@ -258,6 +258,36 @@ listed last.
   the unaligned case. The `ModelPicker` popover's list has it too. Menus, `ComboboxList` and
   `CommandList` already had it on the element that scrolls. Nothing to change in the apps.
 
+- **Tooltip taps open reliably.** With `openOnTap`, a tap opened the tooltip in a timer that was
+  meant to run after the click that follows the tap, but Chromium sends that click as a separate
+  task that often comes later; once React had shown the tooltip, the click closed it again
+  (Base UI closes a tooltip on a click on its trigger), so under touch emulation it stayed open
+  only about half the time. The tap now opens it at once and the trigger-press close of that
+  same tap's click is ignored (until the click has been handled, or for one second if no click
+  comes, as on a `disabled` button). Checked with Playwright (`hasTouch`, `isMobile`, 390px and
+  1280px, headless shell and full Chromium): 30 of 30 taps open and stay open, also with the
+  click held back 100ms, where 0.6.0 closed every one.
+
+  `"auto"` also leaves the tap alone when the trigger sits inside a link, a button or an element
+  with an interactive role (`menuitem`, `option`, `tab`, …) that is not `aria-disabled`: that
+  tap acts. A trigger inside an element that only has an `onClick` (a clickable table row or
+  card without a role) can't be detected; pass `openOnTap={false}` there, or the tap opens the
+  tooltip and runs the row's handler too (hover and focus still show it).
+
+  ```tsx
+  <TableRow className="cursor-pointer" onClick={() => open(run.id)}>
+    <TableCell>
+      {run.name}
+      <Tooltip openOnTap={false}>
+        <TooltipTrigger render={<span tabIndex={0} />}>
+          <InformationCircleContained aria-label="Details" />
+        </TooltipTrigger>
+        <TooltipContent>{run.description}</TooltipContent>
+      </Tooltip>
+    </TableCell>
+  </TableRow>
+  ```
+
 ### 0.6.0
 
 The gaps found while planning the baklava and lahmacun migrations (section 4 of their
@@ -524,7 +554,8 @@ components. New components:
 - **Tooltip** opens on a tap on touch screens where the trigger does nothing else (a disabled
   button, a plain icon or text): `openOnTap` is `"auto"` (default), `true` or `false`, on
   `Tooltip` or `TooltipProvider`. For a disabled button, use
-  `<TooltipTrigger render={<Button disabled focusableWhenDisabled />}>`.
+  `<TooltipTrigger render={<Button disabled focusableWhenDisabled />}>`. (Since 0.7.0, `"auto"`
+  also skips triggers inside a link, button or interactive role; see 0.7.0 for clickable rows.)
 - **Chart palette.** `--chart-1` to `--chart-5` are five distinct hues (blue, orange, teal,
   violet, pink) chosen to stay apart for colour-blind readers and to have 3:1 contrast on the
   card, in both themes, instead of an amber ramp.
