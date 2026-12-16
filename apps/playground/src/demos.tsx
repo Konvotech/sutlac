@@ -540,20 +540,40 @@ const fruits = [
   { label: "Cherry", value: "cherry" },
 ];
 
+const regions = Array.from({ length: 60 }, (_, index) => ({
+  value: `region-${index + 1}`,
+  label: `Region ${index + 1}`,
+}));
+
 function SelectDemo() {
   return (
-    <Select items={fruits} defaultValue="banana">
-      <SelectTrigger className="w-48">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {fruits.map((fruit) => (
-          <SelectItem key={fruit.value} value={fruit.value}>
-            {fruit.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Row>
+      <Select items={fruits} defaultValue="banana">
+        <SelectTrigger className="w-48">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {fruits.map((fruit) => (
+            <SelectItem key={fruit.value} value={fruit.value}>
+              {fruit.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {/* A long list: scrolling past its end does not scroll the page behind it. */}
+      <Select items={regions} defaultValue="region-30">
+        <SelectTrigger className="w-48" aria-label="Region (60 options)">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {regions.map((region) => (
+            <SelectItem key={region.value} value={region.value}>
+              {region.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Row>
   );
 }
 

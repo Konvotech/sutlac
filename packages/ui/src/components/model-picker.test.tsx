@@ -185,6 +185,28 @@ describe("ModelPicker openRequest", () => {
   });
 });
 
+describe("ModelPicker scrolling", () => {
+  afterEach(cleanup);
+
+  it("contains the overscroll of the popover's list, which is what scrolls", async () => {
+    render(
+      <ModelPicker
+        models={models}
+        capabilities={capabilities}
+        value="fast-1"
+        layout="popover"
+        onSelectionChange={vi.fn()}
+      />,
+    );
+    await openTrigger("Model: Fast");
+    const fast = await screen.findByRole("menuitem", { name: "Fast fast-1" });
+    const list = fast.closest('[data-slot="model-picker-list"]');
+    expect(list).not.toBeNull();
+    expect(list!.classList.contains("overflow-y-auto")).toBe(true);
+    expect(list!.classList.contains("overscroll-contain")).toBe(true);
+  });
+});
+
 describe("ModelPicker icons", () => {
   afterEach(cleanup);
 

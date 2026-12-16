@@ -643,7 +643,10 @@ export function ModelPicker({
             aria-label={labels.search.replace(/…$/, "")}
             className="text-xs"
           />
-          <div className="no-scrollbar max-h-72 overflow-x-hidden overflow-y-auto py-0.5">
+          <div
+            data-slot="model-picker-list"
+            className="no-scrollbar max-h-72 overflow-x-hidden overflow-y-auto overscroll-contain py-0.5"
+          >
             {filteredGroups.length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">{labels.empty}</div>
             ) : (

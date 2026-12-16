@@ -139,7 +139,13 @@ describe("scrollable popups contain overscroll", () => {
       </Select>,
     );
     await screen.findByText("Banana");
+    // The popup scrolls when it is not aligned with the trigger.
     expectContained("select-content");
+    // Aligned with the trigger, the listbox inside scrolls (Base UI gives it `overflow-y: auto`),
+    // so it has to contain the overscroll too: the popup's class does not reach it.
+    const list = scrollContainer("select-list");
+    expect(list.getAttribute("role")).toBe("listbox");
+    expect(list.classList.contains("overscroll-contain")).toBe(true);
   });
 
   it("combobox list", async () => {

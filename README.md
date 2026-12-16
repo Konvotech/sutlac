@@ -215,9 +215,9 @@ The components are baklava's, with only these changes:
 - **`profile-avatar`**: `PROFILE_NAME_FALLBACK` is `"User"` instead of `"ARF user"`. Since 0.6.0,
   `fallbackName="ARF user"` (or the `profileName` string of a `StringsProvider`) restores it.
 - **Scrollable popups** (`DropdownMenuContent`, `DropdownMenuSubContent`, `ContextMenuContent`,
-  `MenubarContent`, `SelectContent`, `CommandList`, and `ComboboxList` as upstream) have
-  `overscroll-contain`, so scrolling past the end of a list doesn't scroll the page behind it
-  (iOS scroll chaining).
+  `MenubarContent`, `SelectContent` and its listbox, `CommandList`, the `ModelPicker` list, and
+  `ComboboxList` as upstream) have `overscroll-contain` on the element that scrolls, so scrolling
+  past the end of a list doesn't scroll the page behind it (iOS scroll chaining).
 - Imports between components are relative (`./button.js`); the published layout is flat
   (`components/button`, not `components/ui/button`).
 
@@ -251,6 +251,12 @@ listed last.
     </CardContent>
   </Card>
   ```
+
+- **Overscroll contained where the list scrolls** (baklava P5). A `Select` aligned with its
+  trigger (the default) scrolls its listbox, not the popup, so the popup's `overscroll-contain`
+  never applied; the listbox (`data-slot="select-list"`) has it now, and the popup keeps it for
+  the unaligned case. The `ModelPicker` popover's list has it too. Menus, `ComboboxList` and
+  `CommandList` already had it on the element that scrolls. Nothing to change in the apps.
 
 ### 0.6.0
 
